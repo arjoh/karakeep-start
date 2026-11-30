@@ -21,7 +21,7 @@
   li { padding: .12rem 0; }
   .muted, #status { color: GrayText; }
 </style>
-<header><h1>Bladwijzers</h1><a href="/dashboard">Open Karakeep</a></header>
+<header><h1>Bladwijzers</h1><a href="/">Open Karakeep</a></header>
 <input id="search" type="search" placeholder="Zoek in je bladwijzers…" aria-label="Zoek in je bladwijzers" hidden>
 <details id="settings" hidden><summary>Getoonde lijsten</summary><div id="choices"></div></details>
 <p id="status" role="status">Lijsten ophalen…</p>
@@ -78,7 +78,7 @@
     target.textContent = error.message;
     if (error.signIn) {
       const link = element("a", "Open Karakeep om in te loggen");
-      link.href = "/dashboard";
+      link.href = "/";
       target.append(" ", link);
     }
   }
