@@ -281,17 +281,21 @@ THE SOFTWARE.
 
   const searchSwitch = document.querySelector("#show-search");
   const searchKey = "karakeep-start.search-visible.v1";
+  const queryKey = "karakeep-start.search-query.v1";
 
   function showSearch(visible) {
     searchSwitch.checked = visible;
     search.hidden = !visible;
     search.parentElement.dataset.searchVisible = String(visible);
-    if (!visible && search.value) {
+    if (!visible) {
       search.value = "";
+      writePref(queryKey, "");
       filterLinks();
     }
   }
 
+  const savedQuery = readPref(queryKey, "");
+  search.value = typeof savedQuery === "string" ? savedQuery : "";
   showSearch(readPref(searchKey, true) !== false);
   searchSwitch.addEventListener("change", () => {
     showSearch(searchSwitch.checked);
@@ -626,7 +630,10 @@ THE SOFTWARE.
     render(lists, selected);
   }
 
-  search.addEventListener("input", filterLinks);
+  search.addEventListener("input", () => {
+    writePref(queryKey, search.value);
+    filterLinks();
+  });
   init().catch(error => showError(status, error));
 </script>
 </html>
