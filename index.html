@@ -216,6 +216,7 @@ THE SOFTWARE.
     display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain;
     background: var(--inset); border-bottom: 1px solid var(--line);
   }
+  section[data-thumbnails=false] .thumb { display: none; }
   .placeholder { display: grid; place-items: center; color: var(--muted); }
   .placeholder::before {
     content: ""; width: .75rem; height: 1rem; background: currentColor;
@@ -237,6 +238,7 @@ THE SOFTWARE.
   #sections[data-view=list] .cards { grid-template-columns: 1fr; gap: .35rem; }
   #sections[data-view=list] .bookmark-card { flex-direction: row; align-items: center; }
   #sections[data-view=list] .card-link { display: flex; align-items: center; flex: 1; padding-inline-start: .4rem; }
+  #sections[data-view=list] section[data-thumbnails=false] .card-link { padding-inline-start: 0; }
   #sections[data-view=list] .thumb { width: 2.35rem; height: 2.35rem; border: 0; border-radius: .35rem; flex: none; }
   #sections[data-view=list] .card-title { min-height: 0; -webkit-line-clamp: 1; }
   #sections[data-view=list] .card-body { --bs-card-spacer-y: .45rem; }
@@ -672,7 +674,8 @@ THE SOFTWARE.
         visible ||= !row.hidden;
       }
       section.hidden = Boolean(term) && !visible && !editing;
-      const { showTitle, collapsible } = listPreferences.get(section.dataset.listId);
+      const { showTitle, collapsible, showThumbnails } = listPreferences.get(section.dataset.listId);
+      section.dataset.thumbnails = String(showThumbnails);
       const canCollapse = showTitle && collapsible;
       const title = section.querySelector(".section-title");
       const expanded = !canCollapse || Boolean(term) || ordering ||
@@ -719,8 +722,9 @@ THE SOFTWARE.
       options.setAttribute("role", "group");
       options.setAttribute("aria-label", "Instellingen voor " + list.name);
       options.append(
-        listOption(list, "showTitle", "Titel tonen"),
+        listOption(list, "showTitle", "Titel"),
         listOption(list, "collapsible", "Inklapbaar"),
+        listOption(list, "showThumbnails", "Thumbnails"),
       );
       heading.append(headingTitle);
       if (visible.length > 1) {
@@ -792,6 +796,7 @@ THE SOFTWARE.
       listPreferences.set(list.id, {
         showTitle: savedPreferences.showTitle ?? true,
         collapsible: savedPreferences.collapsible ?? false,
+        showThumbnails: savedPreferences.showThumbnails ?? true,
       });
       const label = element("label", "");
       label.className = "list-setting";
