@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="nl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Bladwijzers</title>
+<style>
+  :root { color-scheme: light dark; font: 15px/1.5 system-ui, sans-serif; }
+  body { margin: 0 auto; max-width: 76rem; padding: 1.4rem; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid GrayText; }
+  h1 { font-size: 1.5rem; margin: 0 0 .7rem; }
+  h2 { font-size: 1rem; margin: 0 0 .45rem; }
+  a { color: LinkText; overflow-wrap: anywhere; }
+  input[type=search] { box-sizing: border-box; width: min(100%, 32rem); margin: 1rem 0 .5rem; padding: .45rem .65rem; font: inherit; }
+  details { margin: .5rem 0; }
+  summary { cursor: pointer; }
+  #choices { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: .5rem 0; }
+  #sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .85rem; align-items: start; }
+  section { border: 1px solid GrayText; border-radius: .5rem; padding: .65rem .8rem; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { padding: .12rem 0; }
+  .muted, #status { color: GrayText; }
+</style>
+<header><h1>Bladwijzers</h1><a href="/dashboard">Open Karakeep</a></header>
+<input id="search" type="search" placeholder="Zoek in je bladwijzers…" aria-label="Zoek in je bladwijzers" hidden>
+<details id="settings" hidden><summary>Getoonde lijsten</summary><div id="choices"></div></details>
+<p id="status" role="status">Lijsten ophalen…</p>
+<main id="sections"></main>
+<script>
+  const search = document.querySelector("#search");
+  const settings = document.querySelector("#settings");
+  const choices = document.querySelector("#choices");
+  const status = document.querySelector("#status");
+  const sections = document.querySelector("#sections");
+  const storageKey = "karakeep-start.visible-lists.v1";
+  const pending = new Map();
+  let renderVersion = 0;
+
+  function element(tag, label) {
+    const node = document.createElement(tag);
+    node.textContent = label;
+    return node;
+  }
+
+  async function query(procedure, input) {
+    const params = new URLSearchParams({
+      batch: "1",
+      input: JSON.stringify({ 0: input === undefined
+        ? { json: null, meta: { values: ["undefined"] } }
+        : { json: input } }),
+    });
+    const response = await fetch("/api/trpc/" + procedure + "?" + params, {
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    if (response.status === 401 || response.status === 403 ||
+        (response.redirected && new URL(response.url).pathname.startsWith("/signin"))) {
+      throw Object.assign(new Error("Je Karakeep-sessie ontbreekt of geeft geen toegang."), { signIn: true });
+    }
+    if (!response.headers.get("content-type")?.includes("json")) {
+      throw new Error("Karakeep gaf geen JSON terug. Open /start op dezelfde host als Karakeep.");
+    }
+    const payload = await response.json();
+    const item = Array.isArray(payload) ? payload[0] : payload;
+    const error = item?.error?.json ?? item?.error;
+    if (error) {
+      throw Object.assign(new Error(error.message || "Karakeep kon het verzoek niet verwerken."), {
+        signIn: ["UNAUTHORIZED", "FORBIDDEN"].includes(error.data?.code),
+      });
+    }
+    if (!response.ok || !item?.result?.data?.json) {
+      throw new Error("Onverwacht antwoord van Karakeep.");
+    }
+    return item.result.data.json;
+  }
+
+  function showError(target, error) {
+    target.textContent = error.message;
+    if (error.signIn) {
+      const link = element("a", "Open Karakeep om in te loggen");
+      link.href = "/dashboard";
+      target.append(" ", link);
+    }
+  }
+
+  function savedSelection() {
+    try {
+      const value = JSON.parse(localStorage.getItem(storageKey));
+      return Array.isArray(value) ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function loadLinks(listId) {
+    const links = [];
+    let cursor = null;
+    const seenCursors = new Set();
+    do {
+      const page = await query("bookmarks.getBookmarks", {
+        listId, cursor, limit: 100, includeContent: false,
+      });
+      if (!Array.isArray(page.bookmarks)) throw new Error("Onverwachte bladwijzerlijst.");
+      for (const bookmark of page.bookmarks) {
+        if (typeof bookmark.content?.url !== "string") continue;
+        try {
+          const url = new URL(bookmark.content.url);
+          if (!["https:", "http:"].includes(url.protocol)) continue;
+          links.push({
+            title: bookmark.title || bookmark.content.title || url.hostname,
+            url: url.href,
+          });
+        } catch {
+          // Skip malformed URLs.
+        }
+      }
+      cursor = page.nextCursor ?? null;
+      if (cursor !== null) {
+        const key = JSON.stringify(cursor);
+        if (seenCursors.has(key)) throw new Error("Karakeep herhaalde een bladwijzerpagina.");
+        seenCursors.add(key);
+      }
+    } while (cursor !== null);
+    return links;
+  }
+
+  function getLinks(id) {
+    if (!pending.has(id)) {
+      pending.set(id, loadLinks(id).catch(error => {
+        pending.delete(id);
+        throw error;
+      }));
+    }
+    return pending.get(id);
+  }
+
+  function filterLinks() {
+    const term = search.value.trim().toLowerCase();
+    for (const section of sections.querySelectorAll("section")) {
+      let visible = false;
+      for (const row of section.querySelectorAll("li")) {
+        row.hidden = !row.dataset.search.includes(term);
+        visible ||= !row.hidden;
+      }
+      section.hidden = Boolean(term) && !visible;
+    }
+  }
+
+  async function render(lists, selected) {
+    const version = ++renderVersion;
+    sections.replaceChildren();
+    const visible = lists.filter(list => selected.has(list.id));
+    status.textContent = visible.length ? "" : "Kies een lijst onder Getoonde lijsten.";
+    for (const list of visible) {
+      const section = element("section", "");
+      const content = element("div", "Bladwijzers ophalen…");
+      section.append(element("h2", list.name), content);
+      sections.append(section);
+      getLinks(list.id).then(links => {
+        if (version !== renderVersion) return;
+        if (!links.length) {
+          content.textContent = "Geen links in deze lijst.";
+          return;
+        }
+        const rows = element("ul", "");
+        for (const link of links) {
+          const row = element("li", "");
+          row.dataset.search = (link.title + " " + link.url).toLowerCase();
+          const anchor = element("a", link.title);
+          anchor.href = link.url;
+          row.append(anchor);
+          rows.append(row);
+        }
+        content.replaceChildren(rows);
+        filterLinks();
+      }).catch(error => {
+        if (version === renderVersion) showError(content, error);
+      });
+    }
+  }
+
+  async function init() {
+    const { lists } = await query("lists.list");
+    if (!Array.isArray(lists)) throw new Error("Onverwacht antwoord bij het ophalen van lijsten.");
+    if (!lists.length) {
+      status.textContent = "Maak in Karakeep een lijst aan en laad deze pagina opnieuw.";
+      return;
+    }
+    const saved = savedSelection();
+    const selected = new Set(saved ?? [lists[0].id]);
+    settings.hidden = false;
+    settings.open = saved === null || !lists.some(list => selected.has(list.id));
+    search.hidden = false;
+    for (const list of lists) {
+      const label = element("label", "");
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = selected.has(list.id);
+      box.addEventListener("change", () => {
+        if (box.checked) selected.add(list.id);
+        else selected.delete(list.id);
+        try { localStorage.setItem(storageKey, JSON.stringify([...selected])); }
+        catch { /* The selection still works for this visit. */ }
+        render(lists, selected);
+      });
+      label.append(box, " " + list.name);
+      choices.append(label);
+    }
+    render(lists, selected);
+  }
+
+  search.addEventListener("input", filterLinks);
+  init().catch(error => showError(status, error));
+</script>
+</html>
