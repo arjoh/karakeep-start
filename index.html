@@ -174,6 +174,16 @@ THE SOFTWARE.
   #status:empty { display: none; }
   #sections { display: grid; gap: 1.4rem; }
   .section-head { min-height: 1.65rem; margin-bottom: .55rem; }
+  .section-title {
+    display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem;
+    padding: .18rem 0; border: 0; background: transparent;
+    color: inherit; text-align: start; font: inherit; letter-spacing: inherit;
+  }
+  .section-title svg { width: 1rem; height: 1rem; flex: none; color: var(--muted); }
+  .section-title[aria-expanded=true] svg { transform: rotate(90deg); }
+  .section-title:hover:not(:disabled) { color: var(--accent); }
+  .section-title:disabled { opacity: 1; }
+  .section-title:disabled svg { opacity: .5; }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: .7rem; }
   .bookmark-card {
     --bs-card-border-width: 1px;
@@ -270,6 +280,14 @@ THE SOFTWARE.
         <button class="ui-button icon-button" type="button" data-link-target="new" aria-pressed="false" aria-label="Nieuwe tab" title="Nieuwe tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7m-6-7h7v7m0-7-10 10"/></svg></button>
       </div>
     </div>
+    <label class="settings-row" for="show-list-titles">
+      <span>Lijsttitels tonen</span>
+      <input id="show-list-titles" class="setting-switch" type="checkbox" role="switch" aria-controls="sections" checked>
+    </label>
+    <label class="settings-row" for="allow-list-collapse">
+      <span>Lijsten inklapbaar maken</span>
+      <input id="allow-list-collapse" class="setting-switch" type="checkbox" role="switch" aria-controls="sections" checked>
+    </label>
     <div class="settings-lists">
       <div class="settings-row settings-head">
         <strong id="shown-lists-label">Getoonde lijsten</strong>
@@ -353,6 +371,26 @@ THE SOFTWARE.
     });
   }
 
+  const listTitlesSwitch = document.querySelector("#show-list-titles");
+  const listTitlesKey = "karakeep-start.list-titles-visible.v1";
+  const listCollapseSwitch = document.querySelector("#allow-list-collapse");
+  const listCollapseKey = "karakeep-start.list-collapse-enabled.v1";
+  const collapsedListsKey = "karakeep-start.collapsed-lists.v1";
+  const savedCollapsedLists = readPref(collapsedListsKey, []);
+  const collapsedLists = new Set(Array.isArray(savedCollapsedLists) ? savedCollapsedLists : []);
+
+  listTitlesSwitch.checked = readPref(listTitlesKey, true) !== false;
+  listTitlesSwitch.addEventListener("change", () => {
+    writePref(listTitlesKey, listTitlesSwitch.checked);
+    filterLinks();
+  });
+
+  listCollapseSwitch.checked = readPref(listCollapseKey, true) !== false;
+  listCollapseSwitch.addEventListener("change", () => {
+    writePref(listCollapseKey, listCollapseSwitch.checked);
+    filterLinks();
+  });
+
   const searchSwitch = document.querySelector("#show-search");
   const searchKey = "karakeep-start.search-visible.v1";
   const queryKey = "karakeep-start.search-query.v1";
@@ -405,6 +443,7 @@ THE SOFTWARE.
     sections.dataset.ordering = String(active);
     orderToggle.setAttribute("aria-pressed", String(active));
     orderToggle.title = active ? "Klaar met ordenen" : "Volgorde aanpassen";
+    filterLinks();
   }
 
   settingsToggle.addEventListener("click", () => {
@@ -602,6 +641,9 @@ THE SOFTWARE.
 
   function filterLinks() {
     const term = search.value.trim().toLowerCase();
+    const ordering = sections.dataset.ordering === "true";
+    const showTitles = listTitlesSwitch.checked || ordering;
+    const canCollapse = listCollapseSwitch.checked;
     for (const section of sections.querySelectorAll("section")) {
       let visible = false;
       for (const row of section.querySelectorAll(".card")) {
@@ -609,6 +651,15 @@ THE SOFTWARE.
         visible ||= !row.hidden;
       }
       section.hidden = Boolean(term) && !visible;
+      const title = section.querySelector(".section-title");
+      const expanded = !showTitles || !canCollapse || Boolean(term) || ordering ||
+        !collapsedLists.has(section.dataset.listId);
+      title.hidden = !canCollapse;
+      section.querySelector(".section-label").hidden = canCollapse;
+      section.querySelector(".section-head").hidden = !showTitles;
+      section.querySelector(".section-content").hidden = !expanded;
+      title.setAttribute("aria-expanded", String(expanded));
+      title.disabled = Boolean(term) || ordering;
     }
   }
 
@@ -621,15 +672,33 @@ THE SOFTWARE.
     status.textContent = visible.length ? "" : "Kies een lijst onder Getoonde lijsten.";
     for (const list of visible) {
       const section = element("section", "");
+      section.dataset.listId = list.id;
       const heading = element("div", "");
       heading.className = "section-head";
-      heading.append(element("h2", list.name));
+      const title = element("button", "");
+      title.type = "button";
+      title.className = "section-title";
+      title.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>';
+      title.append(element("span", list.name));
+      title.addEventListener("click", () => {
+        if (collapsedLists.has(list.id)) collapsedLists.delete(list.id);
+        else collapsedLists.add(list.id);
+        writePref(collapsedListsKey, [...collapsedLists]);
+        filterLinks();
+      });
+      const headingTitle = element("h2", "");
+      const plainTitle = element("span", list.name);
+      plainTitle.className = "section-label";
+      headingTitle.append(title, plainTitle);
+      heading.append(headingTitle);
       if (visible.length > 1) {
         heading.append(orderingControls(section, visible, list.id, sectionKey, redraw));
       }
       const content = element("div", "Bladwijzers ophalen…");
-      if (visible.length > 1 || list.name !== "Bladwijzers") section.append(heading);
-      section.append(content);
+      content.className = "section-content";
+      content.id = "list-content-" + list.id;
+      title.setAttribute("aria-controls", content.id);
+      section.append(heading, content);
       sections.append(section);
       getLinks(list.id).then(links => {
         if (version !== renderVersion) return;
@@ -671,6 +740,7 @@ THE SOFTWARE.
         if (version === renderVersion) showError(content, error);
       });
     }
+    filterLinks();
   }
 
   async function init() {
