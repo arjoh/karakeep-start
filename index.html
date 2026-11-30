@@ -95,11 +95,11 @@ THE SOFTWARE.
   .ui-button { font-size: .86rem; font-weight: 600; }
   .icon-button { display: inline-grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; padding: 0; }
   .icon-button svg { width: 1.15rem; height: 1.15rem; }
-  .views .icon-button { min-width: 2.75rem; min-height: 2.75rem; padding: 0; }
+  :is(.views, .theme-options) .icon-button { min-width: 2.75rem; min-height: 2.75rem; padding: 0; }
   .ui-button:hover { border-color: var(--muted); }
-  .views { display: inline-flex; gap: .15rem; padding: .15rem; background: var(--inset); border-radius: .6rem; }
-  .views .ui-button { min-height: 2.3rem; padding-inline: .55rem; background: transparent; border-color: transparent; }
-  .views [aria-pressed=true], #settings-toggle[aria-expanded=true], #order-toggle[aria-pressed=true] {
+  :is(.views, .theme-options) { display: inline-flex; gap: .15rem; padding: .15rem; background: var(--inset); border-radius: .6rem; }
+  :is(.views, .theme-options) .ui-button { min-height: 2.3rem; padding-inline: .55rem; background: transparent; border-color: transparent; }
+  :is(.views, .theme-options) [aria-pressed=true], #settings-toggle[aria-expanded=true], #order-toggle[aria-pressed=true] {
     color: var(--accent); background: var(--accent-soft);
   }
   #settings {
@@ -107,7 +107,24 @@ THE SOFTWARE.
     border: 1px solid var(--line); border-radius: .65rem;
   }
   .settings-head { flex-wrap: wrap; }
-  .toolbar-actions { display: inline-flex; gap: .4rem; }
+  .settings-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: .75rem; min-height: 2.75rem; margin-top: .55rem; padding-top: .55rem;
+    border-top: 1px solid var(--line); font-size: .9rem;
+  }
+  #show-search {
+    appearance: none; display: inline-grid; align-items: center;
+    width: 2.5rem; height: 1.4rem; margin: 0 .15rem 0 0; padding: 2px;
+    border: 1px solid var(--muted); border-radius: 999px;
+    background: var(--inset); cursor: pointer;
+  }
+  #show-search::before {
+    content: ""; width: .9rem; height: .9rem;
+    border-radius: 50%; background: var(--muted);
+  }
+  #show-search:checked { border-color: var(--accent); background: var(--accent-soft); }
+  #show-search:checked::before { justify-self: end; background: var(--accent); }
+  .toolbar[data-search-visible=false] .tools { width: 100%; justify-content: space-between; }
   #choices { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .5rem; }
   #choices label { display: inline-flex; gap: .3rem; align-items: center; }
   #choices input { accent-color: var(--accent); }
@@ -188,14 +205,7 @@ THE SOFTWARE.
         <button class="ui-button icon-button" type="button" data-view="cards" aria-pressed="false" aria-label="Kaarten" title="Kaarten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
         <button class="ui-button icon-button" type="button" data-view="list" aria-pressed="false" aria-label="Lijst" title="Lijst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01"/></svg></button>
       </div>
-      <div class="toolbar-actions">
-        <button class="ui-button icon-button" id="theme-toggle" type="button" aria-label="Thema">
-          <svg data-theme-icon="system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/></svg>
-          <svg data-theme-icon="light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg>
-          <svg data-theme-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" hidden><path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/></svg>
-        </button>
-          <button class="ui-button icon-button" id="settings-toggle" type="button" aria-controls="settings" aria-expanded="false" aria-label="Indeling" title="Indeling"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 3-.6 2.4-2 .9-2.2-1.2-2 3.4 1.8 1.7v2.6l-1.8 1.7 2 3.4 2.2-1.2 2 .9L9 20h4l.6-2.4 2-.9 2.2 1.2 2-3.4-1.8-1.7v-2.6l1.8-1.7-2-3.4-2.2 1.2-2-.9L13 3z" transform="translate(1 .5)"/><circle cx="12" cy="12" r="3"/></svg></button>
-      </div>
+      <button class="ui-button icon-button" id="settings-toggle" type="button" aria-controls="settings" aria-expanded="false" aria-label="Indeling" title="Indeling"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 3-.6 2.4-2 .9-2.2-1.2-2 3.4 1.8 1.7v2.6l-1.8 1.7 2 3.4 2.2-1.2 2 .9L9 20h4l.6-2.4 2-.9 2.2 1.2 2-3.4-1.8-1.7v-2.6l1.8-1.7-2-3.4-2.2 1.2-2-.9L13 3z" transform="translate(1 .5)"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
   </div>
   <div id="settings" hidden>
@@ -204,6 +214,18 @@ THE SOFTWARE.
       <button class="ui-button" id="order-toggle" type="button" aria-controls="sections" aria-pressed="false">Volgorde aanpassen</button>
     </div>
     <div id="choices"></div>
+    <div class="settings-row">
+      <span id="theme-label">Thema</span>
+      <div class="theme-options" role="group" aria-labelledby="theme-label">
+        <button class="ui-button icon-button" type="button" data-theme-choice="system" aria-label="Systeem" title="Systeem" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/></svg></button>
+        <button class="ui-button icon-button" type="button" data-theme-choice="light" aria-label="Licht" title="Licht" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg></button>
+        <button class="ui-button icon-button" type="button" data-theme-choice="dark" aria-label="Donker" title="Donker" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/></svg></button>
+      </div>
+    </div>
+    <label class="settings-row" for="show-search">
+      <span>Zoekveld tonen</span>
+      <input id="show-search" type="checkbox" role="switch" aria-controls="search" checked>
+    </label>
   </div>
   <p id="status" role="status">Lijsten ophalen…</p>
   <main id="sections"></main>
@@ -232,32 +254,43 @@ THE SOFTWARE.
     catch { /* Changes still apply during this visit. */ }
   }
 
-  const themeToggle = document.querySelector("#theme-toggle");
-  const themeIcons = [...themeToggle.querySelectorAll("[data-theme-icon]")];
+  const themeButtons = [...document.querySelectorAll("[data-theme-choice]")];
   const themeKey = "karakeep-start.theme.v1";
-  const themes = ["system", "light", "dark"];
-  const themeLabels = { system: "Systeem", light: "Licht", dark: "Donker" };
-
-  function nextTheme(theme) {
-    return themes[(themes.indexOf(theme) + 1) % themes.length];
-  }
 
   function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
-    themeToggle.title = "Thema: " + themeLabels[theme] +
-      ". Wissel naar " + themeLabels[nextTheme(theme)].toLowerCase() + ".";
-    themeToggle.setAttribute("aria-label", themeToggle.title);
-    for (const icon of themeIcons) {
-      icon.toggleAttribute("hidden", icon.dataset.themeIcon !== theme);
+    for (const button of themeButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.themeChoice === theme));
     }
   }
 
   const savedTheme = readPref(themeKey, "system");
-  applyTheme(themes.includes(savedTheme) ? savedTheme : "system");
-  themeToggle.addEventListener("click", () => {
-    const theme = nextTheme(document.documentElement.dataset.theme);
-    applyTheme(theme);
-    writePref(themeKey, theme);
+  applyTheme(themeButtons.some(button => button.dataset.themeChoice === savedTheme) ? savedTheme : "system");
+  for (const button of themeButtons) {
+    button.addEventListener("click", () => {
+      const theme = button.dataset.themeChoice;
+      applyTheme(theme);
+      writePref(themeKey, theme);
+    });
+  }
+
+  const searchSwitch = document.querySelector("#show-search");
+  const searchKey = "karakeep-start.search-visible.v1";
+
+  function showSearch(visible) {
+    searchSwitch.checked = visible;
+    search.hidden = !visible;
+    search.parentElement.dataset.searchVisible = String(visible);
+    if (!visible && search.value) {
+      search.value = "";
+      filterLinks();
+    }
+  }
+
+  showSearch(readPref(searchKey, true) !== false);
+  searchSwitch.addEventListener("change", () => {
+    showSearch(searchSwitch.checked);
+    writePref(searchKey, searchSwitch.checked);
   });
 
   const viewKey = "karakeep-start.view.v1";
