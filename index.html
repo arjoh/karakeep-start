@@ -154,12 +154,23 @@ THE SOFTWARE.
   }
   .setting-switch:checked::before { justify-self: end; background: var(--accent); }
   .toolbar[data-search-visible=false] .tools { width: 100%; justify-content: space-between; }
-  #choices { display: grid; margin-top: .35rem; }
+  #choices {
+    margin: .45rem 0 0; padding: 0; list-style: none;
+    border: 1px solid var(--control-border); border-radius: .55rem;
+    background: var(--control-bg);
+  }
+  #choices:empty { display: none; }
+  #choices li + li { border-top: 1px solid var(--control-border); }
   .list-setting {
     display: flex; align-items: center; justify-content: space-between;
-    gap: .75rem; min-height: 2.75rem; font-size: .9rem; cursor: pointer;
+    gap: .75rem; min-height: 2.75rem; padding: .3rem .6rem;
+    font-size: .9rem; cursor: pointer;
   }
-  .list-setting + .list-setting { border-top: 1px solid var(--line); }
+  #choices li:first-child .list-setting { border-start-start-radius: .5rem; border-start-end-radius: .5rem; }
+  #choices li:last-child .list-setting { border-end-start-radius: .5rem; border-end-end-radius: .5rem; }
+  @media (hover: hover) {
+    .list-setting:hover { background: var(--control-hover); }
+  }
   .list-setting span { min-width: 0; overflow-wrap: anywhere; }
   #status { color: var(--muted); }
   #status:empty { display: none; }
@@ -263,10 +274,10 @@ THE SOFTWARE.
     </div>
     <div class="settings-lists">
       <div class="settings-row settings-head">
-        <strong>Getoonde lijsten</strong>
+        <strong id="shown-lists-label">Getoonde lijsten</strong>
         <button class="ui-button icon-button" id="order-toggle" type="button" aria-controls="sections" aria-pressed="false" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 20V4m-3 3 3-3 3 3m7-3v16m-3-3 3 3 3-3"/></svg></button>
       </div>
-      <div id="choices"></div>
+      <ul id="choices" role="list" aria-labelledby="shown-lists-label"></ul>
     </div>
   </div>
   <p id="status" role="status">Lijsten ophalen…</p>
@@ -693,7 +704,9 @@ THE SOFTWARE.
         render(lists, selected);
       });
       label.append(element("span", list.name), box);
-      choices.append(label);
+      const row = element("li", "");
+      row.append(label);
+      choices.append(row);
     }
     render(lists, selected);
   }
