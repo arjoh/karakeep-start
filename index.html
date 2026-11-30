@@ -117,6 +117,7 @@ THE SOFTWARE.
     gap: .75rem; min-height: 2.75rem; margin-top: .55rem; padding-top: .55rem;
     border-top: 1px solid var(--line); font-size: .9rem;
   }
+  #settings > .settings-row:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
   .setting-switch {
     appearance: none; display: inline-grid; align-items: center; flex: none;
     width: 2.5rem; height: 1.4rem; margin: 0 .15rem 0 0; padding: 2px;
@@ -214,11 +215,6 @@ THE SOFTWARE.
     </div>
   </div>
   <div id="settings" hidden>
-    <div class="settings-head">
-      <strong>Getoonde lijsten</strong>
-      <button class="ui-button" id="order-toggle" type="button" aria-controls="sections" aria-pressed="false">Volgorde aanpassen</button>
-    </div>
-    <div id="choices"></div>
     <div class="settings-row">
       <span id="theme-label">Thema</span>
       <div class="theme-options" role="group" aria-labelledby="theme-label">
@@ -231,6 +227,13 @@ THE SOFTWARE.
       <span>Zoekveld tonen</span>
       <input id="show-search" class="setting-switch" type="checkbox" role="switch" aria-controls="search" checked>
     </label>
+    <div class="settings-lists">
+      <div class="settings-row settings-head">
+        <strong>Getoonde lijsten</strong>
+        <button class="ui-button icon-button" id="order-toggle" type="button" aria-controls="sections" aria-pressed="false" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 20V4m-3 3 3-3 3 3m7-3v16m-3-3 3 3 3-3"/></svg></button>
+      </div>
+      <div id="choices"></div>
+    </div>
   </div>
   <p id="status" role="status">Lijsten ophalen…</p>
   <main id="sections"></main>
@@ -329,7 +332,7 @@ THE SOFTWARE.
   function setOrdering(active) {
     sections.dataset.ordering = String(active);
     orderToggle.setAttribute("aria-pressed", String(active));
-    orderToggle.textContent = active ? "Klaar met ordenen" : "Volgorde aanpassen";
+    orderToggle.title = active ? "Klaar met ordenen" : "Volgorde aanpassen";
   }
 
   settingsToggle.addEventListener("click", () => {
