@@ -5,47 +5,215 @@
 <meta name="referrer" content="no-referrer">
 <title>Bladwijzers</title>
 <style>
-  :root { color-scheme: light dark; font: 15px/1.5 system-ui,sans-serif; --border:#8791a34d; --accent:#0d6efd; --panel:light-dark(#fff,#212529); }
-  body { margin:auto; max-width:82rem; padding:clamp(.85rem,3vw,2rem); background:light-dark(#f8f9fa,#171a1e); }
-  header,.toolbar,.section-head,.card-actions { display:flex; align-items:center; justify-content:space-between; gap:.6rem; }
-  header { border-bottom:1px solid var(--border); padding-bottom:.7rem; }
-  h1,h2 { margin:0; } h1 { font-size:1.55rem; } h2 { font-size:1.05rem; overflow-wrap:anywhere; }
-  a { color:light-dark(#0a58ca,#8bb9fe); }
-  button,select,input[type=search] { font:inherit; color:inherit; background:var(--panel); border:1px solid var(--border); border-radius:.4rem; padding:.35rem .55rem; }
-  button { cursor:pointer; } button:disabled { opacity:.35; cursor:default; }
-  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-  .toolbar { flex-wrap:wrap; margin:1rem 0 .65rem; }
-  input[type=search] { flex:1; min-width:min(100%,12rem); max-width:34rem; }
-  details { margin:.5rem 0 1rem; } summary { cursor:pointer; }
-  #choices { display:flex; flex-wrap:wrap; gap:.35rem 1rem; margin:.5rem 0; }
-  #sections { display:flex; flex-direction:column; gap:1.2rem; }
-  .section-head { padding-bottom:.45rem; border-bottom:1px solid var(--border); margin-bottom:.65rem; }
-  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,12rem),1fr)); gap:.75rem; }
-  .card { min-width:0; background:var(--panel); border:1px solid var(--border); border-radius:.55rem; overflow:hidden; }
-  .card-link { display:block; color:inherit; text-decoration:none; }
-  .card-link:hover .title { text-decoration:underline; }
-  .thumb { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; background:light-dark(#e9ecef,#30363e); }
-  .placeholder { display:grid; place-items:center; color:GrayText; font-size:1.2rem; }
-  .caption { display:grid; padding:.55rem .7rem; gap:.15rem; min-width:0; }
-  .title { font-weight:600; overflow-wrap:anywhere; }
-  small,#status { color:GrayText; overflow-wrap:anywhere; }
-  .card-actions { justify-content:flex-end; padding:.25rem .5rem .45rem; }
-  .order { display:inline-flex; gap:.2rem; flex-shrink:0; }
-  .order button { padding:.08rem .38rem; }
-  .handle { cursor:grab; }
-  .drop-target { outline:2px solid var(--accent); outline-offset:2px; }
-  #sections[data-view="list"] .cards { grid-template-columns:1fr; gap:.25rem; }
-  #sections[data-view="list"] .card { display:flex; align-items:center; justify-content:space-between; }
-  #sections[data-view="list"] .card-link { display:flex; align-items:center; min-width:0; flex:1; }
-  #sections[data-view="list"] .thumb { width:4.5rem; flex-shrink:0; align-self:stretch; }
-  #sections[data-view="list"] .card-actions { padding:.25rem; }
-  [hidden] { display:none !important; }
+/* Bootstrap 5.3.8 navbar and card components. Bootstrap license follows.
+The MIT License (MIT)
+
+Copyright (c) 2011-2025 The Bootstrap Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/
+  .navbar{--bs-navbar-padding-x:0;--bs-navbar-padding-y:0.5rem;--bs-navbar-color:rgba(var(--bs-emphasis-color-rgb), 0.65);--bs-navbar-hover-color:rgba(var(--bs-emphasis-color-rgb), 0.8);--bs-navbar-disabled-color:rgba(var(--bs-emphasis-color-rgb), 0.3);--bs-navbar-active-color:rgba(var(--bs-emphasis-color-rgb), 1);--bs-navbar-brand-padding-y:0.3125rem;--bs-navbar-brand-margin-end:1rem;--bs-navbar-brand-font-size:1.25rem;--bs-navbar-brand-color:rgba(var(--bs-emphasis-color-rgb), 1);--bs-navbar-brand-hover-color:rgba(var(--bs-emphasis-color-rgb), 1);--bs-navbar-nav-link-padding-x:0.5rem;--bs-navbar-toggler-padding-y:0.25rem;--bs-navbar-toggler-padding-x:0.75rem;--bs-navbar-toggler-font-size:1.25rem;--bs-navbar-toggler-icon-bg:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%2833, 37, 41, 0.75%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");--bs-navbar-toggler-border-color:rgba(var(--bs-emphasis-color-rgb), 0.15);--bs-navbar-toggler-border-radius:var(--bs-border-radius);--bs-navbar-toggler-focus-width:0.25rem;--bs-navbar-toggler-transition:box-shadow 0.15s ease-in-out;position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:var(--bs-navbar-padding-y) var(--bs-navbar-padding-x)}
+  .navbar-brand{padding-top:var(--bs-navbar-brand-padding-y);padding-bottom:var(--bs-navbar-brand-padding-y);margin-right:var(--bs-navbar-brand-margin-end);font-size:var(--bs-navbar-brand-font-size);color:var(--bs-navbar-brand-color);text-decoration:none;white-space:nowrap}
+  .card{--bs-card-spacer-y:1rem;--bs-card-spacer-x:1rem;--bs-card-title-spacer-y:0.5rem;--bs-card-title-color: ;--bs-card-subtitle-color: ;--bs-card-border-width:var(--bs-border-width);--bs-card-border-color:var(--bs-border-color-translucent);--bs-card-border-radius:var(--bs-border-radius);--bs-card-box-shadow: ;--bs-card-inner-border-radius:calc(var(--bs-border-radius) - (var(--bs-border-width)));--bs-card-cap-padding-y:0.5rem;--bs-card-cap-padding-x:1rem;--bs-card-cap-bg:rgba(var(--bs-body-color-rgb), 0.03);--bs-card-cap-color: ;--bs-card-height: ;--bs-card-color: ;--bs-card-bg:var(--bs-body-bg);--bs-card-img-overlay-padding:1rem;--bs-card-group-margin:0.75rem;position:relative;display:flex;flex-direction:column;min-width:0;height:var(--bs-card-height);color:var(--bs-body-color);word-wrap:break-word;background-color:var(--bs-card-bg);background-clip:border-box;border:var(--bs-card-border-width) solid var(--bs-card-border-color);border-radius:var(--bs-card-border-radius)}
+  .card-body{flex:1 1 auto;padding:var(--bs-card-spacer-y) var(--bs-card-spacer-x);color:var(--bs-card-color)}
+  .card-title{margin-bottom:var(--bs-card-title-spacer-y);color:var(--bs-card-title-color)}
+  .card-img,.card-img-bottom,.card-img-top{width:100%}
+  .card-img,.card-img-top{border-top-left-radius:var(--bs-card-inner-border-radius);border-top-right-radius:var(--bs-card-inner-border-radius)}
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    color-scheme: light dark;
+    font: 16px/1.45 system-ui, sans-serif;
+    --canvas: light-dark(#f5f7fb, #0f141e);
+    --surface: light-dark(#fff, #171f2d);
+    --inset: light-dark(#edf2f8, #202b3c);
+    --ink: light-dark(#162437, #edf2fb);
+    --muted: light-dark(#51627a, #a4b2c8);
+    --line: light-dark(#dde5ef, #2c394d);
+    --accent: light-dark(#174fc0, #9bb9ff);
+    --accent-soft: light-dark(#e8efff, #253855);
+  }
+  :root[data-theme=light] { color-scheme: light; }
+  :root[data-theme=dark] { color-scheme: dark; }
+  body { margin: 0; color: var(--ink); background: var(--canvas); }
+  [hidden] { display: none !important; }
+  a { color: var(--accent); }
+  button, input, select { font: inherit; }
+  button { cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .wrap { width: min(100% - 2rem, 76rem); margin-inline: auto; }
+  .navbar {
+    --bs-navbar-padding-y: .7rem;
+    --bs-navbar-padding-x: 0;
+    --bs-navbar-brand-padding-y: 0;
+    --bs-navbar-brand-margin-end: 0;
+    --bs-navbar-brand-font-size: 1.05rem;
+    --bs-navbar-brand-color: var(--ink);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner, .toolbar, .section-head, .settings-head {
+    display: flex; align-items: center; justify-content: space-between; gap: .65rem;
+  }
+  .navbar-brand { display: inline-flex; gap: .55rem; align-items: center; }
+  .brand-mark {
+    display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .6rem;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .brand-mark::before {
+    content: ""; width: .68rem; height: .9rem; background: currentColor;
+    clip-path: polygon(0 0,100% 0,100% 100%,50% 73%,0 100%);
+  }
+  h1, h2 { margin: 0; font-weight: 680; letter-spacing: -.025em; }
+  h1 { font-size: 1.05rem; } h2 { font-size: 1.05rem; overflow-wrap: anywhere; }
+  .back { font-size: .85rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .back:hover { text-decoration: underline; }
+  .page { padding-block: 1rem 2rem; }
+  .toolbar { flex-wrap: wrap; margin-bottom: .85rem; }
+  .tools { display: flex; align-items: center; gap: .4rem; }
+  #search { flex: 1 1 10rem; min-width: 0; }
+  input[type=search], .ui-button {
+    min-height: 2.6rem; padding: .4rem .65rem; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--line); border-radius: .55rem;
+  }
+  input::placeholder { color: var(--muted); }
+  .ui-button { font-size: .86rem; font-weight: 600; }
+  .ui-button:hover { border-color: var(--muted); }
+  .views { display: inline-flex; gap: .15rem; padding: .15rem; background: var(--inset); border-radius: .6rem; }
+  .views .ui-button { min-height: 2.3rem; padding-inline: .55rem; background: transparent; border-color: transparent; }
+  .views [aria-pressed=true], #settings-toggle[aria-expanded=true], #order-toggle[aria-pressed=true] {
+    color: var(--accent); background: var(--accent-soft);
+  }
+  #settings {
+    padding: .75rem; margin-bottom: 1rem; background: var(--surface);
+    border: 1px solid var(--line); border-radius: .65rem;
+  }
+  .settings-head { flex-wrap: wrap; }
+  .theme-setting {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: .75rem; margin-top: .75rem; padding-top: .65rem;
+    border-top: 1px solid var(--line); font-size: .9rem;
+  }
+  .theme-setting select {
+    min-height: 2.45rem; padding-inline: .5rem; border: 1px solid var(--line);
+    border-radius: .4rem; color: var(--ink); background: var(--surface);
+  }
+  #choices { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .5rem; }
+  #choices label { display: inline-flex; gap: .3rem; align-items: center; }
+  #choices input { accent-color: var(--accent); }
+  #status { color: var(--muted); }
+  #status:empty { display: none; }
+  #sections { display: grid; gap: 1.4rem; }
+  .section-head { min-height: 1.65rem; margin-bottom: .55rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: .7rem; }
+  .bookmark-card {
+    --bs-card-border-width: 1px;
+    --bs-card-border-color: var(--line);
+    --bs-card-border-radius: .75rem;
+    --bs-card-inner-border-radius: calc(.75rem - 1px);
+    --bs-card-bg: var(--surface);
+    --bs-card-color: var(--ink);
+    --bs-card-spacer-x: .65rem;
+    --bs-card-spacer-y: .55rem;
+    --bs-card-title-spacer-y: 0;
+    overflow: hidden;
+  }
+  .bookmark-card:hover { border-color: var(--muted); }
+  .card-link { display: block; min-width: 0; color: inherit; text-decoration: none; }
+  .card-link:focus-visible { outline-offset: -3px; }
+  .card-link:hover .card-title { color: var(--accent); }
+  .thumb {
+    display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain;
+    background: var(--inset); border-bottom: 1px solid var(--line);
+  }
+  .placeholder { display: grid; place-items: center; color: var(--muted); }
+  .placeholder::before {
+    content: ""; width: .75rem; height: 1rem; background: currentColor;
+    clip-path: polygon(0 0,100% 0,100% 100%,50% 73%,0 100%);
+  }
+  .card-body { display: grid; align-content: start; gap: .2rem; min-width: 0; }
+  .card-title {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    min-height: 2.6em; overflow: hidden; overflow-wrap: anywhere;
+    font-size: .875rem; font-weight: 660; line-height: 1.3;
+  }
+  .domain { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: .75rem; }
+  .order, .card-actions { display: none; }
+  #sections[data-ordering=true] .order { display: inline-flex; align-items: center; gap: .3rem; }
+  #sections[data-ordering=true] .card-actions { display: flex; justify-content: flex-end; padding: .25rem .4rem; }
+  .order button {
+    min-width: 2.1rem; min-height: 2rem; border: 1px solid var(--line);
+    border-radius: .4rem; color: inherit; background: var(--surface);
+  }
+  .handle { padding: .25rem; cursor: grab; }
+  .drop-target { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #sections[data-view=list] .cards { grid-template-columns: 1fr; gap: .35rem; }
+  #sections[data-view=list] .bookmark-card { flex-direction: row; align-items: center; }
+  #sections[data-view=list] .card-link { display: flex; align-items: center; flex: 1; padding-inline-start: .4rem; }
+  #sections[data-view=list] .thumb { width: 2.35rem; height: 2.35rem; border: 0; border-radius: .35rem; flex: none; }
+  #sections[data-view=list] .card-title { min-height: 0; -webkit-line-clamp: 1; }
+  #sections[data-view=list] .card-body { --bs-card-spacer-y: .45rem; }
+  @media (max-width: 540px) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+    .toolbar { gap: .5rem; }
+    .page { padding-top: .75rem; }
+    .order button { min-width: 2.75rem; min-height: 2.75rem; }
+  }
+  @media (max-width: 420px) {
+    #search { flex-basis: 100%; }
+    .tools { width: 100%; justify-content: space-between; }
+  }
 </style>
-<header><h1>Bladwijzers</h1><a href="/">Open Karakeep</a></header>
-<div class="toolbar" id="toolbar" hidden><input id="search" type="search" placeholder="Zoek in je bladwijzers…" aria-label="Zoek in je bladwijzers"><label>Weergave <select id="view"><option value="cards">Cards</option><option value="list">Lijst</option></select></label></div>
-<details id="settings" hidden><summary>Getoonde lijsten</summary><div id="choices"></div></details>
-<p id="status" role="status">Lijsten ophalen…</p>
-<main id="sections"></main>
+<nav class="navbar" aria-label="Startpagina">
+  <div class="wrap nav-inner">
+    <div class="navbar-brand"><span class="brand-mark" aria-hidden="true"></span><h1>Bladwijzers</h1></div>
+    <a class="back" href="/">Open Karakeep</a>
+  </div>
+</nav>
+<div class="wrap page">
+  <div class="toolbar" id="toolbar" hidden>
+    <input id="search" type="search" placeholder="Zoek bladwijzers…" aria-label="Zoek bladwijzers">
+    <div class="tools">
+      <div class="views" role="group" aria-label="Weergave">
+        <button class="ui-button" type="button" data-view="cards" aria-pressed="false">Kaarten</button>
+        <button class="ui-button" type="button" data-view="list" aria-pressed="false">Lijst</button>
+      </div>
+      <button class="ui-button" id="settings-toggle" type="button" aria-controls="settings" aria-expanded="false">Indeling</button>
+    </div>
+  </div>
+  <div id="settings" hidden>
+    <div class="settings-head">
+      <strong>Getoonde lijsten</strong>
+      <button class="ui-button" id="order-toggle" type="button" aria-controls="sections" aria-pressed="false">Volgorde aanpassen</button>
+    </div>
+    <div id="choices"></div>
+    <label class="theme-setting" for="theme">Thema
+      <select id="theme">
+        <option value="system">Systeem</option>
+        <option value="light">Licht</option>
+        <option value="dark">Donker</option>
+      </select>
+    </label>
+  </div>
+  <p id="status" role="status">Lijsten ophalen…</p>
+  <main id="sections"></main>
+</div>
 <script>
   const search = document.querySelector("#search");
   const settings = document.querySelector("#settings");
@@ -55,7 +223,9 @@
   const storageKey = "karakeep-start.visible-lists.v1";
   const pending = new Map();
   let renderVersion = 0;
-  const view = document.querySelector("#view");
+  const viewButtons = [...document.querySelectorAll(".views button")];
+  const settingsToggle = document.querySelector("#settings-toggle");
+  const orderToggle = document.querySelector("#order-toggle");
   let drag = null;
 
   function readPref(key, fallback) {
@@ -68,13 +238,46 @@
     catch { /* Changes still apply during this visit. */ }
   }
 
-  const viewKey = "karakeep-start.view.v1";
-  view.value = readPref(viewKey, "cards") === "list" ? "list" : "cards";
-  sections.dataset.view = view.value;
-  view.addEventListener("change", () => {
-    sections.dataset.view = view.value;
-    writePref(viewKey, view.value);
+  const theme = document.querySelector("#theme");
+  const themeKey = "karakeep-start.theme.v1";
+  const savedTheme = readPref(themeKey, "system");
+  theme.value = ["light", "dark"].includes(savedTheme) ? savedTheme : "system";
+  document.documentElement.dataset.theme = theme.value;
+  theme.addEventListener("change", () => {
+    document.documentElement.dataset.theme = theme.value;
+    writePref(themeKey, theme.value);
   });
+
+  const viewKey = "karakeep-start.view.v1";
+  function setView(view) {
+    sections.dataset.view = view;
+    for (const button of viewButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.view === view));
+    }
+  }
+
+  setView(readPref(viewKey, "cards") === "list" ? "list" : "cards");
+  for (const button of viewButtons) {
+    button.addEventListener("click", () => {
+      setView(button.dataset.view);
+      writePref(viewKey, button.dataset.view);
+    });
+  }
+
+  function showSettings(open) {
+    settings.hidden = !open;
+    settingsToggle.setAttribute("aria-expanded", String(open));
+    if (!open) setOrdering(false);
+  }
+
+  function setOrdering(active) {
+    sections.dataset.ordering = String(active);
+    orderToggle.setAttribute("aria-pressed", String(active));
+    orderToggle.textContent = active ? "Klaar met ordenen" : "Volgorde aanpassen";
+  }
+
+  settingsToggle.addEventListener("click", () => showSettings(settings.hidden));
+  orderToggle.addEventListener("click", () => setOrdering(sections.dataset.ordering !== "true"));
 
   function ordered(items, key) {
     const saved = readPref(key, []);
@@ -106,7 +309,10 @@
       event.dataTransfer.setData("text/plain", id);
       event.dataTransfer.effectAllowed = "move";
     });
-    handle.addEventListener("dragend", () => { drag = null; });
+    handle.addEventListener("dragend", () => {
+      drag = null;
+      sections.querySelectorAll(".drop-target").forEach(node => node.classList.remove("drop-target"));
+    });
     controls.append(handle);
     for (const [step, icon, label] of [[-1, "↑", "Eerder"], [1, "↓", "Later"]]) {
       const button = element("button", icon);
@@ -138,14 +344,14 @@
 
   function thumbnail(link) {
     const fallback = () => {
-      const node = element("span", "↗");
-      node.className = "thumb placeholder";
+      const node = element("span", "");
+      node.className = "card-img-top thumb placeholder";
       node.setAttribute("aria-hidden", "true");
       return node;
     };
     if (!link.imageId) return fallback();
     const image = document.createElement("img");
-    image.className = "thumb";
+    image.className = "card-img-top thumb";
     image.alt = "";
     image.loading = "lazy";
     image.addEventListener("error", () => image.replaceWith(fallback()), { once:true });
@@ -281,9 +487,13 @@
       const section = element("section", "");
       const heading = element("div", "");
       heading.className = "section-head";
-      heading.append(element("h2", list.name), orderingControls(section, visible, list.id, sectionKey, redraw));
+      heading.append(element("h2", list.name));
+      if (visible.length > 1) {
+        heading.append(orderingControls(section, visible, list.id, sectionKey, redraw));
+      }
       const content = element("div", "Bladwijzers ophalen…");
-      section.append(heading, content);
+      if (visible.length > 1 || list.name !== "Bladwijzers") section.append(heading);
+      section.append(content);
       sections.append(section);
       getLinks(list.id).then(links => {
         if (version !== renderVersion) return;
@@ -297,16 +507,19 @@
         cards.className = "cards";
         for (const link of items) {
           const card = element("article", "");
-          card.className = "card";
+          card.className = "card bookmark-card";
           card.dataset.search = (link.title + " " + link.url).toLowerCase();
           const anchor = element("a", "");
           anchor.className = "card-link";
           anchor.href = link.url;
           const caption = element("span", "");
-          caption.className = "caption";
+          caption.className = "card-body";
           const title = element("span", link.title);
-          title.className = "title";
-          caption.append(title, element("small", link.domain));
+          title.className = "card-title";
+          title.title = link.title;
+          const domain = element("small", link.domain);
+          domain.className = "domain";
+          caption.append(title, domain);
           anchor.append(thumbnail(link), caption);
           const actions = element("div", "");
           actions.className = "card-actions";
@@ -331,8 +544,7 @@
     }
     const saved = savedSelection();
     const selected = new Set(saved ?? [lists[0].id]);
-    settings.hidden = false;
-    settings.open = saved === null || !lists.some(list => selected.has(list.id));
+    showSettings(!lists.some(list => selected.has(list.id)));
     document.querySelector("#toolbar").hidden = false;
     for (const list of lists) {
       const label = element("label", "");
