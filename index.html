@@ -90,7 +90,15 @@ THE SOFTWARE.
   .page { padding-block: 1rem 2rem; }
   .toolbar { flex-wrap: wrap; margin-bottom: .85rem; }
   .tools { display: flex; align-items: center; gap: .4rem; }
-  #search { flex: 1 1 10rem; min-width: 0; }
+  .search-box { position: relative; flex: 1 1 10rem; min-width: 0; }
+  #search { display: block; width: 100%; padding-inline-end: 2.85rem; }
+  #search::-webkit-search-cancel-button { appearance: none; }
+  #clear-search {
+    position: absolute; inset-block: 0; inset-inline-end: 1px;
+    min-height: 0; border: 0; background: transparent; color: var(--muted);
+  }
+  #clear-search:hover { background: var(--control-hover); color: var(--ink); }
+  #clear-search:focus-visible { outline-offset: -3px; }
   input[type=search], .ui-button {
     min-height: 2.75rem; padding: .4rem .65rem; color: var(--ink);
     background: var(--control-bg); border: 1px solid var(--control-border); border-radius: .55rem;
@@ -193,7 +201,7 @@ THE SOFTWARE.
     .order button { min-width: 2.75rem; min-height: 2.75rem; }
   }
   @media (max-width: 420px) {
-    #search { flex-basis: 100%; }
+    .search-box { flex-basis: 100%; }
     .tools { width: 100%; justify-content: space-between; }
   }
 </style>
@@ -205,7 +213,10 @@ THE SOFTWARE.
 </nav>
 <div class="wrap page">
   <div class="toolbar" id="toolbar" hidden>
-    <input id="search" type="search" placeholder="Zoek bladwijzers…" aria-label="Zoek bladwijzers">
+    <div class="search-box">
+      <input id="search" type="search" placeholder="Zoek bladwijzers…" aria-label="Zoek bladwijzers">
+      <button class="ui-button icon-button" id="clear-search" type="button" aria-label="Zoektekst wissen" title="Zoektekst wissen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
     <div class="tools">
       <div class="views" role="group" aria-label="Weergave">
         <button class="ui-button icon-button" type="button" data-view="cards" aria-pressed="false" aria-label="Kaarten" title="Kaarten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
@@ -240,6 +251,8 @@ THE SOFTWARE.
 </div>
 <script>
   const search = document.querySelector("#search");
+  const searchBox = search.parentElement;
+  const clearSearch = document.querySelector("#clear-search");
   const settings = document.querySelector("#settings");
   const choices = document.querySelector("#choices");
   const status = document.querySelector("#status");
@@ -288,13 +301,14 @@ THE SOFTWARE.
 
   function showSearch(visible) {
     searchSwitch.checked = visible;
-    search.hidden = !visible;
-    search.parentElement.dataset.searchVisible = String(visible);
+    searchBox.hidden = !visible;
+    searchBox.parentElement.dataset.searchVisible = String(visible);
     if (!visible) {
       search.value = "";
       writePref(queryKey, "");
       filterLinks();
     }
+    clearSearch.hidden = search.value.length === 0;
   }
 
   const savedQuery = readPref(queryKey, "");
@@ -633,9 +647,17 @@ THE SOFTWARE.
     render(lists, selected);
   }
 
-  search.addEventListener("input", () => {
+  function updateSearch() {
+    clearSearch.hidden = search.value.length === 0;
     writePref(queryKey, search.value);
     filterLinks();
+  }
+
+  search.addEventListener("input", updateSearch);
+  clearSearch.addEventListener("click", () => {
+    search.value = "";
+    updateSearch();
+    search.focus();
   });
   init().catch(error => showError(status, error));
 </script>
