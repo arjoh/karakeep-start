@@ -112,22 +112,26 @@ THE SOFTWARE.
     gap: .75rem; min-height: 2.75rem; margin-top: .55rem; padding-top: .55rem;
     border-top: 1px solid var(--line); font-size: .9rem;
   }
-  #show-search {
-    appearance: none; display: inline-grid; align-items: center;
+  .setting-switch {
+    appearance: none; display: inline-grid; align-items: center; flex: none;
     width: 2.5rem; height: 1.4rem; margin: 0 .15rem 0 0; padding: 2px;
     border: 1px solid var(--muted); border-radius: 999px;
     background: var(--inset); cursor: pointer;
   }
-  #show-search::before {
+  .setting-switch::before {
     content: ""; width: .9rem; height: .9rem;
     border-radius: 50%; background: var(--muted);
   }
-  #show-search:checked { border-color: var(--accent); background: var(--accent-soft); }
-  #show-search:checked::before { justify-self: end; background: var(--accent); }
+  .setting-switch:checked { border-color: var(--accent); background: var(--accent-soft); }
+  .setting-switch:checked::before { justify-self: end; background: var(--accent); }
   .toolbar[data-search-visible=false] .tools { width: 100%; justify-content: space-between; }
-  #choices { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .5rem; }
-  #choices label { display: inline-flex; gap: .3rem; align-items: center; }
-  #choices input { accent-color: var(--accent); }
+  #choices { display: grid; margin-top: .35rem; }
+  .list-setting {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: .75rem; min-height: 2.75rem; font-size: .9rem; cursor: pointer;
+  }
+  .list-setting + .list-setting { border-top: 1px solid var(--line); }
+  .list-setting span { min-width: 0; overflow-wrap: anywhere; }
   #status { color: var(--muted); }
   #status:empty { display: none; }
   #sections { display: grid; gap: 1.4rem; }
@@ -224,7 +228,7 @@ THE SOFTWARE.
     </div>
     <label class="settings-row" for="show-search">
       <span>Zoekveld tonen</span>
-      <input id="show-search" type="checkbox" role="switch" aria-controls="search" checked>
+      <input id="show-search" class="setting-switch" type="checkbox" role="switch" aria-controls="search" checked>
     </label>
   </div>
   <p id="status" role="status">Lijsten ophalen…</p>
@@ -593,8 +597,12 @@ THE SOFTWARE.
     document.querySelector("#toolbar").hidden = false;
     for (const list of lists) {
       const label = element("label", "");
+      label.className = "list-setting";
       const box = document.createElement("input");
+      box.className = "setting-switch";
       box.type = "checkbox";
+      box.setAttribute("role", "switch");
+      box.setAttribute("aria-controls", "sections");
       box.checked = selected.has(list.id);
       box.addEventListener("change", () => {
         if (box.checked) selected.add(list.id);
@@ -603,7 +611,7 @@ THE SOFTWARE.
         catch { /* The selection still works for this visit. */ }
         render(lists, selected);
       });
-      label.append(box, " " + list.name);
+      label.append(element("span", list.name), box);
       choices.append(label);
     }
     render(lists, selected);
