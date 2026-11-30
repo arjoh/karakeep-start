@@ -5,24 +5,44 @@
 <meta name="referrer" content="no-referrer">
 <title>Bladwijzers</title>
 <style>
-  :root { color-scheme: light dark; font: 15px/1.5 system-ui, sans-serif; }
-  body { margin: 0 auto; max-width: 76rem; padding: 1.4rem; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid GrayText; }
-  h1 { font-size: 1.5rem; margin: 0 0 .7rem; }
-  h2 { font-size: 1rem; margin: 0 0 .45rem; }
-  a { color: LinkText; overflow-wrap: anywhere; }
-  input[type=search] { box-sizing: border-box; width: min(100%, 32rem); margin: 1rem 0 .5rem; padding: .45rem .65rem; font: inherit; }
-  details { margin: .5rem 0; }
-  summary { cursor: pointer; }
-  #choices { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: .5rem 0; }
-  #sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .85rem; align-items: start; }
-  section { border: 1px solid GrayText; border-radius: .5rem; padding: .65rem .8rem; }
-  ul { list-style: none; padding: 0; margin: 0; }
-  li { padding: .12rem 0; }
-  .muted, #status { color: GrayText; }
+  :root { color-scheme: light dark; font: 15px/1.5 system-ui,sans-serif; --border:#8791a34d; --accent:#0d6efd; --panel:light-dark(#fff,#212529); }
+  body { margin:auto; max-width:82rem; padding:clamp(.85rem,3vw,2rem); background:light-dark(#f8f9fa,#171a1e); }
+  header,.toolbar,.section-head,.card-actions { display:flex; align-items:center; justify-content:space-between; gap:.6rem; }
+  header { border-bottom:1px solid var(--border); padding-bottom:.7rem; }
+  h1,h2 { margin:0; } h1 { font-size:1.55rem; } h2 { font-size:1.05rem; overflow-wrap:anywhere; }
+  a { color:light-dark(#0a58ca,#8bb9fe); }
+  button,select,input[type=search] { font:inherit; color:inherit; background:var(--panel); border:1px solid var(--border); border-radius:.4rem; padding:.35rem .55rem; }
+  button { cursor:pointer; } button:disabled { opacity:.35; cursor:default; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .toolbar { flex-wrap:wrap; margin:1rem 0 .65rem; }
+  input[type=search] { flex:1; min-width:min(100%,12rem); max-width:34rem; }
+  details { margin:.5rem 0 1rem; } summary { cursor:pointer; }
+  #choices { display:flex; flex-wrap:wrap; gap:.35rem 1rem; margin:.5rem 0; }
+  #sections { display:flex; flex-direction:column; gap:1.2rem; }
+  .section-head { padding-bottom:.45rem; border-bottom:1px solid var(--border); margin-bottom:.65rem; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,12rem),1fr)); gap:.75rem; }
+  .card { min-width:0; background:var(--panel); border:1px solid var(--border); border-radius:.55rem; overflow:hidden; }
+  .card-link { display:block; color:inherit; text-decoration:none; }
+  .card-link:hover .title { text-decoration:underline; }
+  .thumb { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; background:light-dark(#e9ecef,#30363e); }
+  .placeholder { display:grid; place-items:center; color:GrayText; font-size:1.2rem; }
+  .caption { display:grid; padding:.55rem .7rem; gap:.15rem; min-width:0; }
+  .title { font-weight:600; overflow-wrap:anywhere; }
+  small,#status { color:GrayText; overflow-wrap:anywhere; }
+  .card-actions { justify-content:flex-end; padding:.25rem .5rem .45rem; }
+  .order { display:inline-flex; gap:.2rem; flex-shrink:0; }
+  .order button { padding:.08rem .38rem; }
+  .handle { cursor:grab; }
+  .drop-target { outline:2px solid var(--accent); outline-offset:2px; }
+  #sections[data-view="list"] .cards { grid-template-columns:1fr; gap:.25rem; }
+  #sections[data-view="list"] .card { display:flex; align-items:center; justify-content:space-between; }
+  #sections[data-view="list"] .card-link { display:flex; align-items:center; min-width:0; flex:1; }
+  #sections[data-view="list"] .thumb { width:4.5rem; flex-shrink:0; align-self:stretch; }
+  #sections[data-view="list"] .card-actions { padding:.25rem; }
+  [hidden] { display:none !important; }
 </style>
 <header><h1>Bladwijzers</h1><a href="/">Open Karakeep</a></header>
-<input id="search" type="search" placeholder="Zoek in je bladwijzers…" aria-label="Zoek in je bladwijzers" hidden>
+<div class="toolbar" id="toolbar" hidden><input id="search" type="search" placeholder="Zoek in je bladwijzers…" aria-label="Zoek in je bladwijzers"><label>Weergave <select id="view"><option value="cards">Cards</option><option value="list">Lijst</option></select></label></div>
 <details id="settings" hidden><summary>Getoonde lijsten</summary><div id="choices"></div></details>
 <p id="status" role="status">Lijsten ophalen…</p>
 <main id="sections"></main>
@@ -35,6 +55,104 @@
   const storageKey = "karakeep-start.visible-lists.v1";
   const pending = new Map();
   let renderVersion = 0;
+  const view = document.querySelector("#view");
+  let drag = null;
+
+  function readPref(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+    catch { return fallback; }
+  }
+
+  function writePref(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); }
+    catch { /* Changes still apply during this visit. */ }
+  }
+
+  const viewKey = "karakeep-start.view.v1";
+  view.value = readPref(viewKey, "cards") === "list" ? "list" : "cards";
+  sections.dataset.view = view.value;
+  view.addEventListener("change", () => {
+    sections.dataset.view = view.value;
+    writePref(viewKey, view.value);
+  });
+
+  function ordered(items, key) {
+    const saved = readPref(key, []);
+    const position = new Map((Array.isArray(saved) ? saved : []).map((id, i) => [id, i]));
+    return [...items].sort((a, b) =>
+      (position.get(a.id) ?? Infinity) - (position.get(b.id) ?? Infinity));
+  }
+
+  function orderingControls(target, items, id, key, redraw) {
+    const controls = element("span", "");
+    controls.className = "order";
+    const index = items.findIndex(item => item.id === id);
+    function move(fromId, toId) {
+      const order = items.map(item => item.id);
+      const from = order.indexOf(fromId);
+      const to = order.indexOf(toId);
+      if (from < 0 || to < 0 || from === to) return;
+      order.splice(from, 1);
+      order.splice(to, 0, fromId);
+      writePref(key, order);
+      redraw();
+    }
+    const handle = element("span", "⠿");
+    handle.className = "handle";
+    handle.title = "Versleep om te ordenen";
+    handle.draggable = true;
+    handle.addEventListener("dragstart", event => {
+      drag = { key, id };
+      event.dataTransfer.setData("text/plain", id);
+      event.dataTransfer.effectAllowed = "move";
+    });
+    handle.addEventListener("dragend", () => { drag = null; });
+    controls.append(handle);
+    for (const [step, icon, label] of [[-1, "↑", "Eerder"], [1, "↓", "Later"]]) {
+      const button = element("button", icon);
+      button.type = "button";
+      button.setAttribute("aria-label", label + " plaatsen");
+      button.disabled = !items[index + step];
+      button.addEventListener("click", () => move(id, items[index + step].id));
+      controls.append(button);
+    }
+    target.addEventListener("dragover", event => {
+      if (drag?.key !== key || drag.id === id) return;
+      event.preventDefault();
+      target.classList.add("drop-target");
+    });
+    target.addEventListener("dragleave", event => {
+      if (!target.contains(event.relatedTarget)) target.classList.remove("drop-target");
+    });
+    target.addEventListener("drop", event => {
+      target.classList.remove("drop-target");
+      if (drag?.key !== key) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const from = drag.id;
+      drag = null;
+      move(from, id);
+    });
+    return controls;
+  }
+
+  function thumbnail(link) {
+    const fallback = () => {
+      const node = element("span", "↗");
+      node.className = "thumb placeholder";
+      node.setAttribute("aria-hidden", "true");
+      return node;
+    };
+    if (!link.imageId) return fallback();
+    const image = document.createElement("img");
+    image.className = "thumb";
+    image.alt = "";
+    image.loading = "lazy";
+    image.addEventListener("error", () => image.replaceWith(fallback()), { once:true });
+    image.src = "/api/assets/" + encodeURIComponent(link.imageId);
+    return image;
+  }
+
 
   function element(tag, label) {
     const node = document.createElement(tag);
@@ -106,7 +224,13 @@
         try {
           const url = new URL(bookmark.content.url);
           if (!["https:", "http:"].includes(url.protocol)) continue;
+          const assets = Array.isArray(bookmark.assets) ? bookmark.assets : [];
+          const preview = assets.find(asset => asset.assetType === "bannerImage")
+            ?? assets.find(asset => asset.assetType === "screenshot");
           links.push({
+            id: bookmark.id,
+            domain: url.hostname,
+            imageId: bookmark.content.imageAssetId || preview?.id,
             title: bookmark.title || bookmark.content.title || url.hostname,
             url: url.href,
           });
@@ -138,7 +262,7 @@
     const term = search.value.trim().toLowerCase();
     for (const section of sections.querySelectorAll("section")) {
       let visible = false;
-      for (const row of section.querySelectorAll("li")) {
+      for (const row of section.querySelectorAll(".card")) {
         row.hidden = !row.dataset.search.includes(term);
         visible ||= !row.hidden;
       }
@@ -146,15 +270,20 @@
     }
   }
 
-  async function render(lists, selected) {
+  function render(lists, selected) {
     const version = ++renderVersion;
+    const sectionKey = "karakeep-start.section-order.v1";
+    const visible = ordered(lists, sectionKey).filter(list => selected.has(list.id));
+    const redraw = () => render(lists, selected);
     sections.replaceChildren();
-    const visible = lists.filter(list => selected.has(list.id));
     status.textContent = visible.length ? "" : "Kies een lijst onder Getoonde lijsten.";
     for (const list of visible) {
       const section = element("section", "");
+      const heading = element("div", "");
+      heading.className = "section-head";
+      heading.append(element("h2", list.name), orderingControls(section, visible, list.id, sectionKey, redraw));
       const content = element("div", "Bladwijzers ophalen…");
-      section.append(element("h2", list.name), content);
+      section.append(heading, content);
       sections.append(section);
       getLinks(list.id).then(links => {
         if (version !== renderVersion) return;
@@ -162,16 +291,30 @@
           content.textContent = "Geen links in deze lijst.";
           return;
         }
-        const rows = element("ul", "");
-        for (const link of links) {
-          const row = element("li", "");
-          row.dataset.search = (link.title + " " + link.url).toLowerCase();
-          const anchor = element("a", link.title);
+        const key = "karakeep-start.link-order.v1." + list.id;
+        const items = ordered(links, key);
+        const cards = element("div", "");
+        cards.className = "cards";
+        for (const link of items) {
+          const card = element("article", "");
+          card.className = "card";
+          card.dataset.search = (link.title + " " + link.url).toLowerCase();
+          const anchor = element("a", "");
+          anchor.className = "card-link";
           anchor.href = link.url;
-          row.append(anchor);
-          rows.append(row);
+          const caption = element("span", "");
+          caption.className = "caption";
+          const title = element("span", link.title);
+          title.className = "title";
+          caption.append(title, element("small", link.domain));
+          anchor.append(thumbnail(link), caption);
+          const actions = element("div", "");
+          actions.className = "card-actions";
+          actions.append(orderingControls(card, items, link.id, key, redraw));
+          card.append(anchor, actions);
+          cards.append(card);
         }
-        content.replaceChildren(rows);
+        content.replaceChildren(cards);
         filterLinks();
       }).catch(error => {
         if (version === renderVersion) showError(content, error);
@@ -190,7 +333,7 @@
     const selected = new Set(saved ?? [lists[0].id]);
     settings.hidden = false;
     settings.open = saved === null || !lists.some(list => selected.has(list.id));
-    search.hidden = false;
+    document.querySelector("#toolbar").hidden = false;
     for (const list of lists) {
       const label = element("label", "");
       const box = document.createElement("input");
