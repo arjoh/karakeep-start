@@ -174,10 +174,12 @@ THE SOFTWARE.
   #status { color: var(--muted); }
   #status:empty { display: none; }
   #sections { display: grid; gap: 1.4rem; }
-  .section-head { flex-wrap: wrap; min-height: 1.65rem; margin-bottom: .55rem; }
+  .section-head { min-height: 1.65rem; margin-bottom: .55rem; }
+  .section-head h2, .section-title span { min-width: 0; }
+  .section-head > .order { flex: none; }
   .section-options {
     display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .8rem;
-    color: var(--muted); font-size: .82rem;
+    margin-bottom: .55rem; color: var(--muted); font-size: .82rem;
   }
   .section-option {
     display: inline-flex; align-items: center; gap: .35rem; min-height: 2rem;
@@ -724,7 +726,7 @@ THE SOFTWARE.
         listOption(list, "showTitle", "Titel tonen"),
         listOption(list, "collapsible", "Inklapbaar"),
       );
-      heading.append(headingTitle, options);
+      heading.append(headingTitle);
       if (visible.length > 1) {
         heading.append(orderingControls(section, visible, list.id, sectionKey, redraw));
       }
@@ -732,7 +734,7 @@ THE SOFTWARE.
       content.className = "section-content";
       content.id = "list-content-" + list.id;
       title.setAttribute("aria-controls", content.id);
-      section.append(heading, content);
+      section.append(heading, options, content);
       sections.append(section);
       getLinks(list.id).then(links => {
         if (version !== renderVersion) return;
