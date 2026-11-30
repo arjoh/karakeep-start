@@ -121,7 +121,7 @@ THE SOFTWARE.
     border-start-end-radius: calc(.55rem - 1px);
     border-end-end-radius: calc(.55rem - 1px);
   }
-  :is(.views, .theme-options, .link-options) .ui-button + .icon-button { box-shadow: inset 1px 0 var(--control-border); }
+  :is(.views, .theme-options, .link-options) .ui-button + .ui-button { box-shadow: inset 1px 0 var(--control-border); }
   :is(.views, .theme-options, .link-options) .ui-button:focus-visible { outline-offset: -3px; z-index: 1; }
   .ui-button[aria-pressed=true], .ui-button[aria-expanded=true], .setting-switch:checked {
     color: var(--accent); background: var(--accent-soft); border-color: var(--control-active-border);
@@ -140,8 +140,6 @@ THE SOFTWARE.
     border-top: 1px solid var(--line); font-size: .9rem;
   }
   #settings > .settings-row:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
-  .link-options .ui-button { padding-inline: .5rem; white-space: nowrap; }
-  .link-setting { flex-wrap: wrap; }
   .setting-switch {
     appearance: none; display: inline-grid; align-items: center; flex: none;
     width: 2.5rem; height: 1.4rem; margin: 0 .15rem 0 0; padding: 2px;
@@ -265,11 +263,11 @@ THE SOFTWARE.
       <span>Zoekveld tonen</span>
       <input id="show-search" class="setting-switch" type="checkbox" role="switch" aria-controls="search" checked>
     </label>
-    <div class="settings-row link-setting">
+    <div class="settings-row">
       <span id="link-target-label">Links openen</span>
       <div class="link-options" role="group" aria-labelledby="link-target-label">
-        <button class="ui-button" type="button" data-link-target="current" aria-pressed="false">Huidige tab</button>
-        <button class="ui-button" type="button" data-link-target="new" aria-pressed="false">Nieuwe tab</button>
+        <button class="ui-button icon-button" type="button" data-link-target="current" aria-pressed="false" aria-label="Huidige tab" title="Huidige tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18"/></svg></button>
+        <button class="ui-button icon-button" type="button" data-link-target="new" aria-pressed="false" aria-label="Nieuwe tab" title="Nieuwe tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7m-6-7h7v7m0-7-10 10"/></svg></button>
       </div>
     </div>
     <div class="settings-lists">
