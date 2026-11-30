@@ -134,6 +134,7 @@ THE SOFTWARE.
     border: 1px solid var(--line); border-radius: .65rem;
   }
   .settings-head { flex-wrap: wrap; }
+  .list-actions { display: flex; gap: .4rem; }
   .settings-row {
     display: flex; align-items: center; justify-content: space-between;
     gap: .75rem; min-height: 2.75rem; margin-top: .55rem; padding-top: .55rem;
@@ -173,7 +174,15 @@ THE SOFTWARE.
   #status { color: var(--muted); }
   #status:empty { display: none; }
   #sections { display: grid; gap: 1.4rem; }
-  .section-head { min-height: 1.65rem; margin-bottom: .55rem; }
+  .section-head { flex-wrap: wrap; min-height: 1.65rem; margin-bottom: .55rem; }
+  .section-options {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .8rem;
+    color: var(--muted); font-size: .82rem;
+  }
+  .section-option {
+    display: inline-flex; align-items: center; gap: .35rem; min-height: 2rem;
+    cursor: pointer;
+  }
   .section-title {
     display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem;
     padding: .18rem 0; border: 0; background: transparent;
@@ -280,18 +289,13 @@ THE SOFTWARE.
         <button class="ui-button icon-button" type="button" data-link-target="new" aria-pressed="false" aria-label="Nieuwe tab" title="Nieuwe tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7m-6-7h7v7m0-7-10 10"/></svg></button>
       </div>
     </div>
-    <label class="settings-row" for="show-list-titles">
-      <span>Lijsttitels tonen</span>
-      <input id="show-list-titles" class="setting-switch" type="checkbox" role="switch" aria-controls="sections" checked>
-    </label>
-    <label class="settings-row" for="allow-list-collapse">
-      <span>Lijsten inklapbaar maken</span>
-      <input id="allow-list-collapse" class="setting-switch" type="checkbox" role="switch" aria-controls="sections" checked>
-    </label>
     <div class="settings-lists">
       <div class="settings-row settings-head">
         <strong id="shown-lists-label">Getoonde lijsten</strong>
-        <button class="ui-button icon-button" id="order-toggle" type="button" aria-controls="sections" aria-pressed="false" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 20V4m-3 3 3-3 3 3m7-3v16m-3-3 3 3 3-3"/></svg></button>
+        <div class="list-actions">
+          <button class="ui-button icon-button" id="list-options-toggle" type="button" aria-controls="sections" aria-pressed="false" aria-label="Lijstinstellingen" title="Lijstinstellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h3m4 0h9M4 12h10m4 0h2M4 17h3m4 0h9M7 5v4m7 1v4m-7 1v4"/></svg></button>
+          <button class="ui-button icon-button" id="order-toggle" type="button" aria-controls="sections" aria-pressed="false" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 20V4m-3 3 3-3 3 3m7-3v16m-3-3 3 3 3-3"/></svg></button>
+        </div>
       </div>
       <ul id="choices" role="list" aria-labelledby="shown-lists-label"></ul>
     </div>
@@ -312,6 +316,7 @@ THE SOFTWARE.
   let renderVersion = 0;
   const viewButtons = [...document.querySelectorAll(".views button")];
   const settingsToggle = document.querySelector("#settings-toggle");
+  const listOptionsToggle = document.querySelector("#list-options-toggle");
   const orderToggle = document.querySelector("#order-toggle");
   let drag = null;
 
@@ -371,25 +376,36 @@ THE SOFTWARE.
     });
   }
 
-  const listTitlesSwitch = document.querySelector("#show-list-titles");
-  const listTitlesKey = "karakeep-start.list-titles-visible.v1";
-  const listCollapseSwitch = document.querySelector("#allow-list-collapse");
-  const listCollapseKey = "karakeep-start.list-collapse-enabled.v1";
+  const listPreferences = new Map();
+  const defaultListPreferences = {
+    showTitle: readPref("karakeep-start.list-titles-visible.v1", true) !== false,
+    collapsible: readPref("karakeep-start.list-collapse-enabled.v1", true) !== false,
+  };
   const collapsedListsKey = "karakeep-start.collapsed-lists.v1";
   const savedCollapsedLists = readPref(collapsedListsKey, []);
   const collapsedLists = new Set(Array.isArray(savedCollapsedLists) ? savedCollapsedLists : []);
 
-  listTitlesSwitch.checked = readPref(listTitlesKey, true) !== false;
-  listTitlesSwitch.addEventListener("change", () => {
-    writePref(listTitlesKey, listTitlesSwitch.checked);
-    filterLinks();
-  });
+  function listPreferencesKey(id) {
+    return "karakeep-start.list-preferences.v1." + id;
+  }
 
-  listCollapseSwitch.checked = readPref(listCollapseKey, true) !== false;
-  listCollapseSwitch.addEventListener("change", () => {
-    writePref(listCollapseKey, listCollapseSwitch.checked);
-    filterLinks();
-  });
+  function listOption(list, property, caption) {
+    const preferences = listPreferences.get(list.id);
+    const label = element("label", "");
+    label.className = "section-option";
+    const input = document.createElement("input");
+    input.className = "setting-switch";
+    input.type = "checkbox";
+    input.setAttribute("role", "switch");
+    input.checked = preferences[property];
+    input.addEventListener("change", () => {
+      preferences[property] = input.checked;
+      writePref(listPreferencesKey(list.id), preferences);
+      filterLinks();
+    });
+    label.append(element("span", caption), input);
+    return label;
+  }
 
   const searchSwitch = document.querySelector("#show-search");
   const searchKey = "karakeep-start.search-visible.v1";
@@ -436,7 +452,10 @@ THE SOFTWARE.
   function showSettings(open) {
     settings.hidden = !open;
     settingsToggle.setAttribute("aria-expanded", String(open));
-    if (!open) setOrdering(false);
+    if (!open) {
+      listOptionsToggle.setAttribute("aria-pressed", "false");
+      setOrdering(false);
+    }
   }
 
   function setOrdering(active) {
@@ -450,6 +469,11 @@ THE SOFTWARE.
     const open = settings.hidden;
     showSettings(open);
     writePref(settingsKey, open);
+  });
+  listOptionsToggle.addEventListener("click", () => {
+    const active = listOptionsToggle.getAttribute("aria-pressed") !== "true";
+    listOptionsToggle.setAttribute("aria-pressed", String(active));
+    filterLinks();
   });
   orderToggle.addEventListener("click", () => setOrdering(sections.dataset.ordering !== "true"));
 
@@ -642,21 +666,23 @@ THE SOFTWARE.
   function filterLinks() {
     const term = search.value.trim().toLowerCase();
     const ordering = sections.dataset.ordering === "true";
-    const showTitles = listTitlesSwitch.checked || ordering;
-    const canCollapse = listCollapseSwitch.checked;
+    const editing = listOptionsToggle.getAttribute("aria-pressed") === "true";
     for (const section of sections.querySelectorAll("section")) {
       let visible = false;
       for (const row of section.querySelectorAll(".card")) {
         row.hidden = !row.dataset.search.includes(term);
         visible ||= !row.hidden;
       }
-      section.hidden = Boolean(term) && !visible;
+      section.hidden = Boolean(term) && !visible && !editing;
+      const { showTitle, collapsible } = listPreferences.get(section.dataset.listId);
+      const canCollapse = showTitle && collapsible;
       const title = section.querySelector(".section-title");
-      const expanded = !showTitles || !canCollapse || Boolean(term) || ordering ||
+      const expanded = !canCollapse || Boolean(term) || ordering ||
         !collapsedLists.has(section.dataset.listId);
       title.hidden = !canCollapse;
       section.querySelector(".section-label").hidden = canCollapse;
-      section.querySelector(".section-head").hidden = !showTitles;
+      section.querySelector(".section-head").hidden = !showTitle && !editing && !ordering;
+      section.querySelector(".section-options").hidden = !editing;
       section.querySelector(".section-content").hidden = !expanded;
       title.setAttribute("aria-expanded", String(expanded));
       title.disabled = Boolean(term) || ordering;
@@ -690,7 +716,15 @@ THE SOFTWARE.
       const plainTitle = element("span", list.name);
       plainTitle.className = "section-label";
       headingTitle.append(title, plainTitle);
-      heading.append(headingTitle);
+      const options = element("div", "");
+      options.className = "section-options";
+      options.setAttribute("role", "group");
+      options.setAttribute("aria-label", "Instellingen voor " + list.name);
+      options.append(
+        listOption(list, "showTitle", "Titel tonen"),
+        listOption(list, "collapsible", "Inklapbaar"),
+      );
+      heading.append(headingTitle, options);
       if (visible.length > 1) {
         heading.append(orderingControls(section, visible, list.id, sectionKey, redraw));
       }
@@ -756,6 +790,11 @@ THE SOFTWARE.
     showSettings(typeof savedSettings === "boolean" ? savedSettings : !lists.some(list => selected.has(list.id)));
     document.querySelector("#toolbar").hidden = false;
     for (const list of lists) {
+      const savedPreferences = readPref(listPreferencesKey(list.id), {});
+      listPreferences.set(list.id, {
+        showTitle: savedPreferences.showTitle ?? defaultListPreferences.showTitle,
+        collapsible: savedPreferences.collapsible ?? defaultListPreferences.collapsible,
+      });
       const label = element("label", "");
       label.className = "list-setting";
       const box = document.createElement("input");
