@@ -108,21 +108,21 @@ THE SOFTWARE.
   .icon-button { display: inline-grid; place-items: center; min-width: 2.75rem; padding: 0; }
   .icon-button svg { width: 1.15rem; height: 1.15rem; }
   .ui-button:hover:not(:disabled), .setting-switch:hover { background: var(--control-hover); }
-  :is(.views, .theme-options) {
+  :is(.views, .theme-options, .link-options) {
     display: inline-flex; gap: 0;
     background: var(--control-bg); border: 1px solid var(--control-border); border-radius: .55rem;
   }
-  :is(.views, .theme-options) .icon-button { border-width: 0; border-radius: 0; }
-  :is(.views, .theme-options) .icon-button:first-child {
+  :is(.views, .theme-options, .link-options) .ui-button { border-width: 0; border-radius: 0; }
+  :is(.views, .theme-options, .link-options) .ui-button:first-child {
     border-start-start-radius: calc(.55rem - 1px);
     border-end-start-radius: calc(.55rem - 1px);
   }
-  :is(.views, .theme-options) .icon-button:last-child {
+  :is(.views, .theme-options, .link-options) .ui-button:last-child {
     border-start-end-radius: calc(.55rem - 1px);
     border-end-end-radius: calc(.55rem - 1px);
   }
-  :is(.views, .theme-options) .icon-button + .icon-button { box-shadow: inset 1px 0 var(--control-border); }
-  :is(.views, .theme-options) .icon-button:focus-visible { outline-offset: -3px; z-index: 1; }
+  :is(.views, .theme-options, .link-options) .ui-button + .icon-button { box-shadow: inset 1px 0 var(--control-border); }
+  :is(.views, .theme-options, .link-options) .ui-button:focus-visible { outline-offset: -3px; z-index: 1; }
   .ui-button[aria-pressed=true], .ui-button[aria-expanded=true], .setting-switch:checked {
     color: var(--accent); background: var(--accent-soft); border-color: var(--control-active-border);
   }
@@ -140,6 +140,8 @@ THE SOFTWARE.
     border-top: 1px solid var(--line); font-size: .9rem;
   }
   #settings > .settings-row:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+  .link-options .ui-button { padding-inline: .5rem; white-space: nowrap; }
+  .link-setting { flex-wrap: wrap; }
   .setting-switch {
     appearance: none; display: inline-grid; align-items: center; flex: none;
     width: 2.5rem; height: 1.4rem; margin: 0 .15rem 0 0; padding: 2px;
@@ -252,6 +254,13 @@ THE SOFTWARE.
       <span>Zoekveld tonen</span>
       <input id="show-search" class="setting-switch" type="checkbox" role="switch" aria-controls="search" checked>
     </label>
+    <div class="settings-row link-setting">
+      <span id="link-target-label">Links openen</span>
+      <div class="link-options" role="group" aria-labelledby="link-target-label">
+        <button class="ui-button" type="button" data-link-target="current" aria-pressed="false">Huidige tab</button>
+        <button class="ui-button" type="button" data-link-target="new" aria-pressed="false">Nieuwe tab</button>
+      </div>
+    </div>
     <div class="settings-lists">
       <div class="settings-row settings-head">
         <strong>Getoonde lijsten</strong>
@@ -306,6 +315,32 @@ THE SOFTWARE.
       const theme = button.dataset.themeChoice;
       applyTheme(theme);
       writePref(themeKey, theme);
+    });
+  }
+
+  const linkTargetButtons = [...document.querySelectorAll("[data-link-target]")];
+  const linkTargetKey = "karakeep-start.link-target.v1";
+  let linkTarget = readPref(linkTargetKey, "current") === "new" ? "new" : "current";
+
+  function applyLinkTarget(anchor) {
+    anchor.target = linkTarget === "new" ? "_blank" : "_self";
+  }
+
+  function showLinkTarget() {
+    for (const button of linkTargetButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.linkTarget === linkTarget));
+    }
+    for (const anchor of sections.querySelectorAll(".card-link")) {
+      applyLinkTarget(anchor);
+    }
+  }
+
+  showLinkTarget();
+  for (const button of linkTargetButtons) {
+    button.addEventListener("click", () => {
+      linkTarget = button.dataset.linkTarget;
+      writePref(linkTargetKey, linkTarget);
+      showLinkTarget();
     });
   }
 
@@ -604,6 +639,8 @@ THE SOFTWARE.
           const anchor = element("a", "");
           anchor.className = "card-link";
           anchor.href = link.url;
+          anchor.rel = "noopener";
+          applyLinkTarget(anchor);
           const caption = element("span", "");
           caption.className = "card-body";
           const title = element("span", link.title);
