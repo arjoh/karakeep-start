@@ -314,6 +314,8 @@ THE SOFTWARE.
     });
   }
 
+  const settingsKey = "karakeep-start.settings-open.v1";
+
   function showSettings(open) {
     settings.hidden = !open;
     settingsToggle.setAttribute("aria-expanded", String(open));
@@ -326,7 +328,11 @@ THE SOFTWARE.
     orderToggle.textContent = active ? "Klaar met ordenen" : "Volgorde aanpassen";
   }
 
-  settingsToggle.addEventListener("click", () => showSettings(settings.hidden));
+  settingsToggle.addEventListener("click", () => {
+    const open = settings.hidden;
+    showSettings(open);
+    writePref(settingsKey, open);
+  });
   orderToggle.addEventListener("click", () => setOrdering(sections.dataset.ordering !== "true"));
 
   function ordered(items, key) {
@@ -595,7 +601,8 @@ THE SOFTWARE.
     }
     const saved = savedSelection();
     const selected = new Set(saved ?? [lists[0].id]);
-    showSettings(!lists.some(list => selected.has(list.id)));
+    const savedSettings = readPref(settingsKey, null);
+    showSettings(typeof savedSettings === "boolean" ? savedSettings : !lists.some(list => selected.has(list.id)));
     document.querySelector("#toolbar").hidden = false;
     for (const list of lists) {
       const label = element("label", "");
