@@ -94,6 +94,9 @@ THE SOFTWARE.
   }
   input::placeholder { color: var(--muted); }
   .ui-button { font-size: .86rem; font-weight: 600; }
+  .icon-button { display: inline-grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; padding: 0; }
+  .icon-button svg { width: 1.15rem; height: 1.15rem; }
+  .views .icon-button { min-width: 2.75rem; min-height: 2.75rem; padding: 0; }
   .ui-button:hover { border-color: var(--muted); }
   .views { display: inline-flex; gap: .15rem; padding: .15rem; background: var(--inset); border-radius: .6rem; }
   .views .ui-button { min-height: 2.3rem; padding-inline: .55rem; background: transparent; border-color: transparent; }
@@ -191,10 +194,10 @@ THE SOFTWARE.
     <input id="search" type="search" placeholder="Zoek bladwijzers…" aria-label="Zoek bladwijzers">
     <div class="tools">
       <div class="views" role="group" aria-label="Weergave">
-        <button class="ui-button" type="button" data-view="cards" aria-pressed="false">Kaarten</button>
-        <button class="ui-button" type="button" data-view="list" aria-pressed="false">Lijst</button>
+        <button class="ui-button icon-button" type="button" data-view="cards" aria-pressed="false" aria-label="Kaarten" title="Kaarten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+        <button class="ui-button icon-button" type="button" data-view="list" aria-pressed="false" aria-label="Lijst" title="Lijst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01"/></svg></button>
       </div>
-      <button class="ui-button" id="settings-toggle" type="button" aria-controls="settings" aria-expanded="false">Indeling</button>
+      <button class="ui-button icon-button" id="settings-toggle" type="button" aria-controls="settings" aria-expanded="false" aria-label="Indeling" title="Indeling"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 3-.6 2.4-2 .9-2.2-1.2-2 3.4 1.8 1.7v2.6l-1.8 1.7 2 3.4 2.2-1.2 2 .9L9 20h4l.6-2.4 2-.9 2.2 1.2 2-3.4-1.8-1.7v-2.6l1.8-1.7-2-3.4-2.2 1.2-2-.9L13 3z" transform="translate(1 .5)"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
   </div>
   <div id="settings" hidden>
