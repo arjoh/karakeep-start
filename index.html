@@ -18,9 +18,18 @@
           <svg class="language-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 4.5 3 3 3-3"/></svg>
         </summary>
         <div class="language-options" role="group" aria-label="Language" data-i18n-aria-label="language">
-          <button type="button" data-language="system" aria-pressed="true" data-i18n="system">System</button>
-          <button type="button" data-language="nl" aria-pressed="false" data-i18n="dutch">Dutch</button>
-          <button type="button" data-language="en" aria-pressed="false" data-i18n="english">English</button>
+          <button type="button" data-language="system" aria-pressed="true">
+            <svg width="20" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+            <span data-i18n="system">System</span>
+          </button>
+          <button type="button" data-language="nl" aria-pressed="false">
+            <svg width="20" height="14" viewBox="0 0 30 21" aria-hidden="true" focusable="false"><path fill="#ae1c28" d="M0 0h30v7H0z"/><path fill="#fff" d="M0 7h30v7H0z"/><path fill="#21468b" d="M0 14h30v7H0z"/></svg>
+            <span data-i18n="dutch">Dutch</span>
+          </button>
+          <button type="button" data-language="en" aria-pressed="false">
+            <svg width="20" height="14" viewBox="0 0 60 40" aria-hidden="true" focusable="false"><path fill="#012169" d="M0 0h60v40H0z"/><path stroke="#fff" stroke-width="8" d="m0 0 60 40M60 0 0 40"/><path fill="#c8102e" d="M0 0v3l30 20v-3zm60 0h-4L26 20h4zM60 40v-3L30 17v3zM0 40h4l30-20h-4z"/><path stroke="#fff" stroke-width="12" d="M30 0v40M0 20h60"/><path stroke="#c8102e" stroke-width="7" d="M30 0v40M0 20h60"/></svg>
+            <span data-i18n="english">English</span>
+          </button>
         </div>
       </details>
       <button id="theme-toggle" class="ui-button icon-button" type="button" aria-label="Theme" aria-describedby="theme-state" data-i18n-aria-label="theme" title="System" data-i18n-title="system">
