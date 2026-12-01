@@ -232,6 +232,7 @@ THE SOFTWARE.
     gap: 1.4rem;
   }
   #sections > section { min-width: 0; }
+  @media (width < 38rem) { .column-setting { display: none; } }
   @media (min-width: 38rem) { #sections { --columns-that-fit: 2; } }
   @media (min-width: 56rem) {
     #sections { --columns-that-fit: 3; }
