@@ -141,21 +141,21 @@ THE SOFTWARE.
   .icon-button { display: inline-grid; place-items: center; min-width: 2.75rem; padding: 0; }
   .icon-button svg { width: 1.15rem; height: 1.15rem; }
   .ui-button:hover:not(:disabled), .setting-switch:hover { background: var(--control-hover); }
-  :is(.views, .theme-options, .link-options) {
+  :is(.views, .theme-options, .link-options, .column-options) {
     display: inline-flex; gap: 0;
     background: var(--control-bg); border: 1px solid var(--control-border); border-radius: .55rem;
   }
-  :is(.views, .theme-options, .link-options) .ui-button { border-width: 0; border-radius: 0; }
-  :is(.views, .theme-options, .link-options) .ui-button:first-child {
+  :is(.views, .theme-options, .link-options, .column-options) .ui-button { border-width: 0; border-radius: 0; }
+  :is(.views, .theme-options, .link-options, .column-options) .ui-button:first-child {
     border-start-start-radius: calc(.55rem - 1px);
     border-end-start-radius: calc(.55rem - 1px);
   }
-  :is(.views, .theme-options, .link-options) .ui-button:last-child {
+  :is(.views, .theme-options, .link-options, .column-options) .ui-button:last-child {
     border-start-end-radius: calc(.55rem - 1px);
     border-end-end-radius: calc(.55rem - 1px);
   }
-  :is(.views, .theme-options, .link-options) .ui-button + .ui-button { box-shadow: inset 1px 0 var(--control-border); }
-  :is(.views, .theme-options, .link-options) .ui-button:focus-visible { outline-offset: -3px; z-index: 1; }
+  :is(.views, .theme-options, .link-options, .column-options) .ui-button + .ui-button { box-shadow: inset 1px 0 var(--control-border); }
+  :is(.views, .theme-options, .link-options, .column-options) .ui-button:focus-visible { outline-offset: -3px; z-index: 1; }
   .ui-button[aria-pressed=true], .ui-button[aria-expanded=true], .setting-switch:checked {
     color: var(--accent); background: var(--accent-soft); border-color: var(--control-active-border);
   }
@@ -345,13 +345,13 @@ THE SOFTWARE.
       </div>
     </div>
     <div class="settings-row">
-      <label for="list-columns">Kolommen</label>
-      <select id="list-columns" class="ui-select" aria-controls="sections">
-        <option value="1">1</option>
-        <option value="2">2</option>
-        <option value="3">3</option>
-        <option value="4">4</option>
-      </select>
+      <span id="columns-label">Kolommen</span>
+      <div class="column-options" role="group" aria-labelledby="columns-label">
+        <button class="ui-button icon-button" type="button" data-columns="1" aria-pressed="true" aria-controls="sections">1</button>
+        <button class="ui-button icon-button" type="button" data-columns="2" aria-pressed="false" aria-controls="sections">2</button>
+        <button class="ui-button icon-button" type="button" data-columns="3" aria-pressed="false" aria-controls="sections">3</button>
+        <button class="ui-button icon-button" type="button" data-columns="4" aria-pressed="false" aria-controls="sections">4</button>
+      </div>
     </div>
     <div class="settings-lists">
       <div class="settings-row settings-head">
@@ -505,15 +505,24 @@ THE SOFTWARE.
     writePref(searchKey, searchSwitch.checked);
   });
 
-  const columnsSelect = document.querySelector("#list-columns");
+  const columnButtons = [...document.querySelectorAll("[data-columns]")];
   const columnsKey = "karakeep-start.list-columns.v1";
-  columnsSelect.value = readPref(columnsKey, "1");
-  if (columnsSelect.selectedIndex === -1) columnsSelect.value = "1";
-  sections.style.setProperty("--list-columns", columnsSelect.value);
-  columnsSelect.addEventListener("change", () => {
-    sections.style.setProperty("--list-columns", columnsSelect.value);
-    writePref(columnsKey, columnsSelect.value);
-  });
+
+  function setColumns(count) {
+    sections.style.setProperty("--list-columns", count);
+    for (const button of columnButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.columns === count));
+    }
+  }
+
+  const savedColumns = String(readPref(columnsKey, "1"));
+  setColumns(columnButtons.some(button => button.dataset.columns === savedColumns) ? savedColumns : "1");
+  for (const button of columnButtons) {
+    button.addEventListener("click", () => {
+      setColumns(button.dataset.columns);
+      writePref(columnsKey, button.dataset.columns);
+    });
+  }
 
   const viewKey = "karakeep-start.view.v1";
   function setView(view) {
