@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-example>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>karakeep-start example</title>
+<link rel="stylesheet" href="./styles.css">
+<body>
+  <p class="wrap" role="status">Loading example…</p>
+  <script type="module">
+    try {
+      const response = await fetch("./index.html");
+      if (!response.ok) throw new Error("Could not load the dashboard layout");
+      const layout = new DOMParser().parseFromString(await response.text(), "text/html");
+      layout.querySelectorAll("script").forEach(script => script.remove());
+      layout.querySelector(".karakeep-link").href = "https://karakeep.app/";
+      document.body.replaceChildren(...layout.body.childNodes);
+      await import("./app.js");
+    } catch (error) {
+      const message = document.createElement("p");
+      message.className = "wrap";
+      message.setAttribute("role", "alert");
+      message.textContent = "Could not load the example dashboard.";
+      document.body.replaceChildren(message);
+      console.error(error);
+    }
+  </script>
+</body>
+</html>

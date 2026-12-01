@@ -1,5 +1,9 @@
 import { translations } from "./translations.js";
 
+const example = document.documentElement.hasAttribute("data-example")
+  ? await import("./example-data.js") : null;
+const preferencePrefix = example ? "example." : "";
+
 const search = document.querySelector("#search");
 const searchBox = search.parentElement;
 const clearSearch = document.querySelector("#clear-search");
@@ -17,12 +21,13 @@ const orderToggle = document.querySelector("#order-toggle");
 let drag = null;
 
 function readPref(key, fallback) {
-  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
-  catch { return fallback; }
+  const defaultValue = example?.defaults[key] ?? fallback;
+  try { return JSON.parse(localStorage.getItem(preferencePrefix + key)) ?? defaultValue; }
+  catch { return defaultValue; }
 }
 
 function writePref(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); }
+  try { localStorage.setItem(preferencePrefix + key, JSON.stringify(value)); }
   catch { /* Changes still apply during this visit. */ }
 }
 
@@ -343,7 +348,7 @@ function thumbnail(link) {
   image.alt = "";
   image.loading = "lazy";
   image.addEventListener("error", () => image.replaceWith(fallback()), { once:true });
-  image.src = "/api/assets/" + encodeURIComponent(link.imageId);
+  image.src = example ? example.thumbnailUrl(link.imageId) : "/api/assets/" + encodeURIComponent(link.imageId);
   return image;
 }
 
@@ -355,6 +360,7 @@ function element(tag, label) {
 }
 
 async function query(procedure, input) {
+  if (example) return example.query(procedure, input);
   const params = new URLSearchParams({
     batch: "1",
     input: JSON.stringify({ 0: input === undefined
@@ -403,12 +409,8 @@ function showError(target, error) {
 }
 
 function savedSelection() {
-  try {
-    const value = JSON.parse(localStorage.getItem(storageKey));
-    return Array.isArray(value) ? value : null;
-  } catch {
-    return null;
-  }
+  const value = readPref(storageKey, null);
+  return Array.isArray(value) ? value : null;
 }
 
 async function loadLinks(listId) {
@@ -609,8 +611,7 @@ async function init() {
     box.addEventListener("change", () => {
       if (box.checked) selected.add(list.id);
       else selected.delete(list.id);
-      try { localStorage.setItem(storageKey, JSON.stringify([...selected])); }
-      catch { /* The selection still works for this visit. */ }
+      writePref(storageKey, [...selected]);
       render(lists, selected);
     });
     label.append(element("span", list.name), box);
