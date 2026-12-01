@@ -4,6 +4,16 @@ Karakeep Start is a clean, inviting homepage for your <a href="https://github.co
 
 If you set the dashboard URL as your **browser homepage**, your go-to links will be close at hand whenever you open it.
 
+## Screenshots
+
+Two-column list view with example bookmarks.
+
+![Karakeep Start in dark mode with two columns of example bookmarks](screenshots/dashboard.png)
+
+The settings panel with per-list controls visible.
+
+![Karakeep Start settings panel with visible lists and per-list controls](screenshots/settings.png)
+
 ## What can you do with it?
 
 - Choose which Karakeep lists to display, reorder them, and arrange them in up to four columns.
