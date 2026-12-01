@@ -46,6 +46,7 @@ THE SOFTWARE.
     --muted: light-dark(#51627a, #a4b2c8);
     --line: light-dark(#dde5ef, #2c394d);
     --accent: light-dark(#174fc0, #9bb9ff);
+    --link-hover: var(--accent);
     --accent-soft: light-dark(#e8efff, #253855);
     --control-bg: light-dark(#fff, #202a39);
     --control-border: light-dark(#cdd7e4, #39485e);
@@ -62,7 +63,8 @@ THE SOFTWARE.
     --ink: light-dark(#657b83, #839496);
     --muted: light-dark(#93a1a1, #586e75);
     --line: var(--inset);
-    --accent: #268bd2;
+    --accent: #2aa198;
+    --link-hover: #268bd2;
     --accent-soft: var(--inset);
     --control-bg: var(--surface);
     --control-border: var(--muted);
@@ -72,6 +74,7 @@ THE SOFTWARE.
   body { margin: 0; color: var(--ink); background: var(--canvas); }
   [hidden] { display: none !important; }
   a { color: var(--accent); }
+  :root[data-palette=solarized] a:hover { color: var(--link-hover); }
   button, input, select { font: inherit; }
   button { cursor: pointer; }
   button:disabled { opacity: .4; cursor: default; }
@@ -227,7 +230,7 @@ THE SOFTWARE.
   .bookmark-card:hover { border-color: var(--muted); }
   .card-link { display: block; min-width: 0; color: inherit; text-decoration: none; }
   .card-link:focus-visible { outline-offset: -3px; }
-  .card-link:hover .card-title { color: var(--accent); }
+  .card-link:hover .card-title { color: var(--link-hover); }
   .thumb {
     display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain;
     background: var(--inset); border-bottom: 1px solid var(--line);
