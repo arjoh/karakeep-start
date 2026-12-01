@@ -1,5 +1,8 @@
 """Rebuild the standalone example.html from the dashboard sources."""
 
+import argparse
+import re
+import subprocess
 from pathlib import Path
 from textwrap import indent
 
@@ -57,5 +60,23 @@ def build_example():
     (ROOT / "example.html").write_text(html, encoding="utf-8")
 
 
+def bump_patch_version():
+    source = subprocess.check_output(["git", "show", "HEAD:version.js"], cwd=ROOT, text=True)
+    match = re.fullmatch(r'export const version = "(\d+)\.(\d+)\.(\d+)";\n', source)
+    if not match:
+        raise ValueError("Expected a patch version in HEAD:version.js")
+
+    major, minor, patch = map(int, match.groups())
+    (ROOT / "version.js").write_text(
+        f'export const version = "{major}.{minor}.{patch + 1}";\n', encoding="utf-8"
+    )
+
+
 if __name__ == "__main__":
-    build_example()
+    parser = argparse.ArgumentParser(description="Build dashboard release files.")
+    parser.add_argument("command", choices=("version", "example"))
+    args = parser.parse_args()
+    if args.command == "version":
+        bump_patch_version()
+    else:
+        build_example()

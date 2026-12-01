@@ -87,4 +87,4 @@ git -C /srv/www/karakeep.example.com/start pull --ff-only
 
 ## Updating the demo
 
-After changing the dashboard or the sample data, run `python3 build-example.py` from the repository root and commit the regenerated `example.html` with your changes. The script uses the Python 3 standard library and runs offline. Refresh the README screenshots when a change visibly affects the layout or controls they show.
+To preview changes to the dashboard or sample data, run `python3 build.py example` from the repository root. The publish workflow regenerates `example.html` on `main`. The script uses the Python 3 standard library and runs offline. Refresh the README screenshots when a change visibly affects the layout or controls they show.

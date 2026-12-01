@@ -32,8 +32,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git merge --no-ff --no-commit "$DEVELOP_SHA"
 
-          python3 .github/bump-version.py
-          python3 build-example.py
+          python3 build.py version
+          python3 build.py example
           git add version.js example.html
           git commit -m "Publish dashboard"
           git push origin HEAD:refs/heads/main
