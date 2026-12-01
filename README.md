@@ -6,13 +6,13 @@ If you set the dashboard URL as your **browser homepage**, your go-to links will
 
 ## Screenshots
 
-Two-column list view with example bookmarks.
+Two-column list view in light mode, with the search field visible.
 
-![Karakeep Start in dark mode with two columns of example bookmarks](screenshots/dashboard.png)
+![Karakeep Start in light mode with search and two columns of example bookmarks](screenshots/dashboard.webp)
 
-The settings panel with per-list controls visible.
+The settings panel and color scheme menu in dark mode.
 
-![Karakeep Start settings panel with visible lists and per-list controls](screenshots/settings.png)
+![Karakeep Start settings panel with visible lists and the color scheme menu open](screenshots/settings.webp)
 
 ## What can you do with it?
 
