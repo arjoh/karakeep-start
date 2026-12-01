@@ -8,11 +8,11 @@ If you set the dashboard URL as your **browser homepage**, your go-to links will
 
 Two-column list view in light mode, with the search field visible.
 
-![Karakeep Start in light mode with search and two columns of example bookmarks](screenshots/dashboard.webp)
+![Karakeep Start in light mode with search and two columns of example bookmarks](screenshots/dashboard.jpg)
 
-The settings panel and color scheme menu in dark mode.
+The settings panel in the dark Solarized+ color scheme, with the search field visible.
 
-![Karakeep Start settings panel with visible lists and the color scheme menu open](screenshots/settings.webp)
+![Karakeep Start settings panel showing the selected color scheme, search toggle, columns, and visible lists](screenshots/settings.jpg)
 
 ## What can you do with it?
 
