@@ -1,0 +1,70 @@
+# Karakeep Start
+
+Karakeep Start is a browser homepage for your Karakeep bookmarks. It grew out of the need for a clearer way to browse bookmarks from Karakeep. You can choose which lists to display, arrange them side by side, and customize how each list looks.
+
+You can set the dashboard URL as your **browser homepage** so your go-to links are close at hand whenever you open it.
+
+## What can you do with it?
+
+- Choose which Karakeep lists to display, reorder them, and arrange them in up to four columns.
+- Search your displayed bookmarks and switch between cards and a compact list view.
+- Choose whether each list shows its title and thumbnails, and whether it can be collapsed.
+- Use the dashboard in English or Dutch, or follow your browser language. Combine light, dark, or system appearance with a color scheme such as Solarized.
+
+## How it works
+
+Karakeep Start is served at `/start/` on the same origin as Karakeep. When you’re signed in to Karakeep in the same browser, the browser sends your existing session cookie with the dashboard’s requests for lists, bookmarks, and thumbnails. Your regular Karakeep login is all you need.
+
+The dashboard consists of static HTML, CSS, and JavaScript files that can be served directly without a build step. Your display preferences are stored locally in your browser.
+
+## Installation with Nginx Proxy Manager
+
+You’ll need a working Karakeep installation with an existing **Proxy Host** in Nginx Proxy Manager (NPM). This example uses `https://karakeep.example.com`.
+
+### 1. Clone the repository
+
+On the machine running NPM, clone the repository into a directory named `start`. Make sure the parent directory exists and that you can write to it.
+
+```bash
+git clone https://github.com/arjoh/karakeep-start.git \
+  /srv/www/karakeep.example.com/start
+```
+
+If NPM runs in Docker, add this read-only bind mount to the `volumes` of your NPM service and apply the updated Compose configuration. The `root` directive in the next step refers to the path **inside the container**.
+
+```yaml
+- /srv/www/karakeep.example.com/start:/srv/www/karakeep.example.com/start:ro
+```
+
+### 2. Configure `/start/` in NPM
+
+Open your existing Karakeep Proxy Host. Under **Advanced → Custom Nginx Configuration**, add the following block, replacing any existing rules for `/start`. Set `root` to the **parent directory** of `start`.
+
+```nginx
+location = /start {
+    return 302 /start/$is_args$args;
+}
+
+location ^~ /start/ {
+    root /srv/www/karakeep.example.com;
+    index index.html;
+    autoindex off;
+    try_files $uri $uri/ =404;
+
+    location ~ /\. {
+        return 404;
+    }
+}
+```
+
+Nginx serves the dashboard files directly. Hidden files and directories, including `.git`, return a 404.
+
+### 3. Open the dashboard
+
+Sign in to Karakeep and open `https://karakeep.example.com/start/` in the same browser. Under **Settings → Visible lists**, choose the lists you want to display. You can then use that URL as your browser homepage.
+
+### Updating
+
+```bash
+git -C /srv/www/karakeep.example.com/start pull --ff-only
+```
