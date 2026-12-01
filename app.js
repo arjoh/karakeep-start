@@ -88,16 +88,19 @@ document.addEventListener("click", event => {
 window.addEventListener("languagechange", applyLanguage);
 applyLanguage();
 
-const themeButtons = [...document.querySelectorAll("[data-theme-choice]")];
+const themeToggle = document.querySelector("#theme-toggle");
+const themeState = document.querySelector("#theme-state");
+const themeIcons = themeToggle.querySelectorAll("[data-theme-icon]");
+const themeModes = ["system", "light", "dark"];
 const themeKey = "karakeep-start.theme.v1";
 const paletteSelect = document.querySelector("#palette");
 const paletteKey = "karakeep-start.palette.v1";
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  for (const button of themeButtons) {
-    button.setAttribute("aria-pressed", String(button.dataset.themeChoice === theme));
-  }
+  for (const icon of themeIcons) icon.toggleAttribute("hidden", icon.dataset.themeIcon !== theme);
+  setTranslation(themeToggle, theme, "title");
+  setTranslation(themeState, theme);
 }
 
 const savedTheme = readPref(themeKey, "system");
@@ -113,14 +116,13 @@ paletteSelect.addEventListener("change", () => {
   document.documentElement.dataset.palette = paletteSelect.value;
   writePref(paletteKey, paletteSelect.value);
 });
-applyTheme(themeButtons.some(button => button.dataset.themeChoice === savedTheme) ? savedTheme : "system");
-for (const button of themeButtons) {
-  button.addEventListener("click", () => {
-    const theme = button.dataset.themeChoice;
-    applyTheme(theme);
-    writePref(themeKey, theme);
-  });
-}
+applyTheme(themeModes.includes(savedTheme) ? savedTheme : "system");
+themeToggle.addEventListener("click", () => {
+  const current = themeModes.indexOf(document.documentElement.dataset.theme);
+  const next = themeModes[(current + 1) % themeModes.length];
+  applyTheme(next);
+  writePref(themeKey, next);
+});
 
 const linkTargetButtons = [...document.querySelectorAll("[data-link-target]")];
 const linkTargetKey = "karakeep-start.link-target.v1";
