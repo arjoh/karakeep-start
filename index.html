@@ -54,6 +54,20 @@ THE SOFTWARE.
   }
   :root[data-theme=light] { color-scheme: light; }
   :root[data-theme=dark] { color-scheme: dark; }
+  :root[data-theme=solarized] {
+    --canvas: light-dark(#fdf6e3, #002b36);
+    --surface: light-dark(#fdf6e3, #073642);
+    --inset: light-dark(#eee8d5, #002b36);
+    --ink: light-dark(#073642, #eee8d5);
+    --muted: light-dark(#586e75, #93a1a1);
+    --line: light-dark(#d5d0bf, #24505a);
+    --accent: light-dark(#17618f, #75c4ed);
+    --accent-soft: light-dark(#e2ece4, #184654);
+    --control-bg: light-dark(#fdf6e3, #073642);
+    --control-border: light-dark(#b4b1a3, #43636b);
+    --control-hover: light-dark(#eee8d5, #184654);
+    --control-active-border: light-dark(#6d939d, #52899e);
+  }
   body { margin: 0; color: var(--ink); background: var(--canvas); }
   [hidden] { display: none !important; }
   a { color: var(--accent); }
@@ -280,6 +294,7 @@ THE SOFTWARE.
         <button class="ui-button icon-button" type="button" data-theme-choice="system" aria-label="Systeem" title="Systeem" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/></svg></button>
         <button class="ui-button icon-button" type="button" data-theme-choice="light" aria-label="Licht" title="Licht" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg></button>
         <button class="ui-button icon-button" type="button" data-theme-choice="dark" aria-label="Donker" title="Donker" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/></svg></button>
+        <button class="ui-button icon-button" type="button" data-theme-choice="solarized" aria-label="Solarized" title="Solarized (systeem)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none"/></svg></button>
       </div>
     </div>
     <label class="settings-row" for="show-search">
