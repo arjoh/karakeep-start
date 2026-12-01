@@ -130,8 +130,10 @@ THE SOFTWARE.
   h1 { font-size: 1.05rem; } h2 { font-size: 1.05rem; overflow-wrap: anywhere; }
   .karakeep-link svg { display: block; width: 1.4rem; height: 1.4rem; }
   .page { padding-block: 1rem 2rem; }
-  .project-footer { margin-block-start: 1.5rem; text-align: center; font-size: .8rem; }
-  .project-footer a { display: inline-block; padding: .4rem .65rem; color: var(--ink); text-underline-offset: .15em; }
+  .project-footer { margin-block-start: 1.5rem; text-align: end; font-size: .8rem; }
+  .project-footer a:hover span { text-decoration: underline; text-underline-offset: .15em; }
+  .project-footer a { display: inline-flex; align-items: center; gap: .35rem; padding: .4rem 0;
+    color: var(--ink); text-decoration: none; }
   .toolbar { flex-wrap: wrap; margin-bottom: .85rem; }
   .tools { display: flex; align-items: center; gap: .4rem; }
   .search-box { position: relative; flex: 1 1 10rem; min-width: 0; }
