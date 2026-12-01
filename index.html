@@ -44,8 +44,9 @@
 <div class="wrap page">
   <div class="toolbar" id="toolbar" hidden>
     <div class="search-box">
-      <input id="search" type="search" placeholder="Search bookmarks…" aria-label="Search bookmarks" data-i18n-placeholder="searchPlaceholder" data-i18n-aria-label="search">
+      <input id="search" type="search" placeholder="Search bookmarks…" aria-label="Search bookmarks" aria-keyshortcuts="/" title="Press / to focus search" data-i18n-placeholder="searchPlaceholder" data-i18n-aria-label="search" data-i18n-title="searchShortcut">
       <button class="ui-button icon-button" id="clear-search" type="button" aria-label="Clear search" title="Clear search" hidden data-i18n-aria-label="clearSearch" data-i18n-title="clearSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      <kbd class="search-shortcut" aria-hidden="true">/</kbd>
     </div>
     <div class="tools">
       <div class="views" role="group" aria-label="View" data-i18n-aria-label="view">
