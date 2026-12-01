@@ -23,7 +23,11 @@ async function refreshShell() {
         throw new Error("Incomplete dashboard shell");
       }
     }
-    const name = PREFIX + crypto.randomUUID();
+    const version = await responses[4].clone().text();
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(version));
+    const name = PREFIX + Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+    const previous = await (await caches.open(META)).match(pointer);
+    if (previous && await previous.text() === name) return caches.open(name);
     const cache = await caches.open(name);
     try {
       await Promise.all(urls.map((url, i) => cache.put(url, responses[i])));
@@ -31,6 +35,9 @@ async function refreshShell() {
     } catch (error) {
       await caches.delete(name);
       throw error;
+    }
+    for (const key of await caches.keys()) {
+      if (key.startsWith(PREFIX) && key !== META && key !== name) await caches.delete(key);
     }
     return cache;
   })().finally(() => { refreshing = null; });
