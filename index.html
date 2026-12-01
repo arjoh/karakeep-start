@@ -55,18 +55,19 @@ THE SOFTWARE.
   :root[data-theme=light] { color-scheme: light; }
   :root[data-theme=dark] { color-scheme: dark; }
   :root[data-palette=solarized] {
+    /* Solarized by Ethan Schoonover, https://ethanschoonover.com/solarized/ */
     --canvas: light-dark(#fdf6e3, #002b36);
-    --surface: light-dark(#fdf6e3, #073642);
-    --inset: light-dark(#eee8d5, #002b36);
-    --ink: light-dark(#073642, #eee8d5);
-    --muted: light-dark(#586e75, #93a1a1);
-    --line: light-dark(#d5d0bf, #24505a);
-    --accent: light-dark(#17618f, #75c4ed);
-    --accent-soft: light-dark(#e2ece4, #184654);
-    --control-bg: light-dark(#fdf6e3, #073642);
-    --control-border: light-dark(#b4b1a3, #43636b);
-    --control-hover: light-dark(#eee8d5, #184654);
-    --control-active-border: light-dark(#6d939d, #52899e);
+    --surface: var(--canvas);
+    --inset: light-dark(#eee8d5, #073642);
+    --ink: light-dark(#657b83, #839496);
+    --muted: light-dark(#93a1a1, #586e75);
+    --line: var(--inset);
+    --accent: #268bd2;
+    --accent-soft: var(--inset);
+    --control-bg: var(--surface);
+    --control-border: var(--muted);
+    --control-hover: var(--inset);
+    --control-active-border: var(--accent);
   }
   body { margin: 0; color: var(--ink); background: var(--canvas); }
   [hidden] { display: none !important; }
