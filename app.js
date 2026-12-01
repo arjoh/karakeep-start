@@ -1,4 +1,7 @@
 import { translations } from "./translations.js";
+import { version } from "./version.js";
+
+document.querySelector("#build-version").textContent = `v${version}`;
 
 const example = document.documentElement.hasAttribute("data-example")
   ? await import("./example-data.js") : null;

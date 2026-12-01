@@ -1,0 +1,38 @@
+name: Publish dashboard
+
+on:
+  push:
+    branches: [develop]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-dashboard
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Merge, version and publish
+        env:
+          DEVELOP_SHA: ${{ github.sha }}
+        run: |
+          git fetch origin main
+          git switch --detach FETCH_HEAD
+          if git merge-base --is-ancestor "$DEVELOP_SHA" HEAD; then
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge --no-ff --no-commit "$DEVELOP_SHA"
+
+          version=$(python3 build-example.py --publish)
+          git add version.js example.html
+          git commit -m "Publish dashboard v$version"
+          git push origin HEAD:refs/heads/main
