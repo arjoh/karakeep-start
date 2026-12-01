@@ -149,6 +149,14 @@ THE SOFTWARE.
   }
   #clear-search:hover { background: var(--control-hover); color: var(--ink); }
   #clear-search:focus-visible { outline-offset: -3px; }
+  .search-shortcut {
+    position: absolute; inset-block-start: 50%; inset-inline-end: .65rem;
+    transform: translateY(-50%); pointer-events: none;
+    min-width: 1.35rem; padding: 0 .25rem; text-align: center;
+    color: var(--muted); border: 1px solid var(--control-border); border-radius: .25rem;
+    font-size: .8rem;
+  }
+  #clear-search:not([hidden]) + .search-shortcut { display: none; }
   input[type=search], .ui-button, .ui-select {
     min-height: 2.75rem; padding: .4rem .65rem; color: var(--ink);
     background: var(--control-bg); border: 1px solid var(--control-border); border-radius: .55rem;
