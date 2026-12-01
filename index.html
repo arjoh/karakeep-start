@@ -54,7 +54,7 @@ THE SOFTWARE.
   }
   :root[data-theme=light] { color-scheme: light; }
   :root[data-theme=dark] { color-scheme: dark; }
-  :root[data-theme=solarized] {
+  :root[data-palette=solarized] {
     --canvas: light-dark(#fdf6e3, #002b36);
     --surface: light-dark(#fdf6e3, #073642);
     --inset: light-dark(#eee8d5, #002b36);
@@ -113,12 +113,13 @@ THE SOFTWARE.
   }
   #clear-search:hover { background: var(--control-hover); color: var(--ink); }
   #clear-search:focus-visible { outline-offset: -3px; }
-  input[type=search], .ui-button {
+  input[type=search], .ui-button, .ui-select {
     min-height: 2.75rem; padding: .4rem .65rem; color: var(--ink);
     background: var(--control-bg); border: 1px solid var(--control-border); border-radius: .55rem;
   }
   input::placeholder { color: var(--muted); }
   .ui-button { font-size: .86rem; font-weight: 600; }
+  .ui-select { max-width: 100%; font-size: 1rem; }
   .icon-button { display: inline-grid; place-items: center; min-width: 2.75rem; padding: 0; }
   .icon-button svg { width: 1.15rem; height: 1.15rem; }
   .ui-button:hover:not(:disabled), .setting-switch:hover { background: var(--control-hover); }
@@ -294,8 +295,14 @@ THE SOFTWARE.
         <button class="ui-button icon-button" type="button" data-theme-choice="system" aria-label="Systeem" title="Systeem" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/></svg></button>
         <button class="ui-button icon-button" type="button" data-theme-choice="light" aria-label="Licht" title="Licht" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg></button>
         <button class="ui-button icon-button" type="button" data-theme-choice="dark" aria-label="Donker" title="Donker" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/></svg></button>
-        <button class="ui-button icon-button" type="button" data-theme-choice="solarized" aria-label="Solarized" title="Solarized (systeem)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none"/></svg></button>
       </div>
+    </div>
+    <div class="settings-row">
+      <label for="palette">Kleurenschema</label>
+      <select id="palette" class="ui-select">
+        <option value="default">Standaard</option>
+        <option value="solarized">Solarized</option>
+      </select>
     </div>
     <label class="settings-row" for="show-search">
       <span>Zoekveld tonen</span>
@@ -351,6 +358,8 @@ THE SOFTWARE.
 
   const themeButtons = [...document.querySelectorAll("[data-theme-choice]")];
   const themeKey = "karakeep-start.theme.v1";
+  const paletteSelect = document.querySelector("#palette");
+  const paletteKey = "karakeep-start.palette.v1";
 
   function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
@@ -360,6 +369,17 @@ THE SOFTWARE.
   }
 
   const savedTheme = readPref(themeKey, "system");
+  const savedPalette = readPref(paletteKey, savedTheme === "solarized" ? "solarized" : "default");
+  paletteSelect.value = savedPalette === "solarized" ? "solarized" : "default";
+  document.documentElement.dataset.palette = paletteSelect.value;
+  if (savedTheme === "solarized") {
+    writePref(paletteKey, paletteSelect.value);
+    writePref(themeKey, "system");
+  }
+  paletteSelect.addEventListener("change", () => {
+    document.documentElement.dataset.palette = paletteSelect.value;
+    writePref(paletteKey, paletteSelect.value);
+  });
   applyTheme(themeButtons.some(button => button.dataset.themeChoice === savedTheme) ? savedTheme : "system");
   for (const button of themeButtons) {
     button.addEventListener("click", () => {
