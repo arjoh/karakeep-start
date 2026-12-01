@@ -304,13 +304,39 @@ THE SOFTWARE.
   .order button { min-width: 2.1rem; min-height: 2rem; padding: 0; }
   .handle { padding: .25rem; cursor: grab; }
   .drop-target { outline: 2px solid var(--accent); outline-offset: 2px; }
-  #sections[data-view=list] .cards { grid-template-columns: 1fr; gap: .35rem; }
-  #sections[data-view=list] .bookmark-card { flex-direction: row; align-items: center; }
-  #sections[data-view=list] .card-link { display: flex; align-items: center; flex: 1; padding-inline-start: .4rem; }
-  #sections[data-view=list] section[data-thumbnails=false] .card-link { padding-inline-start: 0; }
-  #sections[data-view=list] .thumb { width: 2.35rem; height: 2.35rem; border: 0; border-radius: .35rem; flex: none; }
-  #sections[data-view=list] .card-title { min-height: 0; -webkit-line-clamp: 1; }
-  #sections[data-view=list] .card-body { --bs-card-spacer-y: .45rem; }
+  #sections[data-view=list] section:not([data-view=tiles]) {
+    .cards { grid-template-columns: 1fr; gap: .35rem; }
+    .bookmark-card { flex-direction: row; align-items: center; }
+    .card-link { display: flex; align-items: center; flex: 1; padding-inline-start: .4rem; }
+    &[data-thumbnails=false] .card-link { padding-inline-start: 0; }
+    .thumb { width: 2.35rem; height: 2.35rem; border: 0; border-radius: .35rem; flex: none; }
+    .card-title { min-height: 0; -webkit-line-clamp: 1; }
+    .card-body { --bs-card-spacer-y: .45rem; }
+  }
+  section[data-view=tiles] {
+    .cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 5rem), 1fr)); gap: .45rem; }
+    .card-link {
+      display: grid; justify-items: center; align-content: start; gap: .3rem;
+      min-height: 4.25rem; padding: .5rem .3rem; text-align: center;
+    }
+    .card-body { padding: 0; width: 100%; }
+    .card-title {
+      display: block; min-height: 0; font-size: .75rem;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+  }
+  #sections[data-ordering=true] section[data-view=tiles] .cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
+  }
+  .tile-icon {
+    position: relative; display: grid; place-items: center;
+    width: 1.8rem; height: 1.8rem; border-radius: .4rem;
+    background: var(--inset); color: var(--ink); font-size: .9rem; font-weight: 660;
+  }
+  .tile-icon img {
+    position: absolute; width: 1.1rem; height: 1.1rem; object-fit: contain;
+    inset: 50% auto auto 50%; transform: translate(-50%, -50%);
+  }
   @media (max-width: 540px) {
     .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
     .toolbar { gap: .5rem; }

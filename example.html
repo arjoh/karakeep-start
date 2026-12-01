@@ -311,13 +311,39 @@ THE SOFTWARE.
   .order button { min-width: 2.1rem; min-height: 2rem; padding: 0; }
   .handle { padding: .25rem; cursor: grab; }
   .drop-target { outline: 2px solid var(--accent); outline-offset: 2px; }
-  #sections[data-view=list] .cards { grid-template-columns: 1fr; gap: .35rem; }
-  #sections[data-view=list] .bookmark-card { flex-direction: row; align-items: center; }
-  #sections[data-view=list] .card-link { display: flex; align-items: center; flex: 1; padding-inline-start: .4rem; }
-  #sections[data-view=list] section[data-thumbnails=false] .card-link { padding-inline-start: 0; }
-  #sections[data-view=list] .thumb { width: 2.35rem; height: 2.35rem; border: 0; border-radius: .35rem; flex: none; }
-  #sections[data-view=list] .card-title { min-height: 0; -webkit-line-clamp: 1; }
-  #sections[data-view=list] .card-body { --bs-card-spacer-y: .45rem; }
+  #sections[data-view=list] section:not([data-view=tiles]) {
+    .cards { grid-template-columns: 1fr; gap: .35rem; }
+    .bookmark-card { flex-direction: row; align-items: center; }
+    .card-link { display: flex; align-items: center; flex: 1; padding-inline-start: .4rem; }
+    &[data-thumbnails=false] .card-link { padding-inline-start: 0; }
+    .thumb { width: 2.35rem; height: 2.35rem; border: 0; border-radius: .35rem; flex: none; }
+    .card-title { min-height: 0; -webkit-line-clamp: 1; }
+    .card-body { --bs-card-spacer-y: .45rem; }
+  }
+  section[data-view=tiles] {
+    .cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 5rem), 1fr)); gap: .45rem; }
+    .card-link {
+      display: grid; justify-items: center; align-content: start; gap: .3rem;
+      min-height: 4.25rem; padding: .5rem .3rem; text-align: center;
+    }
+    .card-body { padding: 0; width: 100%; }
+    .card-title {
+      display: block; min-height: 0; font-size: .75rem;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+  }
+  #sections[data-ordering=true] section[data-view=tiles] .cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
+  }
+  .tile-icon {
+    position: relative; display: grid; place-items: center;
+    width: 1.8rem; height: 1.8rem; border-radius: .4rem;
+    background: var(--inset); color: var(--ink); font-size: .9rem; font-weight: 660;
+  }
+  .tile-icon img {
+    position: absolute; width: 1.1rem; height: 1.1rem; object-fit: contain;
+    inset: 50% auto auto 50%; transform: translate(-50%, -50%);
+  }
   @media (max-width: 540px) {
     .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
     .toolbar { gap: .5rem; }
@@ -469,6 +495,7 @@ const translations = {
     "title": "Titel",
     "collapsible": "Inklapbaar",
     "thumbnails": "Thumbnails",
+    "iconTiles": "Icoontegels",
     "loadingBookmarks": "Bladwijzers ophalen…",
     "emptyList": "Geen links in deze lijst.",
     "createList": "Maak in Karakeep een lijst aan en laad deze pagina opnieuw.",
@@ -520,6 +547,7 @@ const translations = {
     "title": "Title",
     "collapsible": "Collapsible",
     "thumbnails": "Thumbnails",
+    "iconTiles": "Icon tiles",
     "loadingBookmarks": "Loading bookmarks…",
     "emptyList": "No links in this list.",
     "createList": "Create a list in Karakeep and reload this page.",
@@ -534,7 +562,7 @@ const translations = {
     "loadError": "Could not load data from Karakeep."
   }
 };
-const version = "0.0.8";
+const version = "0.0.9";
 
 const example = (() => {
   const lists = [
@@ -759,7 +787,7 @@ function listPreferencesKey(id) {
   return "karakeep-start.list-preferences.v1." + id;
 }
 
-function listOption(list, property, caption) {
+function listOption(list, property, caption, onChange = filterLinks) {
   const preferences = listPreferences.get(list.id);
   const label = element("label", "");
   label.className = "section-option";
@@ -771,7 +799,7 @@ function listOption(list, property, caption) {
   input.addEventListener("change", () => {
     preferences[property] = input.checked;
     writePref(listPreferencesKey(list.id), preferences);
-    filterLinks();
+    onChange();
   });
   label.append(setTranslation(element("span", ""), caption), input);
   return label;
@@ -947,6 +975,24 @@ function thumbnail(link) {
   return image;
 }
 
+function tileIcon(link) {
+  const initial = link.domain.replace(/^www\./, "").match(/[\p{L}\p{N}]/u)?.[0] ?? "?";
+  const icon = element("span", initial.toUpperCase());
+  icon.className = "tile-icon";
+  icon.setAttribute("aria-hidden", "true");
+  if (!example) {
+    const image = document.createElement("img");
+    image.alt = "";
+    image.loading = "lazy";
+    image.referrerPolicy = "no-referrer";
+    image.addEventListener("load", () => icon.replaceChildren(image), { once: true });
+    image.addEventListener("error", () => image.remove(), { once: true });
+    image.src = new URL("/favicon.ico", new URL(link.url).origin).href;
+    icon.append(image);
+  }
+  return icon;
+}
+
 
 function element(tag, label) {
   const node = document.createElement(tag);
@@ -1117,10 +1163,12 @@ function render(lists, selected) {
     options.setAttribute("role", "group");
     options.dataset.i18nName = list.name;
     setTranslation(options, "settingsFor", "aria-label");
+    const thumbnailsOption = listOption(list, "showThumbnails", "thumbnails");
     options.append(
       listOption(list, "showTitle", "title"),
       listOption(list, "collapsible", "collapsible"),
-      listOption(list, "showThumbnails", "thumbnails"),
+      thumbnailsOption,
+      listOption(list, "showTiles", "iconTiles", showLinks),
     );
     heading.append(headingTitle);
     if (visible.length > 1) {
@@ -1132,12 +1180,26 @@ function render(lists, selected) {
     title.setAttribute("aria-controls", content.id);
     section.append(heading, options, content);
     sections.append(section);
-    getLinks(list.id).then(links => {
-      if (version !== renderVersion) return;
-      if (!links.length) {
-        setTranslation(content, "emptyList");
-        return;
-      }
+    showLinks();
+
+    function showLinks() {
+      const tiles = listPreferences.get(list.id).showTiles;
+      section.dataset.view = tiles ? "tiles" : "";
+      thumbnailsOption.hidden = tiles;
+      getLinks(list.id).then(links => {
+        if (version !== renderVersion || tiles !== listPreferences.get(list.id).showTiles) return;
+        if (!links.length) {
+          setTranslation(content, "emptyList");
+          return;
+        }
+        renderLinks(links, tiles);
+        filterLinks();
+      }).catch(error => {
+        if (version === renderVersion) showError(content, error);
+      });
+    }
+
+    function renderLinks(links, tiles) {
       const key = "karakeep-start.link-order.v1." + list.id;
       const items = ordered(links, key);
       const cards = element("div", "");
@@ -1156,10 +1218,13 @@ function render(lists, selected) {
         const title = element("span", link.title);
         title.className = "card-title";
         title.title = link.title;
-        const domain = element("small", link.domain);
-        domain.className = "domain";
-        caption.append(title, domain);
-        anchor.append(thumbnail(link), caption);
+        caption.append(title);
+        if (!tiles) {
+          const domain = element("small", link.domain);
+          domain.className = "domain";
+          caption.append(domain);
+        }
+        anchor.append(tiles ? tileIcon(link) : thumbnail(link), caption);
         const actions = element("div", "");
         actions.className = "card-actions";
         actions.append(orderingControls(card, items, link.id, key, redraw));
@@ -1168,10 +1233,7 @@ function render(lists, selected) {
       }
       content.removeAttribute("data-i18n");
       content.replaceChildren(cards);
-      filterLinks();
-    }).catch(error => {
-      if (version === renderVersion) showError(content, error);
-    });
+    }
   }
   filterLinks();
 }
@@ -1194,6 +1256,7 @@ async function init() {
       showTitle: savedPreferences.showTitle ?? true,
       collapsible: savedPreferences.collapsible ?? false,
       showThumbnails: savedPreferences.showThumbnails ?? true,
+      showTiles: savedPreferences.showTiles === true,
     });
     const label = element("label", "");
     label.className = "list-setting";

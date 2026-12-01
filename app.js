@@ -167,7 +167,7 @@ function listPreferencesKey(id) {
   return "karakeep-start.list-preferences.v1." + id;
 }
 
-function listOption(list, property, caption) {
+function listOption(list, property, caption, onChange = filterLinks) {
   const preferences = listPreferences.get(list.id);
   const label = element("label", "");
   label.className = "section-option";
@@ -179,7 +179,7 @@ function listOption(list, property, caption) {
   input.addEventListener("change", () => {
     preferences[property] = input.checked;
     writePref(listPreferencesKey(list.id), preferences);
-    filterLinks();
+    onChange();
   });
   label.append(setTranslation(element("span", ""), caption), input);
   return label;
@@ -355,6 +355,24 @@ function thumbnail(link) {
   return image;
 }
 
+function tileIcon(link) {
+  const initial = link.domain.replace(/^www\./, "").match(/[\p{L}\p{N}]/u)?.[0] ?? "?";
+  const icon = element("span", initial.toUpperCase());
+  icon.className = "tile-icon";
+  icon.setAttribute("aria-hidden", "true");
+  if (!example) {
+    const image = document.createElement("img");
+    image.alt = "";
+    image.loading = "lazy";
+    image.referrerPolicy = "no-referrer";
+    image.addEventListener("load", () => icon.replaceChildren(image), { once: true });
+    image.addEventListener("error", () => image.remove(), { once: true });
+    image.src = new URL("/favicon.ico", new URL(link.url).origin).href;
+    icon.append(image);
+  }
+  return icon;
+}
+
 
 function element(tag, label) {
   const node = document.createElement(tag);
@@ -525,10 +543,12 @@ function render(lists, selected) {
     options.setAttribute("role", "group");
     options.dataset.i18nName = list.name;
     setTranslation(options, "settingsFor", "aria-label");
+    const thumbnailsOption = listOption(list, "showThumbnails", "thumbnails");
     options.append(
       listOption(list, "showTitle", "title"),
       listOption(list, "collapsible", "collapsible"),
-      listOption(list, "showThumbnails", "thumbnails"),
+      thumbnailsOption,
+      listOption(list, "showTiles", "iconTiles", showLinks),
     );
     heading.append(headingTitle);
     if (visible.length > 1) {
@@ -540,12 +560,26 @@ function render(lists, selected) {
     title.setAttribute("aria-controls", content.id);
     section.append(heading, options, content);
     sections.append(section);
-    getLinks(list.id).then(links => {
-      if (version !== renderVersion) return;
-      if (!links.length) {
-        setTranslation(content, "emptyList");
-        return;
-      }
+    showLinks();
+
+    function showLinks() {
+      const tiles = listPreferences.get(list.id).showTiles;
+      section.dataset.view = tiles ? "tiles" : "";
+      thumbnailsOption.hidden = tiles;
+      getLinks(list.id).then(links => {
+        if (version !== renderVersion || tiles !== listPreferences.get(list.id).showTiles) return;
+        if (!links.length) {
+          setTranslation(content, "emptyList");
+          return;
+        }
+        renderLinks(links, tiles);
+        filterLinks();
+      }).catch(error => {
+        if (version === renderVersion) showError(content, error);
+      });
+    }
+
+    function renderLinks(links, tiles) {
       const key = "karakeep-start.link-order.v1." + list.id;
       const items = ordered(links, key);
       const cards = element("div", "");
@@ -564,10 +598,13 @@ function render(lists, selected) {
         const title = element("span", link.title);
         title.className = "card-title";
         title.title = link.title;
-        const domain = element("small", link.domain);
-        domain.className = "domain";
-        caption.append(title, domain);
-        anchor.append(thumbnail(link), caption);
+        caption.append(title);
+        if (!tiles) {
+          const domain = element("small", link.domain);
+          domain.className = "domain";
+          caption.append(domain);
+        }
+        anchor.append(tiles ? tileIcon(link) : thumbnail(link), caption);
         const actions = element("div", "");
         actions.className = "card-actions";
         actions.append(orderingControls(card, items, link.id, key, redraw));
@@ -576,10 +613,7 @@ function render(lists, selected) {
       }
       content.removeAttribute("data-i18n");
       content.replaceChildren(cards);
-      filterLinks();
-    }).catch(error => {
-      if (version === renderVersion) showError(content, error);
-    });
+    }
   }
   filterLinks();
 }
@@ -602,6 +636,7 @@ async function init() {
       showTitle: savedPreferences.showTitle ?? true,
       collapsible: savedPreferences.collapsible ?? false,
       showThumbnails: savedPreferences.showThumbnails ?? true,
+      showTiles: savedPreferences.showTiles === true,
     });
     const label = element("label", "");
     label.className = "list-setting";
