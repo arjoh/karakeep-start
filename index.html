@@ -206,7 +206,17 @@ THE SOFTWARE.
   .list-setting span { min-width: 0; overflow-wrap: anywhere; }
   #status { color: var(--muted); }
   #status:empty { display: none; }
-  #sections { display: grid; gap: 1.4rem; }
+  #sections {
+    --columns-that-fit: 1;
+    display: grid;
+    grid-template-columns: repeat(min(var(--list-columns, 1), var(--columns-that-fit)), minmax(0, 1fr));
+    align-items: start;
+    gap: 1.4rem;
+  }
+  #sections > section { min-width: 0; }
+  @media (min-width: 38rem) { #sections { --columns-that-fit: 2; } }
+  @media (min-width: 56rem) { #sections { --columns-that-fit: 3; } }
+  @media (min-width: 74rem) { #sections { --columns-that-fit: 4; } }
   .section-head { min-height: 1.65rem; margin-bottom: .55rem; }
   .section-head h2, .section-title span { min-width: 0; }
   .section-head > .order { flex: none; }
@@ -333,6 +343,15 @@ THE SOFTWARE.
         <button class="ui-button icon-button" type="button" data-link-target="current" aria-pressed="false" aria-label="Huidige tab" title="Huidige tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18"/></svg></button>
         <button class="ui-button icon-button" type="button" data-link-target="new" aria-pressed="false" aria-label="Nieuwe tab" title="Nieuwe tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7m-6-7h7v7m0-7-10 10"/></svg></button>
       </div>
+    </div>
+    <div class="settings-row">
+      <label for="list-columns">Kolommen</label>
+      <select id="list-columns" class="ui-select" aria-controls="sections">
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+      </select>
     </div>
     <div class="settings-lists">
       <div class="settings-row settings-head">
@@ -484,6 +503,16 @@ THE SOFTWARE.
   searchSwitch.addEventListener("change", () => {
     showSearch(searchSwitch.checked);
     writePref(searchKey, searchSwitch.checked);
+  });
+
+  const columnsSelect = document.querySelector("#list-columns");
+  const columnsKey = "karakeep-start.list-columns.v1";
+  columnsSelect.value = readPref(columnsKey, "1");
+  if (columnsSelect.selectedIndex === -1) columnsSelect.value = "1";
+  sections.style.setProperty("--list-columns", columnsSelect.value);
+  columnsSelect.addEventListener("change", () => {
+    sections.style.setProperty("--list-columns", columnsSelect.value);
+    writePref(columnsKey, columnsSelect.value);
   });
 
   const viewKey = "karakeep-start.view.v1";
