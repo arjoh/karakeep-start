@@ -29,15 +29,9 @@ The dashboard consists of static HTML, CSS, and JavaScript files that can be ser
 
 ## Try the demo locally
 
-With Git and Python 3 installed, run these commands to serve the demo on your own computer:
+[Download `example.html`](https://github.com/arjoh/karakeep-start/raw/refs/heads/main/example.html), then open the saved file in your browser. If the link opens as source text, save it as `example.html` first.
 
-```bash
-git clone https://github.com/arjoh/karakeep-start.git
-cd karakeep-start
-python3 -m http.server 8000 --bind 127.0.0.1
-```
-
-Open [http://127.0.0.1:8000/example.html](http://127.0.0.1:8000/example.html) in your browser. The demo uses sample bookmarks and requires no Karakeep installation or account. It loads a few preview images from GitHub. Press **Ctrl+C** in the terminal to stop the server.
+The demo includes sample bookmarks and their previews. It runs offline without a web server or a Karakeep account.
 
 ## Installation with Nginx Proxy Manager
 
