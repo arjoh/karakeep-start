@@ -78,7 +78,11 @@ THE SOFTWARE.
     --control-hover: light-dark(#eee8d5, #184654);
     --control-active-border: light-dark(#6d939d, #52899e);
   }
-  body { margin: 0; color: var(--ink); background: var(--canvas); }
+  body {
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column;
+    margin: 0; color: var(--ink); background: var(--canvas);
+  }
   [hidden] { display: none !important; }
   a { color: var(--accent); }
   :root[data-palette=solarized] a:hover { color: var(--link-hover); }
@@ -128,9 +132,9 @@ THE SOFTWARE.
   .language-options button[aria-pressed=true] { color: var(--accent); background: var(--accent-soft); }
   h1, h2 { margin: 0; font-weight: 680; letter-spacing: -.025em; }
   h1 { font-size: 1.05rem; } h2 { font-size: 1.05rem; overflow-wrap: anywhere; }
-  .karakeep-link svg { display: block; width: 1.4rem; height: 1.4rem; }
-  .page { padding-block: 1rem 2rem; }
-  .project-footer { margin-block-start: 1.5rem; text-align: end; font-size: .8rem; }
+  .navbar .karakeep-link svg { display: block; width: 1rem; height: 1rem; }
+  .page { flex: 1; display: flex; flex-direction: column; padding-block: 1rem .5rem; }
+  .project-footer { margin-block-start: auto; padding-block-start: 1.5rem; text-align: end; font-size: .8rem; }
   .project-footer a:hover span { text-decoration: underline; text-underline-offset: .15em; }
   .project-footer a { display: inline-flex; align-items: center; gap: .35rem; padding: .4rem 0;
     color: var(--ink); text-decoration: none; }
