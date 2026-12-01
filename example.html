@@ -292,7 +292,7 @@ THE SOFTWARE.
     display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain;
     background: var(--inset); border-bottom: 1px solid var(--line);
   }
-  section[data-thumbnails=false] .thumb { display: none; }
+  section[data-thumbnails=off] .thumb { display: none; }
   .placeholder { display: grid; place-items: center; color: var(--muted); }
   .placeholder::before {
     content: ""; width: .75rem; height: 1rem; background: currentColor;
@@ -311,11 +311,19 @@ THE SOFTWARE.
   .order button { min-width: 2.1rem; min-height: 2rem; padding: 0; }
   .handle { padding: .25rem; cursor: grab; }
   .drop-target { outline: 2px solid var(--accent); outline-offset: 2px; }
-  #sections[data-view=list] section:not([data-view=tiles]) {
-    .cards { grid-template-columns: 1fr; gap: .35rem; }
+  #sections[data-view=cards] section[data-thumbnails=left]:not([data-view=tiles]) {
+    .card-link {
+      display: grid; grid-template-columns: auto minmax(0, 1fr);
+      align-items: center; gap: .45rem; padding: .4rem;
+    }
+    .thumb { width: 2.75rem; height: 2.75rem; border: 0; border-radius: .35rem; object-fit: cover; }
+    .card-body { padding: .1rem 0; }
+  }
+  #sections[data-view=list] section:not([data-view=tiles]) .cards { grid-template-columns: 1fr; gap: .35rem; }
+  #sections[data-view=list] section:not([data-view=tiles], [data-thumbnails=top]) {
     .bookmark-card { flex-direction: row; align-items: center; }
     .card-link { display: flex; align-items: center; flex: 1; padding-inline-start: .4rem; }
-    &[data-thumbnails=false] .card-link { padding-inline-start: 0; }
+    &[data-thumbnails=off] .card-link { padding-inline-start: 0; }
     .thumb { width: 2.35rem; height: 2.35rem; border: 0; border-radius: .35rem; flex: none; }
     .card-title { min-height: 0; -webkit-line-clamp: 1; }
     .card-body { --bs-card-spacer-y: .45rem; }
@@ -494,7 +502,10 @@ const translations = {
     "settingsFor": "Instellingen voor {name}",
     "title": "Titel",
     "collapsible": "Inklapbaar",
-    "thumbnails": "Thumbnails",
+    "thumbnail": "Thumbnail",
+    "thumbnailLeft": "Links",
+    "thumbnailTop": "Boven",
+    "thumbnailOff": "Uit",
     "iconTiles": "Icoontegels",
     "loadingBookmarks": "Bladwijzers ophalen…",
     "emptyList": "Geen links in deze lijst.",
@@ -546,7 +557,10 @@ const translations = {
     "settingsFor": "Settings for {name}",
     "title": "Title",
     "collapsible": "Collapsible",
-    "thumbnails": "Thumbnails",
+    "thumbnail": "Thumbnail",
+    "thumbnailLeft": "Left",
+    "thumbnailTop": "Top",
+    "thumbnailOff": "Off",
     "iconTiles": "Icon tiles",
     "loadingBookmarks": "Loading bookmarks…",
     "emptyList": "No links in this list.",
@@ -562,7 +576,7 @@ const translations = {
     "loadError": "Could not load data from Karakeep."
   }
 };
-const version = "0.0.9";
+const version = "0.0.10";
 
 const example = (() => {
   const lists = [
@@ -779,6 +793,7 @@ for (const button of linkTargetButtons) {
 }
 
 const listPreferences = new Map();
+const thumbnailPositions = { left: "thumbnailLeft", top: "thumbnailTop", off: "thumbnailOff" };
 const collapsedListsKey = "karakeep-start.collapsed-lists.v1";
 const savedCollapsedLists = readPref(collapsedListsKey, []);
 const collapsedLists = new Set(Array.isArray(savedCollapsedLists) ? savedCollapsedLists : []);
@@ -802,6 +817,27 @@ function listOption(list, property, caption, onChange = filterLinks) {
     onChange();
   });
   label.append(setTranslation(element("span", ""), caption), input);
+  return label;
+}
+
+function thumbnailOption(list) {
+  const preferences = listPreferences.get(list.id);
+  const label = element("label", "");
+  label.className = "section-option";
+  const select = element("select", "");
+  select.className = "ui-select";
+  for (const [position, caption] of Object.entries(thumbnailPositions)) {
+    const option = setTranslation(element("option", ""), caption);
+    option.value = position;
+    select.append(option);
+  }
+  select.value = preferences.thumbnailPosition;
+  select.addEventListener("change", () => {
+    preferences.thumbnailPosition = select.value;
+    writePref(listPreferencesKey(list.id), preferences);
+    filterLinks();
+  });
+  label.append(setTranslation(element("span", ""), "thumbnail"), select);
   return label;
 }
 
@@ -1113,8 +1149,8 @@ function filterLinks() {
       visible ||= !row.hidden;
     }
     section.hidden = Boolean(term) && !visible && !editing;
-    const { showTitle, collapsible, showThumbnails } = listPreferences.get(section.dataset.listId);
-    section.dataset.thumbnails = String(showThumbnails);
+    const { showTitle, collapsible, thumbnailPosition } = listPreferences.get(section.dataset.listId);
+    section.dataset.thumbnails = thumbnailPosition;
     const canCollapse = showTitle && collapsible;
     const title = section.querySelector(".section-title");
     const expanded = !canCollapse || Boolean(term) || ordering ||
@@ -1163,11 +1199,11 @@ function render(lists, selected) {
     options.setAttribute("role", "group");
     options.dataset.i18nName = list.name;
     setTranslation(options, "settingsFor", "aria-label");
-    const thumbnailsOption = listOption(list, "showThumbnails", "thumbnails");
+    const thumbnailSetting = thumbnailOption(list);
     options.append(
       listOption(list, "showTitle", "title"),
       listOption(list, "collapsible", "collapsible"),
-      thumbnailsOption,
+      thumbnailSetting,
       listOption(list, "showTiles", "iconTiles", showLinks),
     );
     heading.append(headingTitle);
@@ -1185,7 +1221,7 @@ function render(lists, selected) {
     function showLinks() {
       const tiles = listPreferences.get(list.id).showTiles;
       section.dataset.view = tiles ? "tiles" : "";
-      thumbnailsOption.hidden = tiles;
+      thumbnailSetting.hidden = tiles;
       getLinks(list.id).then(links => {
         if (version !== renderVersion || tiles !== listPreferences.get(list.id).showTiles) return;
         if (!links.length) {
@@ -1252,10 +1288,14 @@ async function init() {
   document.querySelector("#toolbar").hidden = false;
   for (const list of lists) {
     const savedPreferences = readPref(listPreferencesKey(list.id), {});
+    const legacyThumbnailPosition = savedPreferences.showThumbnails === false ? "off" : "left";
+    const savedThumbnailPosition = savedPreferences.thumbnailPosition;
+    const hasThumbnailPosition = typeof savedThumbnailPosition === "string" &&
+      Object.hasOwn(thumbnailPositions, savedThumbnailPosition);
     listPreferences.set(list.id, {
       showTitle: savedPreferences.showTitle ?? true,
       collapsible: savedPreferences.collapsible ?? false,
-      showThumbnails: savedPreferences.showThumbnails ?? true,
+      thumbnailPosition: hasThumbnailPosition ? savedThumbnailPosition : legacyThumbnailPosition,
       showTiles: savedPreferences.showTiles === true,
     });
     const label = element("label", "");
