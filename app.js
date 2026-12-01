@@ -1,0 +1,634 @@
+import { translations } from "./translations.js";
+
+const search = document.querySelector("#search");
+const searchBox = search.parentElement;
+const clearSearch = document.querySelector("#clear-search");
+const settings = document.querySelector("#settings");
+const choices = document.querySelector("#choices");
+const status = document.querySelector("#status");
+const sections = document.querySelector("#sections");
+const storageKey = "karakeep-start.visible-lists.v1";
+const pending = new Map();
+let renderVersion = 0;
+const viewButtons = [...document.querySelectorAll(".views button")];
+const settingsToggle = document.querySelector("#settings-toggle");
+const listOptionsToggle = document.querySelector("#list-options-toggle");
+const orderToggle = document.querySelector("#order-toggle");
+let drag = null;
+
+function readPref(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+  catch { return fallback; }
+}
+
+function writePref(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); }
+  catch { /* Changes still apply during this visit. */ }
+}
+
+const languagePicker = document.querySelector("#language-picker");
+const languageTrigger = languagePicker.querySelector("summary");
+const languageButtons = [...languagePicker.querySelectorAll("[data-language]")];
+const languageKey = "karakeep-start.language.v1";
+const translationAttributes = ["aria-label", "title", "placeholder"];
+const savedLanguage = readPref(languageKey, "system");
+let languagePreference = languageButtons.some(button => button.dataset.language === savedLanguage)
+  ? savedLanguage : "system";
+
+function translateNode(node) {
+  const messages = translations[document.documentElement.lang];
+  const localize = key => messages[key].replace("{name}", () => node.dataset.i18nName ?? "");
+  if (node.dataset.i18n) node.textContent = localize(node.dataset.i18n);
+  for (const attr of translationAttributes) {
+    const key = node.getAttribute("data-i18n-" + attr);
+    if (key) node.setAttribute(attr, localize(key));
+  }
+}
+
+function setTranslation(node, key, attr = "") {
+  const marker = attr ? "data-i18n-" + attr : "data-i18n";
+  if (key) node.setAttribute(marker, key);
+  else {
+    node.removeAttribute(marker);
+    node.textContent = "";
+  }
+  translateNode(node);
+  return node;
+}
+
+function applyLanguage() {
+  const browserLanguage = (navigator.languages?.[0] || navigator.language || "").toLowerCase();
+  const systemLanguage = browserLanguage.split("-")[0] === "nl" ? "nl" : "en";
+  document.documentElement.lang = languagePreference === "system" ? systemLanguage : languagePreference;
+  for (const button of languageButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.language === languagePreference));
+  }
+  const selector = ["[data-i18n]", ...translationAttributes.map(attr => "[data-i18n-" + attr + "]")].join(", ");
+  document.querySelectorAll(selector).forEach(translateNode);
+}
+
+for (const button of languageButtons) {
+  button.addEventListener("click", () => {
+    languagePreference = button.dataset.language;
+    writePref(languageKey, languagePreference);
+    applyLanguage();
+    languagePicker.open = false;
+    languageTrigger.focus();
+  });
+}
+languagePicker.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || !languagePicker.open) return;
+  event.preventDefault();
+  languagePicker.open = false;
+  languageTrigger.focus();
+});
+document.addEventListener("click", event => {
+  if (languagePicker.open && !languagePicker.contains(event.target)) languagePicker.open = false;
+});
+window.addEventListener("languagechange", applyLanguage);
+applyLanguage();
+
+const themeButtons = [...document.querySelectorAll("[data-theme-choice]")];
+const themeKey = "karakeep-start.theme.v1";
+const paletteSelect = document.querySelector("#palette");
+const paletteKey = "karakeep-start.palette.v1";
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  for (const button of themeButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.themeChoice === theme));
+  }
+}
+
+const savedTheme = readPref(themeKey, "system");
+const savedPalette = readPref(paletteKey, savedTheme === "solarized" ? "solarized" : "default");
+paletteSelect.value = savedPalette;
+if (paletteSelect.selectedIndex === -1) paletteSelect.value = "default";
+document.documentElement.dataset.palette = paletteSelect.value;
+if (savedTheme === "solarized") {
+  writePref(paletteKey, paletteSelect.value);
+  writePref(themeKey, "system");
+}
+paletteSelect.addEventListener("change", () => {
+  document.documentElement.dataset.palette = paletteSelect.value;
+  writePref(paletteKey, paletteSelect.value);
+});
+applyTheme(themeButtons.some(button => button.dataset.themeChoice === savedTheme) ? savedTheme : "system");
+for (const button of themeButtons) {
+  button.addEventListener("click", () => {
+    const theme = button.dataset.themeChoice;
+    applyTheme(theme);
+    writePref(themeKey, theme);
+  });
+}
+
+const linkTargetButtons = [...document.querySelectorAll("[data-link-target]")];
+const linkTargetKey = "karakeep-start.link-target.v1";
+let linkTarget = readPref(linkTargetKey, "current") === "new" ? "new" : "current";
+
+function applyLinkTarget(anchor) {
+  anchor.target = linkTarget === "new" ? "_blank" : "_self";
+}
+
+function showLinkTarget() {
+  for (const button of linkTargetButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.linkTarget === linkTarget));
+  }
+  for (const anchor of sections.querySelectorAll(".card-link")) {
+    applyLinkTarget(anchor);
+  }
+}
+
+showLinkTarget();
+for (const button of linkTargetButtons) {
+  button.addEventListener("click", () => {
+    linkTarget = button.dataset.linkTarget;
+    writePref(linkTargetKey, linkTarget);
+    showLinkTarget();
+  });
+}
+
+const listPreferences = new Map();
+const collapsedListsKey = "karakeep-start.collapsed-lists.v1";
+const savedCollapsedLists = readPref(collapsedListsKey, []);
+const collapsedLists = new Set(Array.isArray(savedCollapsedLists) ? savedCollapsedLists : []);
+
+function listPreferencesKey(id) {
+  return "karakeep-start.list-preferences.v1." + id;
+}
+
+function listOption(list, property, caption) {
+  const preferences = listPreferences.get(list.id);
+  const label = element("label", "");
+  label.className = "section-option";
+  const input = document.createElement("input");
+  input.className = "setting-switch";
+  input.type = "checkbox";
+  input.setAttribute("role", "switch");
+  input.checked = preferences[property];
+  input.addEventListener("change", () => {
+    preferences[property] = input.checked;
+    writePref(listPreferencesKey(list.id), preferences);
+    filterLinks();
+  });
+  label.append(setTranslation(element("span", ""), caption), input);
+  return label;
+}
+
+const searchSwitch = document.querySelector("#show-search");
+const searchKey = "karakeep-start.search-visible.v1";
+const queryKey = "karakeep-start.search-query.v1";
+
+function showSearch(visible) {
+  searchSwitch.checked = visible;
+  searchBox.hidden = !visible;
+  searchBox.parentElement.dataset.searchVisible = String(visible);
+  if (!visible) {
+    search.value = "";
+    writePref(queryKey, "");
+    filterLinks();
+  }
+  clearSearch.hidden = search.value.length === 0;
+}
+
+const savedQuery = readPref(queryKey, "");
+search.value = typeof savedQuery === "string" ? savedQuery : "";
+showSearch(readPref(searchKey, true) !== false);
+searchSwitch.addEventListener("change", () => {
+  showSearch(searchSwitch.checked);
+  writePref(searchKey, searchSwitch.checked);
+});
+
+const columnButtons = [...document.querySelectorAll("[data-columns]")];
+const columnsKey = "karakeep-start.list-columns.v1";
+
+function setColumns(count) {
+  sections.style.setProperty("--list-columns", count);
+  for (const button of columnButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.columns === count));
+  }
+}
+
+const savedColumns = String(readPref(columnsKey, "1"));
+setColumns(columnButtons.some(button => button.dataset.columns === savedColumns) ? savedColumns : "1");
+for (const button of columnButtons) {
+  button.addEventListener("click", () => {
+    setColumns(button.dataset.columns);
+    writePref(columnsKey, button.dataset.columns);
+  });
+}
+
+const viewKey = "karakeep-start.view.v1";
+function setView(view) {
+  sections.dataset.view = view;
+  for (const button of viewButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.view === view));
+  }
+}
+
+setView(readPref(viewKey, "cards") === "list" ? "list" : "cards");
+for (const button of viewButtons) {
+  button.addEventListener("click", () => {
+    setView(button.dataset.view);
+    writePref(viewKey, button.dataset.view);
+  });
+}
+
+const settingsKey = "karakeep-start.settings-open.v1";
+
+function showSettings(open) {
+  settings.hidden = !open;
+  settingsToggle.setAttribute("aria-expanded", String(open));
+  if (!open) {
+    listOptionsToggle.setAttribute("aria-pressed", "false");
+    setOrdering(false);
+  }
+}
+
+function setOrdering(active) {
+  sections.dataset.ordering = String(active);
+  orderToggle.setAttribute("aria-pressed", String(active));
+  setTranslation(orderToggle, active ? "finishReorder" : "reorder", "title");
+  filterLinks();
+}
+
+settingsToggle.addEventListener("click", () => {
+  const open = settings.hidden;
+  showSettings(open);
+  writePref(settingsKey, open);
+});
+listOptionsToggle.addEventListener("click", () => {
+  const active = listOptionsToggle.getAttribute("aria-pressed") !== "true";
+  listOptionsToggle.setAttribute("aria-pressed", String(active));
+  filterLinks();
+});
+orderToggle.addEventListener("click", () => setOrdering(sections.dataset.ordering !== "true"));
+
+function ordered(items, key) {
+  const saved = readPref(key, []);
+  const position = new Map((Array.isArray(saved) ? saved : []).map((id, i) => [id, i]));
+  return [...items].sort((a, b) =>
+    (position.get(a.id) ?? Infinity) - (position.get(b.id) ?? Infinity));
+}
+
+function orderingControls(target, items, id, key, redraw) {
+  const controls = element("span", "");
+  controls.className = "order";
+  const index = items.findIndex(item => item.id === id);
+  function move(fromId, toId) {
+    const order = items.map(item => item.id);
+    const from = order.indexOf(fromId);
+    const to = order.indexOf(toId);
+    if (from < 0 || to < 0 || from === to) return;
+    order.splice(from, 1);
+    order.splice(to, 0, fromId);
+    writePref(key, order);
+    redraw();
+  }
+  const handle = element("span", "⠿");
+  handle.className = "handle";
+  setTranslation(handle, "dragToReorder", "title");
+  handle.draggable = true;
+  handle.addEventListener("dragstart", event => {
+    drag = { key, id };
+    event.dataTransfer.setData("text/plain", id);
+    event.dataTransfer.effectAllowed = "move";
+  });
+  handle.addEventListener("dragend", () => {
+    drag = null;
+    sections.querySelectorAll(".drop-target").forEach(node => node.classList.remove("drop-target"));
+  });
+  controls.append(handle);
+  for (const [step, icon, label] of [[-1, "↑", "moveEarlier"], [1, "↓", "moveLater"]]) {
+    const button = element("button", icon);
+    button.className = "ui-button";
+    button.type = "button";
+    setTranslation(button, label, "aria-label");
+    button.disabled = !items[index + step];
+    button.addEventListener("click", () => move(id, items[index + step].id));
+    controls.append(button);
+  }
+  target.addEventListener("dragover", event => {
+    if (drag?.key !== key || drag.id === id) return;
+    event.preventDefault();
+    target.classList.add("drop-target");
+  });
+  target.addEventListener("dragleave", event => {
+    if (!target.contains(event.relatedTarget)) target.classList.remove("drop-target");
+  });
+  target.addEventListener("drop", event => {
+    target.classList.remove("drop-target");
+    if (drag?.key !== key) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const from = drag.id;
+    drag = null;
+    move(from, id);
+  });
+  return controls;
+}
+
+function thumbnail(link) {
+  const fallback = () => {
+    const node = element("span", "");
+    node.className = "card-img-top thumb placeholder";
+    node.setAttribute("aria-hidden", "true");
+    return node;
+  };
+  if (!link.imageId) return fallback();
+  const image = document.createElement("img");
+  image.className = "card-img-top thumb";
+  image.alt = "";
+  image.loading = "lazy";
+  image.addEventListener("error", () => image.replaceWith(fallback()), { once:true });
+  image.src = "/api/assets/" + encodeURIComponent(link.imageId);
+  return image;
+}
+
+
+function element(tag, label) {
+  const node = document.createElement(tag);
+  node.textContent = label;
+  return node;
+}
+
+async function query(procedure, input) {
+  const params = new URLSearchParams({
+    batch: "1",
+    input: JSON.stringify({ 0: input === undefined
+      ? { json: null, meta: { values: ["undefined"] } }
+      : { json: input } }),
+  });
+  const response = await fetch("/api/trpc/" + procedure + "?" + params, {
+    credentials: "same-origin",
+    cache: "no-store",
+  });
+  if (response.status === 401 || response.status === 403 ||
+      (response.redirected && new URL(response.url).pathname.startsWith("/signin"))) {
+    throw localizedError("session", { signIn: true });
+  }
+  if (!response.headers.get("content-type")?.includes("json")) {
+    throw localizedError("invalidJson");
+  }
+  const payload = await response.json();
+  const item = Array.isArray(payload) ? payload[0] : payload;
+  const error = item?.error?.json ?? item?.error;
+  if (error) {
+    throw localizedError("requestError", {
+      detail: error.message,
+      signIn: ["UNAUTHORIZED", "FORBIDDEN"].includes(error.data?.code),
+    });
+  }
+  if (!response.ok || !item?.result?.data?.json) {
+    throw localizedError("unexpectedResponse");
+  }
+  return item.result.data.json;
+}
+
+function localizedError(messageKey, options = {}) {
+  return Object.assign(new Error(messageKey), { messageKey, ...options });
+}
+
+function showError(target, error) {
+  setTranslation(target, "");
+  target.append(setTranslation(element("span", ""), error.messageKey || "loadError"));
+  if (error.detail) target.append(" (" + error.detail + ")");
+  if (error.signIn) {
+    const link = setTranslation(element("a", ""), "signIn");
+    link.href = "/";
+    target.append(" ", link);
+  }
+}
+
+function savedSelection() {
+  try {
+    const value = JSON.parse(localStorage.getItem(storageKey));
+    return Array.isArray(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+async function loadLinks(listId) {
+  const links = [];
+  let cursor = null;
+  const seenCursors = new Set();
+  do {
+    const page = await query("bookmarks.getBookmarks", {
+      listId, cursor, limit: 100, includeContent: false,
+    });
+    if (!Array.isArray(page.bookmarks)) throw localizedError("invalidBookmarks");
+    for (const bookmark of page.bookmarks) {
+      if (typeof bookmark.content?.url !== "string") continue;
+      try {
+        const url = new URL(bookmark.content.url);
+        if (!["https:", "http:"].includes(url.protocol)) continue;
+        const assets = Array.isArray(bookmark.assets) ? bookmark.assets : [];
+        const preview = assets.find(asset => asset.assetType === "bannerImage")
+          ?? assets.find(asset => asset.assetType === "screenshot");
+        links.push({
+          id: bookmark.id,
+          domain: url.hostname,
+          imageId: bookmark.content.imageAssetId || preview?.id,
+          title: bookmark.title || bookmark.content.title || url.hostname,
+          url: url.href,
+        });
+      } catch {
+        // Skip malformed URLs.
+      }
+    }
+    cursor = page.nextCursor ?? null;
+    if (cursor !== null) {
+      const key = JSON.stringify(cursor);
+      if (seenCursors.has(key)) throw localizedError("repeatedPage");
+      seenCursors.add(key);
+    }
+  } while (cursor !== null);
+  return links;
+}
+
+function getLinks(id) {
+  if (!pending.has(id)) {
+    pending.set(id, loadLinks(id).catch(error => {
+      pending.delete(id);
+      throw error;
+    }));
+  }
+  return pending.get(id);
+}
+
+function filterLinks() {
+  const term = search.value.trim().toLowerCase();
+  const ordering = sections.dataset.ordering === "true";
+  const editing = listOptionsToggle.getAttribute("aria-pressed") === "true";
+  for (const section of sections.querySelectorAll("section")) {
+    let visible = false;
+    for (const row of section.querySelectorAll(".card")) {
+      row.hidden = !row.dataset.search.includes(term);
+      visible ||= !row.hidden;
+    }
+    section.hidden = Boolean(term) && !visible && !editing;
+    const { showTitle, collapsible, showThumbnails } = listPreferences.get(section.dataset.listId);
+    section.dataset.thumbnails = String(showThumbnails);
+    const canCollapse = showTitle && collapsible;
+    const title = section.querySelector(".section-title");
+    const expanded = !canCollapse || Boolean(term) || ordering ||
+      !collapsedLists.has(section.dataset.listId);
+    const concealTitle = !showTitle && !editing && !ordering;
+    const showTitleButton = canCollapse || (concealTitle && collapsible);
+    title.hidden = !showTitleButton;
+    section.querySelector(".section-label").hidden = showTitleButton;
+    title.closest("h2").dataset.concealed = String(concealTitle);
+    section.querySelector(".section-options").hidden = !editing;
+    section.querySelector(".section-content").hidden = !expanded;
+    title.setAttribute("aria-expanded", String(expanded));
+    title.disabled = Boolean(term) || ordering;
+  }
+}
+
+function render(lists, selected) {
+  const version = ++renderVersion;
+  const sectionKey = "karakeep-start.section-order.v1";
+  const visible = ordered(lists, sectionKey).filter(list => selected.has(list.id));
+  const redraw = () => render(lists, selected);
+  sections.replaceChildren();
+  setTranslation(status, visible.length ? "" : "pickList");
+  for (const list of visible) {
+    const section = element("section", "");
+    section.dataset.listId = list.id;
+    const heading = element("div", "");
+    heading.className = "section-head";
+    const title = element("button", "");
+    title.type = "button";
+    title.className = "section-title";
+    title.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>';
+    title.append(element("span", list.name));
+    title.addEventListener("click", () => {
+      if (collapsedLists.has(list.id)) collapsedLists.delete(list.id);
+      else collapsedLists.add(list.id);
+      writePref(collapsedListsKey, [...collapsedLists]);
+      filterLinks();
+    });
+    const headingTitle = element("h2", "");
+    const plainTitle = element("span", list.name);
+    plainTitle.className = "section-label";
+    headingTitle.append(title, plainTitle);
+    const options = element("div", "");
+    options.className = "section-options";
+    options.setAttribute("role", "group");
+    options.dataset.i18nName = list.name;
+    setTranslation(options, "settingsFor", "aria-label");
+    options.append(
+      listOption(list, "showTitle", "title"),
+      listOption(list, "collapsible", "collapsible"),
+      listOption(list, "showThumbnails", "thumbnails"),
+    );
+    heading.append(headingTitle);
+    if (visible.length > 1) {
+      heading.append(orderingControls(section, visible, list.id, sectionKey, redraw));
+    }
+    const content = setTranslation(element("div", ""), "loadingBookmarks");
+    content.className = "section-content";
+    content.id = "list-content-" + list.id;
+    title.setAttribute("aria-controls", content.id);
+    section.append(heading, options, content);
+    sections.append(section);
+    getLinks(list.id).then(links => {
+      if (version !== renderVersion) return;
+      if (!links.length) {
+        setTranslation(content, "emptyList");
+        return;
+      }
+      const key = "karakeep-start.link-order.v1." + list.id;
+      const items = ordered(links, key);
+      const cards = element("div", "");
+      cards.className = "cards";
+      for (const link of items) {
+        const card = element("article", "");
+        card.className = "card bookmark-card";
+        card.dataset.search = (link.title + " " + link.url).toLowerCase();
+        const anchor = element("a", "");
+        anchor.className = "card-link";
+        anchor.href = link.url;
+        anchor.rel = "noopener";
+        applyLinkTarget(anchor);
+        const caption = element("span", "");
+        caption.className = "card-body";
+        const title = element("span", link.title);
+        title.className = "card-title";
+        title.title = link.title;
+        const domain = element("small", link.domain);
+        domain.className = "domain";
+        caption.append(title, domain);
+        anchor.append(thumbnail(link), caption);
+        const actions = element("div", "");
+        actions.className = "card-actions";
+        actions.append(orderingControls(card, items, link.id, key, redraw));
+        card.append(anchor, actions);
+        cards.append(card);
+      }
+      content.removeAttribute("data-i18n");
+      content.replaceChildren(cards);
+      filterLinks();
+    }).catch(error => {
+      if (version === renderVersion) showError(content, error);
+    });
+  }
+  filterLinks();
+}
+
+async function init() {
+  const { lists } = await query("lists.list");
+  if (!Array.isArray(lists)) throw localizedError("invalidLists");
+  if (!lists.length) {
+    setTranslation(status, "createList");
+    return;
+  }
+  const saved = savedSelection();
+  const selected = new Set(saved ?? [lists[0].id]);
+  const savedSettings = readPref(settingsKey, null);
+  showSettings(typeof savedSettings === "boolean" ? savedSettings : !lists.some(list => selected.has(list.id)));
+  document.querySelector("#toolbar").hidden = false;
+  for (const list of lists) {
+    const savedPreferences = readPref(listPreferencesKey(list.id), {});
+    listPreferences.set(list.id, {
+      showTitle: savedPreferences.showTitle ?? true,
+      collapsible: savedPreferences.collapsible ?? false,
+      showThumbnails: savedPreferences.showThumbnails ?? true,
+    });
+    const label = element("label", "");
+    label.className = "list-setting";
+    const box = document.createElement("input");
+    box.className = "setting-switch";
+    box.type = "checkbox";
+    box.setAttribute("role", "switch");
+    box.setAttribute("aria-controls", "sections");
+    box.checked = selected.has(list.id);
+    box.addEventListener("change", () => {
+      if (box.checked) selected.add(list.id);
+      else selected.delete(list.id);
+      try { localStorage.setItem(storageKey, JSON.stringify([...selected])); }
+      catch { /* The selection still works for this visit. */ }
+      render(lists, selected);
+    });
+    label.append(element("span", list.name), box);
+    const row = element("li", "");
+    row.append(label);
+    choices.append(row);
+  }
+  render(lists, selected);
+}
+
+function updateSearch() {
+  clearSearch.hidden = search.value.length === 0;
+  writePref(queryKey, search.value);
+  filterLinks();
+}
+
+search.addEventListener("input", updateSearch);
+clearSearch.addEventListener("click", () => {
+  search.value = "";
+  updateSearch();
+  search.focus();
+});
+init().catch(error => showError(status, error));
