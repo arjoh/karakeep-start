@@ -1,4 +1,4 @@
-# Karakeep Start
+# karakeep-start
 
 Karakeep Start is a clean, inviting homepage for your <a href="https://github.com/karakeep-app/karakeep"><img src="https://raw.githubusercontent.com/karakeep-app/karakeep/main/apps/web/public/favicon.svg" width="16" height="16" alt=""> karakeep</a> bookmarks. You can choose which lists to display, arrange them side by side, and customize how each list looks.
 
