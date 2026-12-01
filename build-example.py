@@ -1,7 +1,5 @@
 """Rebuild the standalone example.html from the dashboard sources."""
 
-import argparse
-import subprocess
 from pathlib import Path
 from textwrap import indent
 
@@ -59,22 +57,5 @@ def build_example():
     (ROOT / "example.html").write_text(html, encoding="utf-8")
 
 
-def bump_patch_version():
-    published_version = subprocess.run(
-        ["git", "show", "HEAD:version.js"], cwd=ROOT, text=True, capture_output=True
-    )
-    source = published_version.stdout if published_version.returncode == 0 else read("version.js")
-    major, minor, patch = map(int, source.split('"')[1].split("."))
-    version = f"{major}.{minor}.{patch + 1}"
-    (ROOT / "version.js").write_text(f'export const version = "{version}";\n', encoding="utf-8")
-    return version
-
-
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--publish", action="store_true", help="Bump the published patch version before building")
-    args = parser.parse_args()
-    version = bump_patch_version() if args.publish else None
     build_example()
-    if version:
-        print(version)
