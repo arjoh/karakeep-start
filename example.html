@@ -418,6 +418,7 @@ THE SOFTWARE.
       </div>
       <ul id="choices" role="list" aria-labelledby="shown-lists-label"></ul>
     </div>
+    <small id="build-version"></small>
   </div>
   <p id="status" role="status" data-i18n="loadingLists">Loading lists…</p>
   <main id="sections"></main>
@@ -533,6 +534,7 @@ const translations = {
     "loadError": "Could not load data from Karakeep."
   }
 };
+const version = "0.0.1";
 
 const example = (() => {
   const lists = [
@@ -592,6 +594,8 @@ const example = (() => {
   }
   return { defaults, thumbnailUrl, query };
 })();
+
+document.querySelector("#build-version").textContent = `v${version}`;
 
 const preferencePrefix = example ? "example." : "";
 

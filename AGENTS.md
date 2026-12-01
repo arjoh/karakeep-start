@@ -1,5 +1,5 @@
 # Repository instructions
 
-`example.html` is the generated standalone demo. When changing the dashboard UI, behavior, translations, or sample data, run `python3 build-example.py` from the repository root. Make these changes in the source files and include the regenerated `example.html` in the same commit when its content changes.
+Push changes to `develop`. The Publish dashboard workflow merges the change, increments the patch version and rebuilds the standalone `example.html` in the publish commit on `main`.
 
-Verify that the demo opens directly as a local file and that the changed behavior works with the sample data. Refresh README screenshots when a change visibly affects the layout or controls they show.
+To preview dashboard UI, behavior, translations or sample data changes locally, run `python3 build-example.py` from the repository root. Verify that the demo opens directly as a local file and that the changed behavior works with the sample data. Refresh README screenshots when a change visibly affects the layout or controls they show.
