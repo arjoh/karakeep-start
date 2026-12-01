@@ -27,6 +27,18 @@ Karakeep Start is served at `/start/` on the same origin as Karakeep. When youâ€
 
 The dashboard consists of static HTML, CSS, and JavaScript files that can be served directly without a build step. Your display preferences are stored locally in your browser.
 
+## Try the demo locally
+
+With Git and Python 3 installed, run these commands to serve the demo on your own computer:
+
+```bash
+git clone https://github.com/arjoh/karakeep-start.git
+cd karakeep-start
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open [http://127.0.0.1:8000/example.html](http://127.0.0.1:8000/example.html) in your browser. The demo uses sample bookmarks and requires no Karakeep installation or account. It loads a few preview images from GitHub. Press **Ctrl+C** in the terminal to stop the server.
+
 ## Installation with Nginx Proxy Manager
 
 Youâ€™ll need a working Karakeep installation with an existing **Proxy Host** in Nginx Proxy Manager (NPM). This example uses `https://karakeep.example.com`.
