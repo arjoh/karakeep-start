@@ -11,17 +11,25 @@
       <a class="ui-button icon-button karakeep-link" href="/" aria-label="Open Karakeep" title="Open Karakeep" data-i18n-aria-label="openKarakeep" data-i18n-title="openKarakeep"><svg fill="currentColor" aria-hidden="true" focusable="false" viewBox="0 0 355 354"><g transform="matrix(1,0,0,1,-232,-118)"><path d="M565.33,118.79L253.02,118.79C241.46,118.79 232.09,128.16 232.09,139.72L232.09,450.44C232.09,462 241.46,471.37 253.02,471.37L565.33,471.37C576.89,471.37 586.26,462 586.26,450.44L586.26,139.72C586.26,128.16 576.89,118.79 565.33,118.79ZM386.85,419.57C386.85,422.58 384.4,425.03 381.39,425.03L285.11,425.03C282.1,425.03 279.65,422.58 279.65,419.57L279.65,169.43C279.65,166.42 282.1,163.96 285.11,163.96L379.87,163.96C382.88,163.96 385.33,166.41 385.33,169.43L385.33,264.64C385.33,264.64 384.81,305.61 386.85,337.76L386.85,419.58L386.85,419.57ZM537.19,419.57C537.19,423.92 532.36,426.52 528.75,424.14L484.85,395.44C482.95,394.18 480.5,394.25 478.64,395.59L440.16,423.4C438.56,424.59 436.67,424.66 435.07,424.07C433.66,423.07 432.73,421.43 432.73,419.57L432.73,225.34C437.94,224.34 443.73,223.78 450.43,223.78C483.29,223.78 537.2,242.37 537.2,294.78L537.2,419.58L537.19,419.57Z"/></g></svg></a>
       <h1 data-i18n="bookmarks">Bookmarks</h1>
     </div>
-    <details class="language-picker" id="language-picker">
-      <summary class="ui-button" aria-label="Language" title="Language" data-i18n-aria-label="language" data-i18n-title="language">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
-        <svg class="language-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 4.5 3 3 3-3"/></svg>
-      </summary>
-      <div class="language-options" role="group" aria-label="Language" data-i18n-aria-label="language">
-        <button type="button" data-language="system" aria-pressed="true" data-i18n="system">System</button>
-        <button type="button" data-language="nl" aria-pressed="false" data-i18n="dutch">Dutch</button>
-        <button type="button" data-language="en" aria-pressed="false" data-i18n="english">English</button>
-      </div>
-    </details>
+    <div class="nav-actions">
+      <details class="language-picker" id="language-picker">
+        <summary class="ui-button" aria-label="Language" title="Language" data-i18n-aria-label="language" data-i18n-title="language">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+          <svg class="language-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 4.5 3 3 3-3"/></svg>
+        </summary>
+        <div class="language-options" role="group" aria-label="Language" data-i18n-aria-label="language">
+          <button type="button" data-language="system" aria-pressed="true" data-i18n="system">System</button>
+          <button type="button" data-language="nl" aria-pressed="false" data-i18n="dutch">Dutch</button>
+          <button type="button" data-language="en" aria-pressed="false" data-i18n="english">English</button>
+        </div>
+      </details>
+      <button id="theme-toggle" class="ui-button icon-button" type="button" aria-label="Theme" aria-describedby="theme-state" data-i18n-aria-label="theme" title="System" data-i18n-title="system">
+        <svg data-theme-icon="system" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8" fill="#fff"/><path d="M12 4a8 8 0 0 0 0 16Z" fill="#000"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+        <svg data-theme-icon="light" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg>
+        <svg data-theme-icon="dark" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/></svg>
+      </button>
+      <span id="theme-state" data-i18n="system" hidden>System</span>
+    </div>
   </div>
 </nav>
 <div class="wrap page">
@@ -39,14 +47,6 @@
     </div>
   </div>
   <div id="settings" hidden>
-    <div class="settings-row">
-      <span id="theme-label" data-i18n="theme">Theme</span>
-      <div class="theme-options" role="group" aria-labelledby="theme-label">
-        <button class="ui-button icon-button" type="button" data-theme-choice="system" aria-label="System" title="System" aria-pressed="false" data-i18n-aria-label="system" data-i18n-title="system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/></svg></button>
-        <button class="ui-button icon-button" type="button" data-theme-choice="light" aria-label="Light" title="Light" aria-pressed="false" data-i18n-aria-label="light" data-i18n-title="light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg></button>
-        <button class="ui-button icon-button" type="button" data-theme-choice="dark" aria-label="Dark" title="Dark" aria-pressed="false" data-i18n-aria-label="dark" data-i18n-title="dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/></svg></button>
-      </div>
-    </div>
     <div class="settings-row">
       <label for="palette" data-i18n="palette">Color scheme</label>
       <select id="palette" class="ui-select">
