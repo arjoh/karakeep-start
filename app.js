@@ -631,6 +631,32 @@ function updateSearch() {
   filterLinks();
 }
 
+document.addEventListener("keydown", event => {
+  if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey ||
+      event.metaKey || event.shiftKey || !search.getClientRects().length) return;
+
+  const target = event.target;
+  if (event.key === "/") {
+    if (target.isContentEditable || target.closest("input, textarea, select, [role=textbox], [role=combobox]")) return;
+    event.preventDefault();
+    search.focus();
+    return;
+  }
+
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+  if (target !== search && !target.matches("#sections .card-link")) return;
+
+  const results = [...sections.querySelectorAll(".card-link")].filter(link => !link.closest("[hidden]"));
+  if (!results.length) return;
+
+  const index = results.indexOf(target);
+  const previous = index < 0 ? results.at(-1) : results[index - 1] ?? search;
+  const next = event.key === "ArrowUp" ? previous : results[index + 1] ?? target;
+  event.preventDefault();
+  next.focus({ preventScroll: true });
+  next.scrollIntoView({ block: "nearest", inline: "nearest" });
+});
+
 search.addEventListener("input", updateSearch);
 clearSearch.addEventListener("click", () => {
   search.value = "";

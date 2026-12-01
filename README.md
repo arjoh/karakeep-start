@@ -17,7 +17,7 @@ The settings panel in the dark Solarized+ color scheme, with the search field vi
 ## What can you do with it?
 
 - Choose which Karakeep lists to display, reorder them, and arrange them in up to four columns.
-- Search your displayed bookmarks and switch between cards and a compact list view.
+- Search your displayed bookmarks and switch between cards and a compact list view. With search visible, press `/` to focus it, use the up and down arrows to move through results, and press Enter to open a bookmark.
 - Choose whether each list shows its title and thumbnails, and whether it can be collapsed.
 - Use the dashboard in English or Dutch, or follow your browser language. Combine light, dark, or system appearance with a color scheme such as Solarized.
 
