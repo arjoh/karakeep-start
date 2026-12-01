@@ -6,6 +6,59 @@ document.querySelector("#build-version").textContent = `v${version}`;
 const example = document.documentElement.hasAttribute("data-example")
   ? await import("./example-data.js") : null;
 const preferencePrefix = example ? "example." : "";
+if (!example && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(console.warn);
+}
+const offlineNotice = document.createElement("p");
+offlineNotice.hidden = true;
+offlineNotice.setAttribute("role", "status");
+document.querySelector("#status").before(offlineNotice);
+let offlineSince;
+function showOffline(savedAt) {
+  offlineSince = Math.min(offlineSince ?? savedAt, savedAt);
+  offlineNotice.hidden = false;
+  const nl = document.documentElement.lang === "nl";
+  offlineNotice.textContent = (nl ? "Offline gegevens · oudste synchronisatie: " :
+    "Offline data · oldest sync: ") + new Date(offlineSince).toLocaleString();
+}
+window.addEventListener("languagechange", () => {
+  if (offlineSince) showOffline(offlineSince);
+});
+function offlineDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("karakeep-start-offline", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("snapshots");
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+async function snapshot(key, value) {
+  const db = await offlineDB();
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction("snapshots", value === undefined ? "readonly" : "readwrite");
+      const store = tx.objectStore("snapshots");
+      const request = value === undefined ? store.get(key) :
+        store.put({ value, savedAt: Date.now() }, key);
+      tx.oncomplete = () => resolve(request.result);
+      tx.onabort = tx.onerror = () => reject(tx.error);
+    });
+  } finally { db.close(); }
+}
+async function withOffline(key, load) {
+  if (example) return load();
+  let value;
+  try { value = await load(); }
+  catch (error) {
+    if (!error.offline) throw error;
+    const saved = await snapshot(key).catch(() => null);
+    if (!saved) throw error;
+    showOffline(saved.savedAt);
+    return saved.value;
+  }
+  await snapshot(key, value).catch(console.warn);
+  return value;
+}
 
 const search = document.querySelector("#search");
 const searchBox = search.parentElement;
@@ -370,14 +423,17 @@ async function query(procedure, input) {
       ? { json: null, meta: { values: ["undefined"] } }
       : { json: input } }),
   });
-  const response = await fetch("/api/trpc/" + procedure + "?" + params, {
+  let response;
+  try { response = await fetch("/api/trpc/" + procedure + "?" + params, {
     credentials: "same-origin",
     cache: "no-store",
-  });
+    signal: AbortSignal.timeout(8000),
+  }); } catch { throw localizedError("loadError", { offline: true }); }
   if (response.status === 401 || response.status === 403 ||
       (response.redirected && new URL(response.url).pathname.startsWith("/signin"))) {
     throw localizedError("session", { signIn: true });
   }
+  if ([502, 503, 504].includes(response.status)) throw localizedError("loadError", { offline: true });
   if (!response.headers.get("content-type")?.includes("json")) {
     throw localizedError("invalidJson");
   }
@@ -456,7 +512,7 @@ async function loadLinks(listId) {
 
 function getLinks(id) {
   if (!pending.has(id)) {
-    pending.set(id, loadLinks(id).catch(error => {
+    pending.set(id, withOffline("links:" + id, () => loadLinks(id)).catch(error => {
       pending.delete(id);
       throw error;
     }));
@@ -585,8 +641,11 @@ function render(lists, selected) {
 }
 
 async function init() {
-  const { lists } = await query("lists.list");
-  if (!Array.isArray(lists)) throw localizedError("invalidLists");
+  const lists = await withOffline("lists", async () => {
+    const { lists } = await query("lists.list");
+    if (!Array.isArray(lists)) throw localizedError("invalidLists");
+    return lists;
+  });
   if (!lists.length) {
     setTranslation(status, "createList");
     return;
