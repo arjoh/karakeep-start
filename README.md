@@ -1,8 +1,8 @@
 # Karakeep Start
 
-Karakeep Start is a browser homepage for your <a href="https://github.com/karakeep-app/karakeep"><img src="https://raw.githubusercontent.com/karakeep-app/karakeep/main/apps/web/public/favicon.svg" width="16" height="16" alt=""> karakeep</a> bookmarks. I built it because I wanted a clean, inviting homepage for my Karakeep bookmarks. You can choose which lists to display, arrange them side by side, and customize how each list looks.
+Karakeep Start is a clean, inviting homepage for your <a href="https://github.com/karakeep-app/karakeep"><img src="https://raw.githubusercontent.com/karakeep-app/karakeep/main/apps/web/public/favicon.svg" width="16" height="16" alt=""> karakeep</a> bookmarks. You can choose which lists to display, arrange them side by side, and customize how each list looks.
 
-You can set the dashboard URL as your **browser homepage** so your go-to links are close at hand whenever you open it.
+If you set the dashboard URL as your **browser homepage**, your go-to links will be close at hand whenever you open it.
 
 ## What can you do with it?
 
