@@ -217,7 +217,8 @@ THE SOFTWARE.
   @media (min-width: 38rem) { #sections { --columns-that-fit: 2; } }
   @media (min-width: 56rem) { #sections { --columns-that-fit: 3; } }
   @media (min-width: 74rem) { #sections { --columns-that-fit: 4; } }
-  .section-head { min-height: 1.65rem; margin-bottom: .55rem; }
+  .section-head { min-height: 2rem; margin-bottom: .55rem; }
+  .section-head h2[data-concealed=true] { visibility: hidden; }
   .section-head h2, .section-title span { min-width: 0; }
   .section-head > .order { flex: none; }
   .section-options {
@@ -313,7 +314,7 @@ THE SOFTWARE.
         <button class="ui-button icon-button" type="button" data-view="cards" aria-pressed="false" aria-label="Kaarten" title="Kaarten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
         <button class="ui-button icon-button" type="button" data-view="list" aria-pressed="false" aria-label="Lijst" title="Lijst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01"/></svg></button>
       </div>
-      <button class="ui-button icon-button" id="settings-toggle" type="button" aria-controls="settings" aria-expanded="false" aria-label="Indeling" title="Indeling"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 3-.6 2.4-2 .9-2.2-1.2-2 3.4 1.8 1.7v2.6l-1.8 1.7 2 3.4 2.2-1.2 2 .9L9 20h4l.6-2.4 2-.9 2.2 1.2 2-3.4-1.8-1.7v-2.6l1.8-1.7-2-3.4-2.2 1.2-2-.9L13 3z" transform="translate(1 .5)"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button class="ui-button icon-button" id="settings-toggle" type="button" aria-controls="settings" aria-expanded="false" aria-label="Instellingen" title="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 3-.6 2.4-2 .9-2.2-1.2-2 3.4 1.8 1.7v2.6l-1.8 1.7 2 3.4 2.2-1.2 2 .9L9 20h4l.6-2.4 2-.9 2.2 1.2 2-3.4-1.8-1.7v-2.6l1.8-1.7-2-3.4-2.2 1.2-2-.9L13 3z" transform="translate(1 .5)"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
   </div>
   <div id="settings" hidden>
@@ -773,9 +774,11 @@ THE SOFTWARE.
       const title = section.querySelector(".section-title");
       const expanded = !canCollapse || Boolean(term) || ordering ||
         !collapsedLists.has(section.dataset.listId);
-      title.hidden = !canCollapse;
-      section.querySelector(".section-label").hidden = canCollapse;
-      section.querySelector(".section-head").hidden = !showTitle && !editing && !ordering;
+      const concealTitle = !showTitle && !editing && !ordering;
+      const showTitleButton = canCollapse || (concealTitle && collapsible);
+      title.hidden = !showTitleButton;
+      section.querySelector(".section-label").hidden = showTitleButton;
+      title.closest("h2").dataset.concealed = String(concealTitle);
       section.querySelector(".section-options").hidden = !editing;
       section.querySelector(".section-content").hidden = !expanded;
       title.setAttribute("aria-expanded", String(expanded));
