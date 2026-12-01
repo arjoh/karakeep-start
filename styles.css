@@ -102,6 +102,7 @@ THE SOFTWARE.
   }
   .navbar-brand { display: inline-flex; gap: .55rem; align-items: center; }
   .nav-layout { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+  .nav-actions { display: flex; align-items: center; gap: .4rem; }
   .language-picker { position: relative; }
   .language-picker summary {
     display: flex; align-items: center; gap: .25rem;
@@ -148,21 +149,21 @@ THE SOFTWARE.
   .icon-button { display: inline-grid; place-items: center; min-width: 2.75rem; padding: 0; }
   .icon-button svg { width: 1.15rem; height: 1.15rem; }
   .ui-button:hover:not(:disabled), .setting-switch:hover { background: var(--control-hover); }
-  :is(.views, .theme-options, .link-options, .column-options) {
+  :is(.views, .link-options, .column-options) {
     display: inline-flex; gap: 0;
     background: var(--control-bg); border: 1px solid var(--control-border); border-radius: .55rem;
   }
-  :is(.views, .theme-options, .link-options, .column-options) .ui-button { border-width: 0; border-radius: 0; }
-  :is(.views, .theme-options, .link-options, .column-options) .ui-button:first-child {
+  :is(.views, .link-options, .column-options) .ui-button { border-width: 0; border-radius: 0; }
+  :is(.views, .link-options, .column-options) .ui-button:first-child {
     border-start-start-radius: calc(.55rem - 1px);
     border-end-start-radius: calc(.55rem - 1px);
   }
-  :is(.views, .theme-options, .link-options, .column-options) .ui-button:last-child {
+  :is(.views, .link-options, .column-options) .ui-button:last-child {
     border-start-end-radius: calc(.55rem - 1px);
     border-end-end-radius: calc(.55rem - 1px);
   }
-  :is(.views, .theme-options, .link-options, .column-options) .ui-button + .ui-button { box-shadow: inset 1px 0 var(--control-border); }
-  :is(.views, .theme-options, .link-options, .column-options) .ui-button:focus-visible { outline-offset: -3px; z-index: 1; }
+  :is(.views, .link-options, .column-options) .ui-button + .ui-button { box-shadow: inset 1px 0 var(--control-border); }
+  :is(.views, .link-options, .column-options) .ui-button:focus-visible { outline-offset: -3px; z-index: 1; }
   .ui-button[aria-pressed=true], .ui-button[aria-expanded=true], .setting-switch:checked {
     color: var(--accent); background: var(--accent-soft); border-color: var(--control-active-border);
   }
