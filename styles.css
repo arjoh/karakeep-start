@@ -254,6 +254,32 @@ THE SOFTWARE.
   .section-head h2[data-concealed=true] { visibility: hidden; }
   .section-head h2, .section-title span { min-width: 0; }
   .section-head > .order { flex: none; }
+  .list-layout-picker { position: relative; flex: none; margin-inline-start: auto; }
+  .list-layout-trigger[aria-expanded=true] {
+    background: var(--accent-soft); border-color: var(--control-active-border);
+  }
+  .list-layout-menu {
+    position: absolute; z-index: 2; inset-block-start: calc(100% + .35rem); inset-inline-end: 0;
+    width: max-content; max-width: calc(100vw - 2rem); padding: .3rem;
+    background: var(--surface); border: 1px solid var(--control-border); border-radius: .55rem;
+    box-shadow: 0 .4rem 1rem #0002;
+  }
+  .list-layout-menu button {
+    display: flex; align-items: center; gap: .55rem; width: 100%; min-height: 2.75rem;
+    padding: .4rem .65rem; color: var(--ink); background: transparent;
+    border: 0; border-radius: .3rem; text-align: start; font-size: .86rem;
+  }
+  .list-layout-menu svg { width: 1.15rem; height: 1.15rem; flex: none; }
+  .list-layout-menu button:hover { background: var(--control-hover); }
+  .list-layout-menu button:focus-visible { outline-offset: -2px; }
+  .list-layout-menu button::after {
+    content: ""; flex: none; width: .42rem; height: .7rem;
+    margin-inline-start: auto; margin-inline-end: .12rem;
+  }
+  .list-layout-menu button[aria-checked=true] { color: var(--accent); background: var(--accent-soft); }
+  .list-layout-menu button[aria-checked=true]::after {
+    border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
   .section-options {
     display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .8rem;
     margin-bottom: .55rem; color: var(--muted); font-size: .82rem;
