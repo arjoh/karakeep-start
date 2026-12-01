@@ -1,6 +1,6 @@
 # Karakeep Start
 
-Karakeep Start is a browser homepage for your Karakeep bookmarks. It grew out of the need for a clearer way to browse bookmarks from Karakeep. You can choose which lists to display, arrange them side by side, and customize how each list looks.
+Karakeep Start is a browser homepage for your [Karakeep](https://github.com/karakeep-app/karakeep) bookmarks. It grew out of the need for a clearer way to browse bookmarks from Karakeep. You can choose which lists to display, arrange them side by side, and customize how each list looks.
 
 You can set the dashboard URL as your **browser homepage** so your go-to links are close at hand whenever you open it.
 
