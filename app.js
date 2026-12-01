@@ -159,6 +159,7 @@ for (const button of linkTargetButtons) {
 }
 
 const listPreferences = new Map();
+const thumbnailPositions = { left: "thumbnailLeft", top: "thumbnailTop", off: "thumbnailOff" };
 const collapsedListsKey = "karakeep-start.collapsed-lists.v1";
 const savedCollapsedLists = readPref(collapsedListsKey, []);
 const collapsedLists = new Set(Array.isArray(savedCollapsedLists) ? savedCollapsedLists : []);
@@ -182,6 +183,27 @@ function listOption(list, property, caption, onChange = filterLinks) {
     onChange();
   });
   label.append(setTranslation(element("span", ""), caption), input);
+  return label;
+}
+
+function thumbnailOption(list) {
+  const preferences = listPreferences.get(list.id);
+  const label = element("label", "");
+  label.className = "section-option";
+  const select = element("select", "");
+  select.className = "ui-select";
+  for (const [position, caption] of Object.entries(thumbnailPositions)) {
+    const option = setTranslation(element("option", ""), caption);
+    option.value = position;
+    select.append(option);
+  }
+  select.value = preferences.thumbnailPosition;
+  select.addEventListener("change", () => {
+    preferences.thumbnailPosition = select.value;
+    writePref(listPreferencesKey(list.id), preferences);
+    filterLinks();
+  });
+  label.append(setTranslation(element("span", ""), "thumbnail"), select);
   return label;
 }
 
@@ -493,8 +515,8 @@ function filterLinks() {
       visible ||= !row.hidden;
     }
     section.hidden = Boolean(term) && !visible && !editing;
-    const { showTitle, collapsible, showThumbnails } = listPreferences.get(section.dataset.listId);
-    section.dataset.thumbnails = String(showThumbnails);
+    const { showTitle, collapsible, thumbnailPosition } = listPreferences.get(section.dataset.listId);
+    section.dataset.thumbnails = thumbnailPosition;
     const canCollapse = showTitle && collapsible;
     const title = section.querySelector(".section-title");
     const expanded = !canCollapse || Boolean(term) || ordering ||
@@ -543,11 +565,11 @@ function render(lists, selected) {
     options.setAttribute("role", "group");
     options.dataset.i18nName = list.name;
     setTranslation(options, "settingsFor", "aria-label");
-    const thumbnailsOption = listOption(list, "showThumbnails", "thumbnails");
+    const thumbnailSetting = thumbnailOption(list);
     options.append(
       listOption(list, "showTitle", "title"),
       listOption(list, "collapsible", "collapsible"),
-      thumbnailsOption,
+      thumbnailSetting,
       listOption(list, "showTiles", "iconTiles", showLinks),
     );
     heading.append(headingTitle);
@@ -565,7 +587,7 @@ function render(lists, selected) {
     function showLinks() {
       const tiles = listPreferences.get(list.id).showTiles;
       section.dataset.view = tiles ? "tiles" : "";
-      thumbnailsOption.hidden = tiles;
+      thumbnailSetting.hidden = tiles;
       getLinks(list.id).then(links => {
         if (version !== renderVersion || tiles !== listPreferences.get(list.id).showTiles) return;
         if (!links.length) {
@@ -632,10 +654,14 @@ async function init() {
   document.querySelector("#toolbar").hidden = false;
   for (const list of lists) {
     const savedPreferences = readPref(listPreferencesKey(list.id), {});
+    const legacyThumbnailPosition = savedPreferences.showThumbnails === false ? "off" : "left";
+    const savedThumbnailPosition = savedPreferences.thumbnailPosition;
+    const hasThumbnailPosition = typeof savedThumbnailPosition === "string" &&
+      Object.hasOwn(thumbnailPositions, savedThumbnailPosition);
     listPreferences.set(list.id, {
       showTitle: savedPreferences.showTitle ?? true,
       collapsible: savedPreferences.collapsible ?? false,
-      showThumbnails: savedPreferences.showThumbnails ?? true,
+      thumbnailPosition: hasThumbnailPosition ? savedThumbnailPosition : legacyThumbnailPosition,
       showTiles: savedPreferences.showTiles === true,
     });
     const label = element("label", "");

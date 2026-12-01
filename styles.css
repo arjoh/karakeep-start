@@ -285,7 +285,7 @@ THE SOFTWARE.
     display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain;
     background: var(--inset); border-bottom: 1px solid var(--line);
   }
-  section[data-thumbnails=false] .thumb { display: none; }
+  section[data-thumbnails=off] .thumb { display: none; }
   .placeholder { display: grid; place-items: center; color: var(--muted); }
   .placeholder::before {
     content: ""; width: .75rem; height: 1rem; background: currentColor;
@@ -304,11 +304,19 @@ THE SOFTWARE.
   .order button { min-width: 2.1rem; min-height: 2rem; padding: 0; }
   .handle { padding: .25rem; cursor: grab; }
   .drop-target { outline: 2px solid var(--accent); outline-offset: 2px; }
-  #sections[data-view=list] section:not([data-view=tiles]) {
-    .cards { grid-template-columns: 1fr; gap: .35rem; }
+  #sections[data-view=cards] section[data-thumbnails=left]:not([data-view=tiles]) {
+    .card-link {
+      display: grid; grid-template-columns: auto minmax(0, 1fr);
+      align-items: center; gap: .45rem; padding: .4rem;
+    }
+    .thumb { width: 2.75rem; height: 2.75rem; border: 0; border-radius: .35rem; object-fit: cover; }
+    .card-body { padding: .1rem 0; }
+  }
+  #sections[data-view=list] section:not([data-view=tiles]) .cards { grid-template-columns: 1fr; gap: .35rem; }
+  #sections[data-view=list] section:not([data-view=tiles], [data-thumbnails=top]) {
     .bookmark-card { flex-direction: row; align-items: center; }
     .card-link { display: flex; align-items: center; flex: 1; padding-inline-start: .4rem; }
-    &[data-thumbnails=false] .card-link { padding-inline-start: 0; }
+    &[data-thumbnails=off] .card-link { padding-inline-start: 0; }
     .thumb { width: 2.35rem; height: 2.35rem; border: 0; border-radius: .35rem; flex: none; }
     .card-title { min-height: 0; -webkit-line-clamp: 1; }
     .card-body { --bs-card-spacer-y: .45rem; }
