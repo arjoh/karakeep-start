@@ -159,7 +159,12 @@ for (const button of linkTargetButtons) {
 }
 
 const listPreferences = new Map();
-const thumbnailPositions = { left: "thumbnailLeft", top: "thumbnailTop", off: "thumbnailOff" };
+const listLayouts = {
+  left: { label: "thumbnailLeft", icon: '<rect x="3" y="6" width="7" height="12" rx="1"/><path d="M14 9h7m-7 6h7"/>' },
+  top: { label: "thumbnailTop", icon: '<rect x="3" y="3" width="18" height="8" rx="1"/><path d="M3 15h18M3 20h13"/>' },
+  off: { label: "thumbnailOff", icon: '<path d="M3 6h18M3 12h18M3 18h13"/>' },
+  tiles: { label: "iconTiles", icon: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>' },
+};
 const collapsedListsKey = "karakeep-start.collapsed-lists.v1";
 const savedCollapsedLists = readPref(collapsedListsKey, []);
 const collapsedLists = new Set(Array.isArray(savedCollapsedLists) ? savedCollapsedLists : []);
@@ -168,7 +173,7 @@ function listPreferencesKey(id) {
   return "karakeep-start.list-preferences.v1." + id;
 }
 
-function listOption(list, property, caption, onChange = filterLinks) {
+function listOption(list, property, caption) {
   const preferences = listPreferences.get(list.id);
   const label = element("label", "");
   label.className = "section-option";
@@ -180,32 +185,110 @@ function listOption(list, property, caption, onChange = filterLinks) {
   input.addEventListener("change", () => {
     preferences[property] = input.checked;
     writePref(listPreferencesKey(list.id), preferences);
-    onChange();
+    filterLinks();
   });
   label.append(setTranslation(element("span", ""), caption), input);
   return label;
 }
 
-function thumbnailOption(list) {
+function listLayoutPicker(list, showLinks) {
   const preferences = listPreferences.get(list.id);
-  const label = element("label", "");
-  label.className = "section-option";
-  const select = element("select", "");
-  select.className = "ui-select";
-  for (const [position, caption] of Object.entries(thumbnailPositions)) {
-    const option = setTranslation(element("option", ""), caption);
-    option.value = position;
-    select.append(option);
-  }
-  select.value = preferences.thumbnailPosition;
-  select.addEventListener("change", () => {
-    preferences.thumbnailPosition = select.value;
-    writePref(listPreferencesKey(list.id), preferences);
-    filterLinks();
+  const picker = element("div", "");
+  picker.className = "list-layout-picker";
+  const trigger = element("button", "");
+  trigger.className = "ui-button icon-button list-layout-trigger";
+  trigger.type = "button";
+  trigger.id = "list-layout-trigger-" + list.id;
+  trigger.dataset.i18nName = list.name;
+  trigger.setAttribute("aria-haspopup", "menu");
+  setTranslation(trigger, "listLayoutFor", "aria-label");
+  const menu = element("div", "");
+  menu.className = "list-layout-menu";
+  menu.id = "list-layout-menu-" + list.id;
+  menu.setAttribute("role", "menu");
+  menu.setAttribute("aria-labelledby", trigger.id);
+  trigger.setAttribute("aria-controls", menu.id);
+  const currentLabel = element("span", "");
+  currentLabel.id = "list-layout-current-" + list.id;
+  currentLabel.hidden = true;
+  trigger.setAttribute("aria-describedby", currentLabel.id);
+  picker.append(trigger, menu, currentLabel);
+
+  const layoutIcon = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${path}</svg>`;
+  const items = Object.entries(listLayouts).map(([layout, { label, icon }]) => {
+    const item = element("button", "");
+    item.type = "button";
+    item.tabIndex = -1;
+    item.dataset.layout = layout;
+    item.setAttribute("role", "menuitemradio");
+    item.innerHTML = layoutIcon(icon);
+    item.append(setTranslation(element("span", ""), label));
+    item.addEventListener("click", () => {
+      const tiles = layout === "tiles";
+      const tilesChanged = tiles !== preferences.showTiles;
+      preferences.showTiles = tiles;
+      if (!tiles) preferences.thumbnailPosition = layout;
+      writePref(listPreferencesKey(list.id), preferences);
+      updateSelection();
+      trigger.focus();
+      setOpen(false);
+      if (tilesChanged) showLinks();
+      filterLinks();
+    });
+    menu.append(item);
+    return item;
   });
-  label.append(setTranslation(element("span", ""), "thumbnail"), select);
-  return label;
+
+  function updateSelection() {
+    const layout = preferences.showTiles ? "tiles" : preferences.thumbnailPosition;
+    const { label, icon } = listLayouts[layout];
+    trigger.innerHTML = layoutIcon(icon);
+    setTranslation(trigger, label, "title");
+    setTranslation(currentLabel, label);
+    for (const item of items) {
+      item.setAttribute("aria-checked", String(item.dataset.layout === layout));
+    }
+  }
+
+  function setOpen(open) {
+    menu.hidden = !open;
+    trigger.setAttribute("aria-expanded", String(open));
+    if (open) menu.querySelector('[aria-checked="true"]').focus();
+  }
+
+  trigger.addEventListener("click", () => setOpen(menu.hidden));
+  trigger.addEventListener("keydown", event => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    setOpen(true);
+  });
+  menu.addEventListener("keydown", event => {
+    const index = items.indexOf(document.activeElement);
+    switch (event.key) {
+      case "Escape": trigger.focus(); setOpen(false); break;
+      case "ArrowDown": items[(index + 1) % items.length].focus(); break;
+      case "ArrowUp": items[(index - 1 + items.length) % items.length].focus(); break;
+      case "Home": items[0].focus(); break;
+      case "End": items.at(-1).focus(); break;
+      default: return;
+    }
+    event.preventDefault();
+  });
+  picker.addEventListener("focusout", event => {
+    if (event.relatedTarget && !picker.contains(event.relatedTarget)) setOpen(false);
+  });
+  picker.addEventListener("list-layout-dismiss", () => setOpen(false));
+  updateSelection();
+  setOpen(false);
+  return picker;
 }
+
+document.addEventListener("click", event => {
+  const trigger = sections.querySelector('.list-layout-trigger[aria-expanded="true"]');
+  if (trigger && !trigger.parentElement.contains(event.target)) {
+    trigger.parentElement.dispatchEvent(new Event("list-layout-dismiss"));
+  }
+}, { capture: true });
 
 const searchSwitch = document.querySelector("#show-search");
 const searchKey = "karakeep-start.search-visible.v1";
@@ -526,6 +609,9 @@ function filterLinks() {
     title.hidden = !showTitleButton;
     section.querySelector(".section-label").hidden = showTitleButton;
     title.closest("h2").dataset.concealed = String(concealTitle);
+    const picker = section.querySelector(".list-layout-picker");
+    if (!editing && !picker.hidden) picker.dispatchEvent(new Event("list-layout-dismiss"));
+    picker.hidden = !editing;
     section.querySelector(".section-options").hidden = !editing;
     section.querySelector(".section-content").hidden = !expanded;
     title.setAttribute("aria-expanded", String(expanded));
@@ -565,17 +651,15 @@ function render(lists, selected) {
     options.setAttribute("role", "group");
     options.dataset.i18nName = list.name;
     setTranslation(options, "settingsFor", "aria-label");
-    const thumbnailSetting = thumbnailOption(list);
     options.append(
       listOption(list, "showTitle", "title"),
       listOption(list, "collapsible", "collapsible"),
-      thumbnailSetting,
-      listOption(list, "showTiles", "iconTiles", showLinks),
     );
     heading.append(headingTitle);
     if (visible.length > 1) {
       heading.append(orderingControls(section, visible, list.id, sectionKey, redraw));
     }
+    heading.append(listLayoutPicker(list, showLinks));
     const content = setTranslation(element("div", ""), "loadingBookmarks");
     content.className = "section-content";
     content.id = "list-content-" + list.id;
@@ -587,7 +671,6 @@ function render(lists, selected) {
     function showLinks() {
       const tiles = listPreferences.get(list.id).showTiles;
       section.dataset.view = tiles ? "tiles" : "";
-      thumbnailSetting.hidden = tiles;
       getLinks(list.id).then(links => {
         if (version !== renderVersion || tiles !== listPreferences.get(list.id).showTiles) return;
         if (!links.length) {
@@ -657,7 +740,7 @@ async function init() {
     const legacyThumbnailPosition = savedPreferences.showThumbnails === false ? "off" : "left";
     const savedThumbnailPosition = savedPreferences.thumbnailPosition;
     const hasThumbnailPosition = typeof savedThumbnailPosition === "string" &&
-      Object.hasOwn(thumbnailPositions, savedThumbnailPosition);
+      savedThumbnailPosition !== "tiles" && Object.hasOwn(listLayouts, savedThumbnailPosition);
     listPreferences.set(list.id, {
       showTitle: savedPreferences.showTitle ?? true,
       collapsible: savedPreferences.collapsible ?? false,
