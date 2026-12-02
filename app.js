@@ -720,7 +720,9 @@ function filterLinks() {
     titleButton.hidden = editing || !(canCollapse || (concealTitle && collapsible));
     collapseButton.hidden = !editing || !collapsible;
     section.querySelector(".section-label").hidden = !titleButton.hidden;
-    titleButton.closest("h2").dataset.concealed = String(concealTitle);
+    const heading = titleButton.closest("h2");
+    heading.dataset.concealed = String(concealTitle);
+    heading.toggleAttribute("data-title-off", editing && !showTitle);
     const options = section.querySelector(".section-options");
     if (!editing && !options.hidden) {
       for (const picker of options.querySelectorAll(".list-picker")) {
