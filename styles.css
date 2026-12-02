@@ -262,11 +262,11 @@ THE SOFTWARE.
     align-items: start;
     gap: 1.4rem;
   }
-  #sections > section { min-width: 0; }
-  #sections > section[data-list-accent] {
-    border-inline-start: .2rem solid color-mix(in srgb, var(--list-accent-color) 75%, var(--surface));
-    border-radius: .2rem;
-    padding-inline-start: .55rem;
+  #sections > section { position: relative; min-width: 0; }
+  #sections > section[data-list-accent]::before {
+    content: ""; position: absolute; pointer-events: none;
+    inset-block: 0; inset-inline-start: -.55rem; width: .2rem; border-radius: .2rem;
+    background: color-mix(in srgb, var(--list-accent-color) 75%, var(--surface));
   }
   @media (width < 38rem) { .column-setting { display: none; } }
   @media (min-width: 38rem) { #sections { --columns-that-fit: 2; } }
@@ -283,30 +283,30 @@ THE SOFTWARE.
   .section-head h2 { flex: 1; min-width: 0; }
   .section-title span { min-width: 0; }
   .section-head > .order { flex: none; }
-  .list-layout-picker { position: relative; flex: none; }
-  .list-layout-trigger[aria-expanded=true] {
+  .list-picker { position: relative; flex: none; }
+  .list-picker-trigger[aria-expanded=true] {
     background: var(--accent-soft); border-color: var(--control-active-border);
   }
-  .list-layout-menu {
+  .list-picker-menu {
     position: absolute; z-index: 2; inset-block-start: calc(100% + .35rem); inset-inline-start: 0;
     width: max-content; max-width: calc(100vw - 2rem); padding: .3rem;
     background: var(--surface); border: 1px solid var(--control-border); border-radius: .55rem;
     box-shadow: 0 .4rem 1rem #0002;
   }
-  .list-layout-menu button {
+  .list-picker-menu button {
     display: flex; align-items: center; gap: .55rem; width: 100%; min-height: 2.75rem;
     padding: .4rem .65rem; color: var(--ink); background: transparent;
     border: 0; border-radius: .3rem; text-align: start; font-size: .86rem;
   }
-  .list-layout-menu svg { width: 1.15rem; height: 1.15rem; flex: none; }
-  .list-layout-menu button:hover { background: var(--control-hover); }
-  .list-layout-menu button:focus-visible { outline-offset: -2px; }
-  .list-layout-menu button::after {
+  .list-picker-menu svg { width: 1.15rem; height: 1.15rem; flex: none; }
+  .list-picker-menu button:hover { background: var(--control-hover); }
+  .list-picker-menu button:focus-visible { outline-offset: -2px; }
+  .list-picker-menu button::after {
     content: ""; flex: none; width: .42rem; height: .7rem;
     margin-inline-start: auto; margin-inline-end: .12rem;
   }
-  .list-layout-menu button[aria-checked=true] { color: var(--accent); background: var(--accent-soft); }
-  .list-layout-menu button[aria-checked=true]::after {
+  .list-picker-menu button[aria-checked=true] { color: var(--accent); background: var(--accent-soft); }
+  .list-picker-menu button[aria-checked=true]::after {
     border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
   }
   .section-options {
@@ -317,8 +317,11 @@ THE SOFTWARE.
     display: inline-flex; align-items: center; gap: .35rem; min-height: 2rem;
     cursor: pointer;
   }
-  .section-accent { display: inline-flex; align-items: center; gap: .35rem; }
-  .list-accent-color { inline-size: 2.75rem; padding: .3rem; cursor: pointer; }
+  .accent-swatch {
+    flex: none; width: 1.15rem; height: 1.15rem; border-radius: 50%;
+    border: 1px solid var(--control-border);
+    background: var(--swatch-color, linear-gradient(135deg, transparent 46%, var(--muted) 48% 52%, transparent 54%));
+  }
   .section-title {
     display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem;
     padding: .18rem 0; border: 0; background: transparent;

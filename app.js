@@ -212,109 +212,121 @@ function listOption(list, property, caption) {
   return label;
 }
 
+const listAccentColors = {
+  light: ["#2563eb", "#0f766e", "#4d7c0f", "#b45309", "#be185d", "#7c3aed"],
+  dark: ["#60a5fa", "#2dd4bf", "#a3e635", "#fbbf24", "#f472b6", "#a78bfa"],
+  solarized: ["#268bd2", "#2aa198", "#859900", "#b58900", "#d33682", "#6c71c4"],
+};
+const listAccentLabels = ["accentBlue", "accentTeal", "accentGreen", "accentAmber", "accentPink", "accentViolet"];
+
 function listAccentControl(list, section) {
   const preferences = listPreferences.get(list.id);
-  const control = element("div", "");
-  control.className = "section-accent";
-  const label = element("label", "");
-  label.className = "section-option";
-  const color = document.createElement("input");
-  color.type = "color";
-  color.className = "ui-button list-accent-color";
-  label.append(setTranslation(element("span", ""), "accentColor"), color);
-  const reset = setTranslation(element("button", ""), "resetAccent");
-  reset.type = "button";
-  reset.className = "ui-button";
-  setTranslation(reset, "resetAccentColor", "aria-label");
-  control.append(label, reset);
+
+  function options() {
+    const { theme, palette } = document.documentElement.dataset;
+    const dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+    const colors = listAccentColors[palette === "default" ? (dark ? "dark" : "light") : "solarized"];
+    const choices = { "": { label: "accentNone", icon: accentSwatch("") } };
+    colors.forEach((color, index) => {
+      choices[color] = { label: listAccentLabels[index], icon: accentSwatch(color) };
+    });
+    const saved = preferences.accentColor;
+    if (saved && !Object.hasOwn(choices, saved)) {
+      choices[saved] = { label: "accentSaved", icon: accentSwatch(saved) };
+    }
+    return choices;
+  }
 
   function showAccent() {
     const accent = preferences.accentColor;
     section.toggleAttribute("data-list-accent", Boolean(accent));
     if (accent) section.style.setProperty("--list-accent-color", accent);
     else section.style.removeProperty("--list-accent-color");
-    color.value = accent ?? "#808080";
-    reset.disabled = !accent;
   }
 
-  color.addEventListener("change", () => {
-    preferences.accentColor = color.value;
-    writePref(listPreferencesKey(list.id), preferences);
-    showAccent();
-  });
-  reset.addEventListener("click", () => {
-    delete preferences.accentColor;
-    writePref(listPreferencesKey(list.id), preferences);
-    color.focus();
-    showAccent();
-  });
   showAccent();
-  return control;
+  return listPicker(list, "accent", "listAccentFor", options, () => preferences.accentColor ?? "", color => {
+    if (color) preferences.accentColor = color;
+    else delete preferences.accentColor;
+    writePref(listPreferencesKey(list.id), preferences);
+    showAccent();
+  });
+}
+
+function accentSwatch(color) {
+  return `<span class="accent-swatch" aria-hidden="true"${color ? ` style="--swatch-color: ${color}"` : ""}></span>`;
 }
 
 function listLayoutPicker(list, showLinks) {
   const preferences = listPreferences.get(list.id);
+  const choices = Object.fromEntries(Object.entries(listLayouts).map(([key, { label, icon }]) => [
+    key, { label, icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${icon}</svg>` },
+  ]));
+  const selected = () => preferences.showTiles ? "tiles" : preferences.thumbnailPosition;
+  return listPicker(list, "layout", "listLayoutFor", () => choices, selected, layout => {
+    const tiles = layout === "tiles";
+    const tilesChanged = tiles !== preferences.showTiles;
+    preferences.showTiles = tiles;
+    if (!tiles) preferences.thumbnailPosition = layout;
+    writePref(listPreferencesKey(list.id), preferences);
+    if (tilesChanged) showLinks();
+    filterLinks();
+  });
+}
+
+function listPicker(list, type, name, choices, selected, apply) {
+  const id = "list-" + type + "-" + list.id;
   const picker = element("div", "");
-  picker.className = "list-layout-picker";
+  picker.className = "list-picker";
   const trigger = element("button", "");
-  trigger.className = "ui-button icon-button list-layout-trigger";
+  trigger.className = "ui-button icon-button list-picker-trigger list-" + type + "-trigger";
   trigger.type = "button";
-  trigger.id = "list-layout-trigger-" + list.id;
+  trigger.id = id + "-trigger";
   trigger.dataset.i18nName = list.name;
   trigger.setAttribute("aria-haspopup", "menu");
-  setTranslation(trigger, "listLayoutFor", "aria-label");
+  setTranslation(trigger, name, "aria-label");
   const menu = element("div", "");
-  menu.className = "list-layout-menu";
-  menu.id = "list-layout-menu-" + list.id;
+  menu.className = "list-picker-menu";
+  menu.id = id + "-menu";
   menu.setAttribute("role", "menu");
   menu.setAttribute("aria-labelledby", trigger.id);
   trigger.setAttribute("aria-controls", menu.id);
   const currentLabel = element("span", "");
-  currentLabel.id = "list-layout-current-" + list.id;
+  currentLabel.id = id + "-current";
   currentLabel.hidden = true;
   trigger.setAttribute("aria-describedby", currentLabel.id);
   picker.append(trigger, menu, currentLabel);
 
-  const layoutIcon = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${path}</svg>`;
-  const items = Object.entries(listLayouts).map(([layout, { label, icon }]) => {
-    const item = element("button", "");
-    item.type = "button";
-    item.tabIndex = -1;
-    item.dataset.layout = layout;
-    item.setAttribute("role", "menuitemradio");
-    item.innerHTML = layoutIcon(icon);
-    item.append(setTranslation(element("span", ""), label));
-    item.addEventListener("click", () => {
-      const tiles = layout === "tiles";
-      const tilesChanged = tiles !== preferences.showTiles;
-      preferences.showTiles = tiles;
-      if (!tiles) preferences.thumbnailPosition = layout;
-      writePref(listPreferencesKey(list.id), preferences);
-      updateSelection();
-      trigger.focus();
-      setOpen(false);
-      if (tilesChanged) showLinks();
-      filterLinks();
-    });
-    menu.append(item);
-    return item;
-  });
-
   function updateSelection() {
-    const layout = preferences.showTiles ? "tiles" : preferences.thumbnailPosition;
-    const { label, icon } = listLayouts[layout];
-    trigger.innerHTML = layoutIcon(icon);
-    setTranslation(trigger, label, "title");
+    const { label, icon } = choices()[selected()];
+    trigger.innerHTML = icon;
+    setTranslation(trigger, type === "accent" ? name : label, "title");
     setTranslation(currentLabel, label);
-    for (const item of items) {
-      item.setAttribute("aria-checked", String(item.dataset.layout === layout));
-    }
   }
 
   function setOpen(open) {
     menu.hidden = !open;
     trigger.setAttribute("aria-expanded", String(open));
-    if (open) menu.querySelector('[aria-checked="true"]').focus();
+    if (!open) return;
+    updateSelection();
+    menu.replaceChildren();
+    for (const [value, { label, icon }] of Object.entries(choices())) {
+      const item = element("button", "");
+      item.type = "button";
+      item.tabIndex = -1;
+      item.setAttribute("role", "menuitemradio");
+      item.setAttribute("aria-checked", String(value === selected()));
+      item.innerHTML = icon;
+      item.append(setTranslation(element("span", ""), label));
+      item.addEventListener("click", () => {
+        apply(value);
+        updateSelection();
+        trigger.focus();
+        setOpen(false);
+      });
+      menu.append(item);
+    }
+    menu.querySelector('[aria-checked="true"]').focus();
   }
 
   trigger.addEventListener("click", () => setOpen(menu.hidden));
@@ -324,6 +336,7 @@ function listLayoutPicker(list, showLinks) {
     setOpen(true);
   });
   menu.addEventListener("keydown", event => {
+    const items = [...menu.children];
     const index = items.indexOf(document.activeElement);
     switch (event.key) {
       case "Escape": trigger.focus(); setOpen(false); break;
@@ -338,16 +351,16 @@ function listLayoutPicker(list, showLinks) {
   picker.addEventListener("focusout", event => {
     if (event.relatedTarget && !picker.contains(event.relatedTarget)) setOpen(false);
   });
-  picker.addEventListener("list-layout-dismiss", () => setOpen(false));
+  picker.addEventListener("list-picker-dismiss", () => setOpen(false));
   updateSelection();
   setOpen(false);
   return picker;
 }
 
 document.addEventListener("click", event => {
-  const trigger = sections.querySelector('.list-layout-trigger[aria-expanded="true"]');
+  const trigger = sections.querySelector('.list-picker-trigger[aria-expanded="true"]');
   if (trigger && !trigger.parentElement.contains(event.target)) {
-    trigger.parentElement.dispatchEvent(new Event("list-layout-dismiss"));
+    trigger.parentElement.dispatchEvent(new Event("list-picker-dismiss"));
   }
 }, { capture: true });
 
@@ -708,10 +721,13 @@ function filterLinks() {
     collapseButton.hidden = !editing || !collapsible;
     section.querySelector(".section-label").hidden = !titleButton.hidden;
     titleButton.closest("h2").dataset.concealed = String(concealTitle);
-    const picker = section.querySelector(".list-layout-picker");
-    if (!editing && !picker.hidden) picker.dispatchEvent(new Event("list-layout-dismiss"));
-    picker.hidden = !editing;
-    section.querySelector(".section-options").hidden = !editing;
+    const options = section.querySelector(".section-options");
+    if (!editing && !options.hidden) {
+      for (const picker of options.querySelectorAll(".list-picker")) {
+        picker.dispatchEvent(new Event("list-picker-dismiss"));
+      }
+    }
+    options.hidden = !editing;
     section.querySelector(".section-content").hidden = !expanded;
     for (const button of [titleButton, collapseButton]) {
       button.setAttribute("aria-expanded", String(expanded));
@@ -755,10 +771,10 @@ function render(lists, selected) {
     options.dataset.i18nName = list.name;
     setTranslation(options, "settingsFor", "aria-label");
     options.append(
+      listAccentControl(list, section),
       listLayoutPicker(list, showLinks),
       listOption(list, "showTitle", "title"),
       listOption(list, "collapsible", "collapsible"),
-      listAccentControl(list, section),
     );
     heading.append(collapseButton, headingTitle);
     if (visible.length > 1) {
