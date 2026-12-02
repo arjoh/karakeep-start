@@ -289,6 +289,7 @@ THE SOFTWARE.
   .section-head { min-height: 2rem; margin-bottom: .55rem; }
   .section-head h2[data-concealed=true] { visibility: hidden; }
   .section-head h2 { flex: 1; min-width: 0; }
+  .section-head h2[data-title-off] { font-size: .9rem; font-weight: 400; letter-spacing: normal; }
   .section-title span { min-width: 0; }
   .section-head > .order { flex: none; }
   .list-picker { position: relative; flex: none; }
@@ -718,7 +719,7 @@ const translations = {
     "loadError": "Could not load data from Karakeep."
   }
 };
-const version = "0.0.23";
+const version = "0.0.24";
 
 const example = (() => {
   const lists = [
@@ -1496,7 +1497,9 @@ function filterLinks() {
     titleButton.hidden = editing || !(canCollapse || (concealTitle && collapsible));
     collapseButton.hidden = !editing || !collapsible;
     section.querySelector(".section-label").hidden = !titleButton.hidden;
-    titleButton.closest("h2").dataset.concealed = String(concealTitle);
+    const heading = titleButton.closest("h2");
+    heading.dataset.concealed = String(concealTitle);
+    heading.toggleAttribute("data-title-off", editing && !showTitle);
     const options = section.querySelector(".section-options");
     if (!editing && !options.hidden) {
       for (const picker of options.querySelectorAll(".list-picker")) {
