@@ -60,11 +60,11 @@ def build_example():
     (ROOT / "example.html").write_text(html, encoding="utf-8")
 
 
-def bump_patch_version():
-    source = subprocess.check_output(["git", "show", "HEAD:version.js"], cwd=ROOT, text=True)
+def bump_patch_version(base):
+    source = subprocess.check_output(["git", "show", f"{base}:version.js"], cwd=ROOT, text=True)
     match = re.fullmatch(r'export const version = "(\d+)\.(\d+)\.(\d+)";\n', source)
     if not match:
-        raise ValueError("Expected a patch version in HEAD:version.js")
+        raise ValueError("Expected a patch version in the base commit")
 
     major, minor, patch = map(int, match.groups())
     (ROOT / "version.js").write_text(
@@ -75,8 +75,9 @@ def bump_patch_version():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Build dashboard release files.")
     parser.add_argument("command", choices=("version", "example"))
+    parser.add_argument("--base", default="HEAD", help="Commit containing the starting version")
     args = parser.parse_args()
     if args.command == "version":
-        bump_patch_version()
+        bump_patch_version(args.base)
     else:
         build_example()

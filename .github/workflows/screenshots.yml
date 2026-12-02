@@ -1,0 +1,52 @@
+name: Refresh README screenshots
+
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: readme-screenshots
+  cancel-in-progress: false
+
+jobs:
+  screenshots:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Render the published demo
+        run: |
+          git fetch origin refs/heads/develop:refs/remotes/origin/develop
+          if ! git merge-base --is-ancestor origin/develop HEAD; then
+            echo "Develop has unpublished changes. Skipping screenshots until the next publication."
+            exit 0
+          fi
+          branch=automation/readme-screenshots
+          pending="$RUNNER_TEMP/pending-screenshots"
+          mkdir -p "$pending"
+          if [[ -n "$(git ls-remote origin "refs/heads/$branch")" ]]; then
+            git fetch origin "refs/heads/$branch"
+            git rev-parse FETCH_HEAD > "$pending/commit"
+            for name in dashboard.jpg settings.jpg; do
+              git show "FETCH_HEAD:screenshots/$name" > "$pending/$name"
+            done
+          fi
+          python -m pip install -r scripts/screenshot-requirements.txt
+          python -m playwright install --with-deps chromium
+          python scripts/screenshots.py --pending "$pending" --output "$RUNNER_TEMP/readme-screenshots"
+      - name: Propose screenshot updates for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/screenshot-pr.sh "$RUNNER_TEMP/readme-screenshots" "$RUNNER_TEMP/pending-screenshots"

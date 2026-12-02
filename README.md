@@ -10,7 +10,7 @@ Two-column list view in light mode, with the search field visible.
 
 ![Karakeep Start in light mode with search and two columns of example bookmarks](screenshots/dashboard.jpg)
 
-The settings panel in the dark Solarized+ color scheme, with List settings enabled.
+The settings panel in the dark Solarized+ color scheme, with search visible and List settings enabled.
 
 ![General settings and visible lists above the accent color, display, title, and collapse controls for each list](screenshots/settings.jpg)
 
@@ -86,6 +86,24 @@ Open `https://karakeep.example.com/start/`. If you need to sign in, Karakeep Sta
 git -C /srv/www/karakeep.example.com/start pull --ff-only
 ```
 
-## Updating the demo
+## Development and releases
 
-To preview changes to the dashboard or sample data, run `python3 build.py example` from the repository root. The publish workflow regenerates `example.html` on `main`. The script uses the Python 3 standard library and runs offline. Refresh the README screenshots when a change visibly affects the layout or controls they show.
+Work on `develop`. To preview source changes, run `python3 build.py example` and open `example.html` directly. The script runs offline with the Python 3 standard library.
+
+The **Publish dashboard** workflow serializes releases. It generates `version.js` and `example.html` on `develop` and commits them as `Prepare vX.Y.Z`. It publishes that exact tree on `main` with a `Publish vX.Y.Z` merge commit. A release containing only README screenshot changes keeps the current version. If publication stops after preparation, rerun **Publish dashboard**. The workflow reuses the already prepared version.
+
+### Refreshing README screenshots
+
+**Refresh README screenshots** runs daily and can be dispatched from the Actions tab on `main`. It renders the published standalone demo offline. When it sees a meaningful visual change, it opens or updates the screenshot-only pull request from `automation/readme-screenshots` to `develop` for review. The workflow needs Actions write access to contents and pull requests. In **Settings → Actions → General**, allow GitHub Actions to create pull requests. The screenshot pull request follows the repository’s normal review and publication process.
+
+For local regeneration, use Python 3.13 on Ubuntu 24.04 with the pinned Playwright and Pillow dependencies. Start from the published `main` checkout and run:
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r scripts/screenshot-requirements.txt
+python -m playwright install --with-deps chromium
+python scripts/screenshots.py
+```
+
+The script leaves existing JPEGs in place when the only differences fall below the visual threshold or are confined to the version label.
