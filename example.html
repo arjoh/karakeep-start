@@ -226,7 +226,8 @@ THE SOFTWARE.
     gap: .75rem; min-height: 2.75rem; margin-top: .55rem; padding-top: .55rem;
     border-top: 1px solid var(--line); font-size: .9rem;
   }
-  .settings-transfer { flex-wrap: wrap; }
+  .settings-transfer { justify-content: flex-start; flex-wrap: wrap; }
+  .settings-transfer .list-actions { flex: none; }
   .transfer-status { margin: .55rem 0 0; font-size: .9rem; }
   .transfer-status:empty { margin: 0; }
   #settings > .settings-row:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
@@ -519,8 +520,12 @@ THE SOFTWARE.
     <div class="settings-row settings-transfer">
       <span id="settings-file-label" data-i18n="settingsFile">Settings file</span>
       <div class="list-actions" role="group" aria-labelledby="settings-file-label">
-        <button class="ui-button" id="export-settings" type="button" data-i18n="exportSettings">Export</button>
-        <button class="ui-button" id="import-settings" type="button" data-i18n="importSettings">Import</button>
+        <button class="ui-button icon-button" id="export-settings" type="button" aria-label="Export settings" title="Export settings" data-i18n-aria-label="exportSettings" data-i18n-title="exportSettings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>
+        </button>
+        <button class="ui-button icon-button" id="import-settings" type="button" aria-label="Import settings" title="Import settings" data-i18n-aria-label="importSettings" data-i18n-title="importSettings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V3m-4 4 4-4 4 4M4 16v4h16v-4"/></svg>
+        </button>
         <input id="settings-file" type="file" accept=".json,application/json" hidden>
       </div>
     </div>
@@ -585,8 +590,8 @@ const translations = {
     "newTab": "Nieuwe tab",
     "columns": "Kolommen",
     "settingsFile": "Instellingenbestand",
-    "exportSettings": "Exporteren",
-    "importSettings": "Importeren",
+    "exportSettings": "Instellingen exporteren",
+    "importSettings": "Instellingen importeren",
     "confirmSettingsImport": "Wil je je huidige instellingen vervangen door die uit dit bestand?",
     "invalidSettingsFile": "Dit bestand bevat geen geldige, ondersteunde instellingen.",
     "settingsExportError": "Kan de instellingen niet exporteren.",
@@ -660,8 +665,8 @@ const translations = {
     "newTab": "New tab",
     "columns": "Columns",
     "settingsFile": "Settings file",
-    "exportSettings": "Export",
-    "importSettings": "Import",
+    "exportSettings": "Export settings",
+    "importSettings": "Import settings",
     "confirmSettingsImport": "Replace your current settings with the settings from this file?",
     "invalidSettingsFile": "This file does not contain valid, supported settings.",
     "settingsExportError": "Could not export settings.",
@@ -709,7 +714,7 @@ const translations = {
     "loadError": "Could not load data from Karakeep."
   }
 };
-const version = "0.0.20";
+const version = "0.0.21";
 
 const example = (() => {
   const lists = [
