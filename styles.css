@@ -243,6 +243,11 @@ THE SOFTWARE.
     gap: 1.4rem;
   }
   #sections > section { min-width: 0; }
+  #sections > section[data-list-accent] {
+    border-inline-start: .2rem solid color-mix(in srgb, var(--list-accent-color) 75%, var(--surface));
+    border-radius: .2rem;
+    padding-inline-start: .55rem;
+  }
   @media (width < 38rem) { .column-setting { display: none; } }
   @media (min-width: 38rem) { #sections { --columns-that-fit: 2; } }
   @media (min-width: 56rem) {
@@ -292,6 +297,8 @@ THE SOFTWARE.
     display: inline-flex; align-items: center; gap: .35rem; min-height: 2rem;
     cursor: pointer;
   }
+  .section-accent { display: inline-flex; align-items: center; gap: .35rem; }
+  .list-accent-color { inline-size: 2.75rem; padding: .3rem; cursor: pointer; }
   .section-title {
     display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem;
     padding: .18rem 0; border: 0; background: transparent;

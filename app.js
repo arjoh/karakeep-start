@@ -177,6 +177,10 @@ function listPreferencesKey(id) {
   return listPreferencesPrefix + id;
 }
 
+function isAccentColor(value) {
+  return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+}
+
 function readListPreferences(id) {
   const saved = readPref(listPreferencesKey(id), {});
   return {
@@ -185,6 +189,7 @@ function readListPreferences(id) {
     thumbnailPosition: ["left", "top", "off"].includes(saved.thumbnailPosition)
       ? saved.thumbnailPosition : saved.showThumbnails === false ? "off" : "left",
     showTiles: saved.showTiles === true,
+    ...(isAccentColor(saved.accentColor) ? { accentColor: saved.accentColor.toLowerCase() } : {}),
   };
 }
 
@@ -204,6 +209,46 @@ function listOption(list, property, caption) {
   });
   label.append(setTranslation(element("span", ""), caption), input);
   return label;
+}
+
+function listAccentControl(list, section) {
+  const preferences = listPreferences.get(list.id);
+  const control = element("div", "");
+  control.className = "section-accent";
+  const label = element("label", "");
+  label.className = "section-option";
+  const color = document.createElement("input");
+  color.type = "color";
+  color.className = "ui-button list-accent-color";
+  label.append(setTranslation(element("span", ""), "accentColor"), color);
+  const reset = setTranslation(element("button", ""), "resetAccent");
+  reset.type = "button";
+  reset.className = "ui-button";
+  setTranslation(reset, "resetAccentColor", "aria-label");
+  control.append(label, reset);
+
+  function showAccent() {
+    const accent = preferences.accentColor;
+    section.toggleAttribute("data-list-accent", Boolean(accent));
+    if (accent) section.style.setProperty("--list-accent-color", accent);
+    else section.style.removeProperty("--list-accent-color");
+    color.value = accent ?? "#808080";
+    reset.disabled = !accent;
+  }
+
+  color.addEventListener("change", () => {
+    preferences.accentColor = color.value;
+    writePref(listPreferencesKey(list.id), preferences);
+    showAccent();
+  });
+  reset.addEventListener("click", () => {
+    delete preferences.accentColor;
+    writePref(listPreferencesKey(list.id), preferences);
+    color.focus();
+    showAccent();
+  });
+  showAccent();
+  return control;
 }
 
 function listLayoutPicker(list, showLinks) {
@@ -675,6 +720,7 @@ function render(lists, selected) {
       listLayoutPicker(list, showLinks),
       listOption(list, "showTitle", "title"),
       listOption(list, "collapsible", "collapsible"),
+      listAccentControl(list, section),
     );
     heading.append(collapseButton, headingTitle);
     if (visible.length > 1) {
@@ -812,7 +858,9 @@ function preferenceValidator(key) {
   if (transferablePreferences.has(key)) return transferablePreferences.get(key);
   if (key.startsWith(linkOrderPrefix) && key.length > linkOrderPrefix.length) return isIdList;
   if (key.startsWith(listPreferencesPrefix) && key.length > listPreferencesPrefix.length) {
-    return value => isRecord(value) && Object.keys(value).length === 4 &&
+    return value => isRecord(value) &&
+      Object.keys(value).length === (Object.hasOwn(value, "accentColor") ? 5 : 4) &&
+      (!Object.hasOwn(value, "accentColor") || isAccentColor(value.accentColor)) &&
       typeof value.showTitle === "boolean" && typeof value.collapsible === "boolean" &&
       typeof value.showTiles === "boolean" && ["left", "top", "off"].includes(value.thumbnailPosition);
   }
