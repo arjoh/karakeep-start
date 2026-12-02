@@ -723,6 +723,7 @@ function filterLinks() {
     const heading = titleButton.closest("h2");
     heading.dataset.concealed = String(concealTitle);
     heading.toggleAttribute("data-title-off", editing && !showTitle);
+    section.querySelector(".section-karakeep-link")?.toggleAttribute("hidden", !editing);
     const options = section.querySelector(".section-options");
     if (!editing && !options.hidden) {
       for (const picker of options.querySelectorAll(".list-picker")) {
@@ -781,6 +782,17 @@ function render(lists, selected) {
     heading.append(collapseButton, headingTitle);
     if (visible.length > 1) {
       heading.append(orderingControls(section, visible, list.id, sectionKey, redraw));
+    }
+    if (!example) {
+      const link = element("a", "");
+      link.className = "ui-button icon-button section-karakeep-link";
+      link.href = "/dashboard/lists/" + encodeURIComponent(list.id);
+      link.hidden = true;
+      link.dataset.i18nName = list.name;
+      link.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7m-6-7h7v7m0-7-10 10"/></svg>';
+      setTranslation(link, "openListInKarakeep", "aria-label");
+      setTranslation(link, "openInKarakeep", "title");
+      heading.append(link);
     }
     const content = setTranslation(element("div", ""), "loadingBookmarks");
     content.className = "section-content";

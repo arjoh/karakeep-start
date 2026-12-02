@@ -291,7 +291,7 @@ THE SOFTWARE.
   .section-head h2 { flex: 1; min-width: 0; }
   .section-head h2[data-title-off] { font-size: .9rem; font-weight: 400; letter-spacing: normal; }
   .section-title span { min-width: 0; }
-  .section-head > .order { flex: none; }
+  .section-head > .order, .section-karakeep-link { flex: none; }
   .list-picker { position: relative; flex: none; }
   .list-picker-trigger[aria-expanded=true] {
     background: var(--accent-soft); border-color: var(--control-active-border);
@@ -572,6 +572,8 @@ const translations = {
     "bookmarks": "Bladwijzers",
     "startPage": "Startpagina",
     "openKarakeep": "Open Karakeep",
+    "openInKarakeep": "Open in Karakeep",
+    "openListInKarakeep": "Open {name} in Karakeep",
     "search": "Zoek bladwijzers",
     "searchPlaceholder": "Zoek bladwijzers…",
     "searchShortcut": "Druk op / om naar het zoekveld te gaan",
@@ -647,6 +649,8 @@ const translations = {
     "bookmarks": "Bookmarks",
     "startPage": "Start page",
     "openKarakeep": "Open Karakeep",
+    "openInKarakeep": "Open in Karakeep",
+    "openListInKarakeep": "Open {name} in Karakeep",
     "search": "Search bookmarks",
     "searchPlaceholder": "Search bookmarks…",
     "searchShortcut": "Press / to focus search",
@@ -719,7 +723,7 @@ const translations = {
     "loadError": "Could not load data from Karakeep."
   }
 };
-const version = "0.0.24";
+const version = "0.0.25";
 
 const example = (() => {
   const lists = [
@@ -1500,6 +1504,7 @@ function filterLinks() {
     const heading = titleButton.closest("h2");
     heading.dataset.concealed = String(concealTitle);
     heading.toggleAttribute("data-title-off", editing && !showTitle);
+    section.querySelector(".section-karakeep-link")?.toggleAttribute("hidden", !editing);
     const options = section.querySelector(".section-options");
     if (!editing && !options.hidden) {
       for (const picker of options.querySelectorAll(".list-picker")) {
@@ -1558,6 +1563,17 @@ function render(lists, selected) {
     heading.append(collapseButton, headingTitle);
     if (visible.length > 1) {
       heading.append(orderingControls(section, visible, list.id, sectionKey, redraw));
+    }
+    if (!example) {
+      const link = element("a", "");
+      link.className = "ui-button icon-button section-karakeep-link";
+      link.href = "/dashboard/lists/" + encodeURIComponent(list.id);
+      link.hidden = true;
+      link.dataset.i18nName = list.name;
+      link.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7m-6-7h7v7m0-7-10 10"/></svg>';
+      setTranslation(link, "openListInKarakeep", "aria-label");
+      setTranslation(link, "openInKarakeep", "title");
+      heading.append(link);
     }
     const content = setTranslation(element("div", ""), "loadingBookmarks");
     content.className = "section-content";

@@ -284,7 +284,7 @@ THE SOFTWARE.
   .section-head h2 { flex: 1; min-width: 0; }
   .section-head h2[data-title-off] { font-size: .9rem; font-weight: 400; letter-spacing: normal; }
   .section-title span { min-width: 0; }
-  .section-head > .order { flex: none; }
+  .section-head > .order, .section-karakeep-link { flex: none; }
   .list-picker { position: relative; flex: none; }
   .list-picker-trigger[aria-expanded=true] {
     background: var(--accent-soft); border-color: var(--control-active-border);
