@@ -148,7 +148,10 @@ THE SOFTWARE.
   .toolbar { flex-wrap: wrap; margin-bottom: .85rem; }
   .tools { display: flex; align-items: center; gap: .4rem; }
   .search-box { position: relative; flex: 1 1 10rem; min-width: 0; }
-  #search { display: block; width: 100%; padding-inline-end: 2.85rem; }
+  #search { display: block; width: 100%; padding-inline-start: 2.5rem; }
+  .search-box:has(#clear-search:not([hidden])) #search {
+    padding-inline: .65rem 2.85rem;
+  }
   #search::-webkit-search-cancel-button { appearance: none; }
   #clear-search {
     position: absolute; inset-block: 0; inset-inline-end: 1px;
@@ -157,7 +160,7 @@ THE SOFTWARE.
   #clear-search:hover { background: var(--control-hover); color: var(--ink); }
   #clear-search:focus-visible { outline-offset: -3px; }
   .search-shortcut {
-    position: absolute; inset-block-start: 50%; inset-inline-end: .65rem;
+    position: absolute; inset-block-start: 50%; inset-inline-start: .65rem;
     transform: translateY(-50%); pointer-events: none;
     min-width: 1.35rem; padding: 0 .25rem; text-align: center;
     color: var(--muted); border: 1px solid var(--control-border); border-radius: .25rem;
@@ -691,7 +694,7 @@ const translations = {
     "loadError": "Could not load data from Karakeep."
   }
 };
-const version = "0.0.17";
+const version = "0.0.18";
 
 const example = (() => {
   const lists = [
