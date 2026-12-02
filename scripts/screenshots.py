@@ -102,7 +102,6 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--demo", type=Path, default=Path("example.html"))
     parser.add_argument("--baseline", type=Path, default=Path("screenshots"))
-    parser.add_argument("--pending", type=Path)
     parser.add_argument("--output", type=Path, default=Path("screenshots"))
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -112,8 +111,6 @@ def main():
             render, version_box = capture(browser, args.demo, width, height, theme, palette)
             changed = visually_changed(args.baseline / name, render, version_box)
             if changed:
-                if args.pending and not visually_changed(args.pending / name, render, version_box):
-                    render = (args.pending / name).read_bytes()
                 (args.output / name).write_bytes(render)
             print(f"{name}: {'visual change' if changed else 'unchanged'}", flush=True)
 
