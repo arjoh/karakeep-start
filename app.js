@@ -524,15 +524,31 @@ function orderingControls(target, items, id, key, redraw) {
     drag = null;
     sections.querySelectorAll(".drop-target").forEach(node => node.classList.remove("drop-target"));
   });
-  controls.append(handle);
+  const isListOrder = key === sectionKey;
+  const arrows = isListOrder ? element("span", "") : controls;
+  if (isListOrder) {
+    arrows.className = "list-order-arrows";
+    controls.append(arrows, handle);
+  } else {
+    controls.append(handle);
+  }
   for (const [step, icon, label] of [[-1, "↑", "moveEarlier"], [1, "↓", "moveLater"]]) {
     const button = element("button", icon);
     button.className = "ui-button";
     button.type = "button";
     setTranslation(button, label, "aria-label");
     button.disabled = !items[index + step];
-    button.addEventListener("click", () => move(id, items[index + step].id));
-    controls.append(button);
+    button.addEventListener("click", () => {
+      const restoreFocus = isListOrder && document.activeElement === button;
+      move(id, items[index + step].id);
+      if (restoreFocus) {
+        const list = sections.querySelector(`section[data-list-id="${CSS.escape(id)}"]`);
+        const updatedArrows = list.querySelector(".list-order-arrows");
+        const sameArrow = updatedArrows.querySelector(`[data-i18n-aria-label="${label}"]:enabled`);
+        (sameArrow ?? updatedArrows.querySelector("button:enabled")).focus();
+      }
+    });
+    arrows.append(button);
   }
   target.addEventListener("dragover", event => {
     if (drag?.key !== key || drag.id === id) return;
