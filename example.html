@@ -619,7 +619,7 @@ const translations = {
     "loadError": "Could not load data from Karakeep."
   }
 };
-const version = "0.0.13";
+const version = "0.0.14";
 
 const example = (() => {
   const lists = [
@@ -1335,10 +1335,11 @@ function render(lists, selected) {
     options.dataset.i18nName = list.name;
     setTranslation(options, "settingsFor", "aria-label");
     options.append(
+      listLayoutPicker(list, showLinks),
       listOption(list, "showTitle", "title"),
       listOption(list, "collapsible", "collapsible"),
     );
-    heading.append(collapseButton, listLayoutPicker(list, showLinks), headingTitle);
+    heading.append(collapseButton, headingTitle);
     if (visible.length > 1) {
       heading.append(orderingControls(section, visible, list.id, sectionKey, redraw));
     }

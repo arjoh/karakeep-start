@@ -658,10 +658,11 @@ function render(lists, selected) {
     options.dataset.i18nName = list.name;
     setTranslation(options, "settingsFor", "aria-label");
     options.append(
+      listLayoutPicker(list, showLinks),
       listOption(list, "showTitle", "title"),
       listOption(list, "collapsible", "collapsible"),
     );
-    heading.append(collapseButton, listLayoutPicker(list, showLinks), headingTitle);
+    heading.append(collapseButton, headingTitle);
     if (visible.length > 1) {
       heading.append(orderingControls(section, visible, list.id, sectionKey, redraw));
     }
