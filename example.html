@@ -287,15 +287,14 @@ THE SOFTWARE.
   }
   @media (min-width: 74rem) { #sections { --columns-that-fit: 4; } }
   .section-head { min-height: 2rem; margin-bottom: .55rem; }
-  .section-heading { display: flex; align-items: center; flex: 1; min-width: 0; }
   .section-head h2[data-concealed=true] { visibility: hidden; }
-  .section-head h2 { min-width: 0; }
+  .section-head h2 { flex: 1; min-width: 0; }
   .section-head h2[data-title-off] { font-size: .9rem; font-weight: 400; letter-spacing: normal; }
   .section-title span { min-width: 0; }
   .section-head > .order, .section-karakeep-link { flex: none; }
   .section-karakeep-link {
-    display: inline-grid; align-items: center; justify-items: start;
-    width: 2.75rem; min-height: 2.75rem; padding-inline-start: .4rem;
+    display: inline-grid; place-items: center;
+    width: 2.75rem; min-height: 2.75rem;
     border-radius: .55rem; color: var(--muted);
   }
   .section-karakeep-link svg { width: 1.25rem; height: 1.25rem; }
@@ -746,7 +745,7 @@ const translations = {
     "loadError": "Could not load data from Karakeep."
   }
 };
-const version = "0.0.33";
+const version = "0.0.34";
 
 const example = (() => {
   const lists = [
@@ -1583,9 +1582,7 @@ function render(lists, selected) {
     const plainTitle = element("span", list.name);
     plainTitle.className = "section-label";
     headingTitle.append(titleButton, plainTitle);
-    const headingLabel = element("div", "");
-    headingLabel.className = "section-heading";
-    headingLabel.append(headingTitle);
+    heading.append(collapseButton, headingTitle);
     const options = element("div", "");
     options.className = "section-options";
     options.setAttribute("role", "group");
@@ -1609,9 +1606,8 @@ function render(lists, selected) {
       </svg>`;
       setTranslation(link, "openListInKarakeep", "aria-label");
       setTranslation(link, "openInKarakeep", "title");
-      headingLabel.append(link);
+      heading.append(link);
     }
-    heading.append(collapseButton, headingLabel);
     if (visible.length > 1) {
       heading.append(orderingControls(section, visible, list.id, sectionKey, redraw));
     }
