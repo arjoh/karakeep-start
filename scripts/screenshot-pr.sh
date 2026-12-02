@@ -12,8 +12,8 @@ main=$(git rev-parse HEAD)
 develop=$(git rev-parse origin/develop)
 if [[ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$main" ||
       "$(git ls-remote origin refs/heads/develop | cut -f1)" != "$develop" ]]; then
-  echo "The screenshot inputs moved during rendering. Skipping the proposal."
-  exit 0
+  echo "The screenshot inputs moved during rendering. Retry with current inputs." >&2
+  exit 1
 fi
 
 git config user.name "github-actions[bot]"
@@ -24,8 +24,8 @@ if [[ -f "$2/commit" ]]; then
   read -r previous < "$2/commit"
 fi
 if [[ "$(git ls-remote origin "refs/heads/$branch" | cut -f1)" != "$previous" ]]; then
-  echo "The automation branch moved during rendering. Skipping the proposal."
-  exit 0
+  echo "The automation branch moved during rendering. Retry with current inputs." >&2
+  exit 1
 fi
 if [[ -n "$previous" ]]; then
   if ! git diff --quiet "$develop...$previous" -- . \

@@ -16,6 +16,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
+      actions: read
       contents: write
       pull-requests: write
     steps:
@@ -23,15 +24,22 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Check for newly published dashboard changes
+        id: features
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/screenshot-feature.sh
       - uses: actions/setup-python@v6
+        if: steps.features.outputs.render == 'true'
         with:
           python-version: '3.13'
       - name: Render the published demo
+        if: steps.features.outputs.render == 'true'
         run: |
           git fetch origin refs/heads/develop:refs/remotes/origin/develop
           if ! git merge-base --is-ancestor origin/develop HEAD; then
-            echo "Develop has unpublished changes. Skipping screenshots until the next publication."
-            exit 0
+            echo "Develop has unpublished changes. Retry after publication." >&2
+            exit 1
           fi
           branch=automation/readme-screenshots
           pending="$RUNNER_TEMP/pending-screenshots"
@@ -47,6 +55,7 @@ jobs:
           python -m playwright install --with-deps chromium
           python scripts/screenshots.py --pending "$pending" --output "$RUNNER_TEMP/readme-screenshots"
       - name: Propose screenshot updates for review
+        if: steps.features.outputs.render == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/screenshot-pr.sh "$RUNNER_TEMP/readme-screenshots" "$RUNNER_TEMP/pending-screenshots"
