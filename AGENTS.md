@@ -2,7 +2,7 @@
 
 Push changes to `develop`. The Publish dashboard workflow prepares `version.js` and `example.html` on `develop` and publishes that exact tree on `main`. The workflow owns the generated release files. Commit source changes to `develop` and regenerate the demo locally when you need to preview them.
 
-To preview dashboard UI, behavior, translations or sample data changes locally, run `python3 build.py example` from the repository root. Verify that the demo opens directly as a local file and that the changed behavior works with the sample data. The README screenshot workflow proposes visual updates in a dedicated pull request.
+To preview dashboard UI, behavior, translations or sample data changes locally, run `python3 build.py example` from the repository root. Verify that the demo opens directly as a local file and that the changed behavior works with the sample data. The README screenshot workflow commits visual updates to `develop` and publishes them automatically to `main`.
 
 ## Deployment privacy
 
