@@ -323,6 +323,10 @@ THE SOFTWARE.
     border: 1px solid var(--control-border);
     background: var(--swatch-color, linear-gradient(135deg, transparent 46%, var(--muted) 48% 52%, transparent 54%));
   }
+  .list-accent-trigger .accent-swatch {
+    width: calc(2.75rem - 8px); height: calc(2.75rem - 8px);
+    border-radius: .3rem;
+  }
   .section-title {
     display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem;
     padding: .18rem 0; border: 0; background: transparent;
