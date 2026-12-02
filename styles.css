@@ -252,14 +252,15 @@ THE SOFTWARE.
   @media (min-width: 74rem) { #sections { --columns-that-fit: 4; } }
   .section-head { min-height: 2rem; margin-bottom: .55rem; }
   .section-head h2[data-concealed=true] { visibility: hidden; }
-  .section-head h2, .section-title span { min-width: 0; }
+  .section-head h2 { flex: 1; min-width: 0; }
+  .section-title span { min-width: 0; }
   .section-head > .order { flex: none; }
-  .list-layout-picker { position: relative; flex: none; margin-inline-start: auto; }
+  .list-layout-picker { position: relative; flex: none; }
   .list-layout-trigger[aria-expanded=true] {
     background: var(--accent-soft); border-color: var(--control-active-border);
   }
   .list-layout-menu {
-    position: absolute; z-index: 2; inset-block-start: calc(100% + .35rem); inset-inline-end: 0;
+    position: absolute; z-index: 2; inset-block-start: calc(100% + .35rem); inset-inline-start: 0;
     width: max-content; max-width: calc(100vw - 2rem); padding: .3rem;
     background: var(--surface); border: 1px solid var(--control-border); border-radius: .55rem;
     box-shadow: 0 .4rem 1rem #0002;
@@ -293,11 +294,16 @@ THE SOFTWARE.
     padding: .18rem 0; border: 0; background: transparent;
     color: inherit; text-align: start; font: inherit; letter-spacing: inherit;
   }
-  .section-title svg { width: 1rem; height: 1rem; flex: none; color: var(--muted); }
-  .section-title[aria-expanded=true] svg { transform: rotate(90deg); }
+  .section-collapse {
+    display: inline-grid; place-items: center; flex: none; width: 2.75rem; min-height: 2.75rem;
+    padding: 0; border: 0; border-radius: .55rem; background: transparent;
+  }
+  .section-collapse:hover:not(:disabled) { background: var(--control-hover); }
+  :is(.section-title, .section-collapse) svg { width: 1rem; height: 1rem; flex: none; color: var(--muted); }
+  :is(.section-title, .section-collapse)[aria-expanded=true] svg { transform: rotate(90deg); }
   .section-title:hover:not(:disabled) { color: var(--accent); }
-  .section-title:disabled { opacity: 1; }
-  .section-title:disabled svg { opacity: .5; }
+  :is(.section-title, .section-collapse):disabled { opacity: 1; }
+  :is(.section-title, .section-collapse):disabled svg { opacity: .5; }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: .7rem; }
   .bookmark-card {
     --bs-card-border-width: 1px;

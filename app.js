@@ -600,22 +600,25 @@ function filterLinks() {
     section.hidden = Boolean(term) && !visible && !editing;
     const { showTitle, collapsible, thumbnailPosition } = listPreferences.get(section.dataset.listId);
     section.dataset.thumbnails = thumbnailPosition;
-    const canCollapse = showTitle && collapsible;
-    const title = section.querySelector(".section-title");
+    const canCollapse = (showTitle || editing) && collapsible;
+    const titleButton = section.querySelector(".section-title");
+    const collapseButton = section.querySelector(".section-collapse");
     const expanded = !canCollapse || Boolean(term) || ordering ||
       !collapsedLists.has(section.dataset.listId);
     const concealTitle = !showTitle && !editing && !ordering;
-    const showTitleButton = canCollapse || (concealTitle && collapsible);
-    title.hidden = !showTitleButton;
-    section.querySelector(".section-label").hidden = showTitleButton;
-    title.closest("h2").dataset.concealed = String(concealTitle);
+    titleButton.hidden = editing || !(canCollapse || (concealTitle && collapsible));
+    collapseButton.hidden = !editing || !collapsible;
+    section.querySelector(".section-label").hidden = !titleButton.hidden;
+    titleButton.closest("h2").dataset.concealed = String(concealTitle);
     const picker = section.querySelector(".list-layout-picker");
     if (!editing && !picker.hidden) picker.dispatchEvent(new Event("list-layout-dismiss"));
     picker.hidden = !editing;
     section.querySelector(".section-options").hidden = !editing;
     section.querySelector(".section-content").hidden = !expanded;
-    title.setAttribute("aria-expanded", String(expanded));
-    title.disabled = Boolean(term) || ordering;
+    for (const button of [titleButton, collapseButton]) {
+      button.setAttribute("aria-expanded", String(expanded));
+      button.disabled = Boolean(term) || ordering;
+    }
   }
 }
 
@@ -631,21 +634,24 @@ function render(lists, selected) {
     section.dataset.listId = list.id;
     const heading = element("div", "");
     heading.className = "section-head";
-    const title = element("button", "");
-    title.type = "button";
-    title.className = "section-title";
-    title.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>';
-    title.append(element("span", list.name));
-    title.addEventListener("click", () => {
+    const collapseButton = element("button", "");
+    collapseButton.type = "button";
+    collapseButton.className = "section-collapse";
+    collapseButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>';
+    const titleButton = collapseButton.cloneNode(true);
+    titleButton.className = "section-title";
+    titleButton.append(element("span", list.name));
+    collapseButton.setAttribute("aria-label", list.name);
+    function toggleCollapsed() {
       if (collapsedLists.has(list.id)) collapsedLists.delete(list.id);
       else collapsedLists.add(list.id);
       writePref(collapsedListsKey, [...collapsedLists]);
       filterLinks();
-    });
+    }
     const headingTitle = element("h2", "");
     const plainTitle = element("span", list.name);
     plainTitle.className = "section-label";
-    headingTitle.append(title, plainTitle);
+    headingTitle.append(titleButton, plainTitle);
     const options = element("div", "");
     options.className = "section-options";
     options.setAttribute("role", "group");
@@ -655,15 +661,17 @@ function render(lists, selected) {
       listOption(list, "showTitle", "title"),
       listOption(list, "collapsible", "collapsible"),
     );
-    heading.append(headingTitle);
+    heading.append(collapseButton, listLayoutPicker(list, showLinks), headingTitle);
     if (visible.length > 1) {
       heading.append(orderingControls(section, visible, list.id, sectionKey, redraw));
     }
-    heading.append(listLayoutPicker(list, showLinks));
     const content = setTranslation(element("div", ""), "loadingBookmarks");
     content.className = "section-content";
     content.id = "list-content-" + list.id;
-    title.setAttribute("aria-controls", content.id);
+    for (const button of [titleButton, collapseButton]) {
+      button.setAttribute("aria-controls", content.id);
+      button.addEventListener("click", toggleCollapsed);
+    }
     section.append(heading, options, content);
     sections.append(section);
     showLinks();
