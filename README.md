@@ -78,7 +78,7 @@ Nginx serves the dashboard files directly. Hidden files and directories, includi
 
 ### 3. Open the dashboard
 
-Sign in to Karakeep and open `https://karakeep.example.com/start/` in the same browser. Under **Settings → Visible lists**, choose the lists you want to display. You can then use that URL as your browser homepage.
+Open `https://karakeep.example.com/start/`. If you need to sign in, Karakeep Start takes you to the Karakeep sign-in page and brings you back after login. Under **Settings → Visible lists**, choose the lists you want to display. You can then use that URL as your browser homepage.
 
 ### Updating
 
