@@ -10,9 +10,9 @@ Two-column list view in light mode, with the search field visible.
 
 ![Karakeep Start in light mode with search and two columns of example bookmarks](screenshots/dashboard.jpg)
 
-The settings panel in the dark Solarized+ color scheme, with the search field visible.
+The settings panel in the dark Solarized+ color scheme, with List settings enabled.
 
-![Karakeep Start settings panel showing the selected color scheme, search toggle, columns, settings file icons, and visible lists](screenshots/settings.jpg)
+![General settings and visible lists above the accent color, display, title, and collapse controls for each list](screenshots/settings.jpg)
 
 ## What can you do with it?
 
