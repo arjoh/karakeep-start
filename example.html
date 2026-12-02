@@ -141,14 +141,17 @@ THE SOFTWARE.
   h1 { font-size: 1.05rem; } h2 { font-size: 1.05rem; overflow-wrap: anywhere; }
   .karakeep-link svg { display: block; width: 1.4rem; height: 1.4rem; }
   .page { flex: 1; display: flex; flex-direction: column; padding-block: 1rem .5rem; }
-  .project-footer { margin-block-start: auto; padding-block-start: 1.5rem; text-align: end; font-size: .8rem; }
+  .project-footer { margin-block-start: auto; padding-block-start: 1.5rem; display: flex; justify-content: flex-end; align-items: center; gap: .6rem; font-size: .8rem; }
   .project-footer a:hover span { text-decoration: underline; text-underline-offset: .15em; }
   .project-footer a { display: inline-flex; align-items: center; gap: .35rem; padding: .4rem 0;
     color: var(--ink); text-decoration: none; }
   .toolbar { flex-wrap: wrap; margin-bottom: .85rem; }
   .tools { display: flex; align-items: center; gap: .4rem; }
   .search-box { position: relative; flex: 1 1 10rem; min-width: 0; }
-  #search { display: block; width: 100%; padding-inline-end: 2.85rem; }
+  #search { display: block; width: 100%; padding-inline-start: 2.5rem; }
+  .search-box:has(#clear-search:not([hidden])) #search {
+    padding-inline: .65rem 2.85rem;
+  }
   #search::-webkit-search-cancel-button { appearance: none; }
   #clear-search {
     position: absolute; inset-block: 0; inset-inline-end: 1px;
@@ -156,6 +159,14 @@ THE SOFTWARE.
   }
   #clear-search:hover { background: var(--control-hover); color: var(--ink); }
   #clear-search:focus-visible { outline-offset: -3px; }
+  .search-shortcut {
+    position: absolute; inset-block-start: 50%; inset-inline-start: .65rem;
+    transform: translateY(-50%); pointer-events: none;
+    min-width: 1.35rem; padding: 0 .25rem; text-align: center;
+    color: var(--muted); border: 1px solid var(--control-border); border-radius: .25rem;
+    font-size: .8rem;
+  }
+  #clear-search:not([hidden]) + .search-shortcut { display: none; }
   input[type=search], .ui-button, .ui-select {
     min-height: 2.75rem; padding: .4rem .65rem; color: var(--ink);
     background: var(--control-bg); border: 1px solid var(--control-border); border-radius: .55rem;
@@ -191,13 +202,34 @@ THE SOFTWARE.
     padding: .75rem; margin-bottom: 1rem; background: var(--surface);
     border: 1px solid var(--line); border-radius: .65rem;
   }
-  .settings-head { flex-wrap: wrap; }
+  .settings-head { gap: .4rem; }
+  .shown-lists-toggle {
+    display: inline-flex; align-items: center; gap: .45rem; min-width: 0; min-height: 2.75rem;
+    padding: 0; border: 0; background: transparent; color: var(--ink);
+    text-align: start; font: inherit;
+  }
+  .shown-lists-toggle:hover { color: var(--accent); }
+  .shown-lists-toggle svg { width: 1rem; height: 1rem; flex: none; }
+  .shown-lists-toggle[aria-expanded=true] svg { transform: rotate(90deg); }
+  .settings-head .list-actions { flex: none; }
+  .list-search { position: relative; margin-top: .45rem; }
+  .list-search svg {
+    position: absolute; inset-block-start: 50%; inset-inline-start: .65rem;
+    transform: translateY(-50%); width: 1rem; height: 1rem; color: var(--muted);
+    pointer-events: none;
+  }
+  #list-search { width: 100%; padding-inline-start: 2.1rem; }
+  #no-matching-lists { margin: .45rem 0 0; color: var(--muted); font-size: .9rem; }
   .list-actions { display: flex; gap: .4rem; }
   .settings-row {
     display: flex; align-items: center; justify-content: space-between;
     gap: .75rem; min-height: 2.75rem; margin-top: .55rem; padding-top: .55rem;
     border-top: 1px solid var(--line); font-size: .9rem;
   }
+  #settings-file-label { overflow-wrap: anywhere; }
+  .settings-transfer .list-actions { flex: none; }
+  .transfer-status { margin: .55rem 0 0; font-size: .9rem; }
+  .transfer-status:empty { margin: 0; }
   #settings > .settings-row:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
   .setting-switch {
     appearance: none; display: inline-grid; align-items: center; flex: none;
@@ -217,14 +249,14 @@ THE SOFTWARE.
     background: var(--control-bg);
   }
   #choices:empty { display: none; }
-  #choices li + li { border-top: 1px solid var(--control-border); }
+  #choices li:not([hidden]) ~ li:not([hidden]) { border-top: 1px solid var(--control-border); }
   .list-setting {
     display: flex; align-items: center; justify-content: space-between;
     gap: .75rem; min-height: 2.75rem; padding: .3rem .6rem;
     font-size: .9rem; cursor: pointer;
   }
-  #choices li:first-child .list-setting { border-start-start-radius: .5rem; border-start-end-radius: .5rem; }
-  #choices li:last-child .list-setting { border-end-start-radius: .5rem; border-end-end-radius: .5rem; }
+  #choices li:nth-child(1 of :not([hidden])) .list-setting { border-start-start-radius: .5rem; border-start-end-radius: .5rem; }
+  #choices li:nth-last-child(1 of :not([hidden])) .list-setting { border-end-start-radius: .5rem; border-end-end-radius: .5rem; }
   @media (hover: hover) {
     .list-setting:hover { background: var(--control-hover); }
   }
@@ -238,7 +270,12 @@ THE SOFTWARE.
     align-items: start;
     gap: 1.4rem;
   }
-  #sections > section { min-width: 0; }
+  #sections > section { position: relative; min-width: 0; }
+  #sections > section[data-list-accent]::before {
+    content: ""; position: absolute; pointer-events: none;
+    inset-block: 0; inset-inline-start: -.55rem; width: .2rem; border-radius: .2rem;
+    background: color-mix(in srgb, var(--list-accent-color) 75%, var(--surface));
+  }
   @media (width < 38rem) { .column-setting { display: none; } }
   @media (min-width: 38rem) { #sections { --columns-that-fit: 2; } }
   @media (min-width: 56rem) {
@@ -251,8 +288,36 @@ THE SOFTWARE.
   @media (min-width: 74rem) { #sections { --columns-that-fit: 4; } }
   .section-head { min-height: 2rem; margin-bottom: .55rem; }
   .section-head h2[data-concealed=true] { visibility: hidden; }
-  .section-head h2, .section-title span { min-width: 0; }
-  .section-head > .order { flex: none; }
+  .section-head h2 { flex: 1; min-width: 0; }
+  .section-head h2[data-title-off] { font-size: .9rem; font-weight: 400; letter-spacing: normal; }
+  .section-title span { min-width: 0; }
+  .section-head > .order, .section-karakeep-link { flex: none; }
+  .list-picker { position: relative; flex: none; }
+  .list-picker-trigger[aria-expanded=true] {
+    background: var(--accent-soft); border-color: var(--control-active-border);
+  }
+  .list-picker-menu {
+    position: absolute; z-index: 2; inset-block-start: calc(100% + .35rem); inset-inline-start: 0;
+    width: max-content; max-width: calc(100vw - 2rem); padding: .3rem;
+    background: var(--surface); border: 1px solid var(--control-border); border-radius: .55rem;
+    box-shadow: 0 .4rem 1rem #0002;
+  }
+  .list-picker-menu button {
+    display: flex; align-items: center; gap: .55rem; width: 100%; min-height: 2.75rem;
+    padding: .4rem .65rem; color: var(--ink); background: transparent;
+    border: 0; border-radius: .3rem; text-align: start; font-size: .86rem;
+  }
+  .list-picker-menu svg { width: 1.15rem; height: 1.15rem; flex: none; }
+  .list-picker-menu button:hover { background: var(--control-hover); }
+  .list-picker-menu button:focus-visible { outline-offset: -2px; }
+  .list-picker-menu button::after {
+    content: ""; flex: none; width: .42rem; height: .7rem;
+    margin-inline-start: auto; margin-inline-end: .12rem;
+  }
+  .list-picker-menu button[aria-checked=true] { color: var(--accent); background: var(--accent-soft); }
+  .list-picker-menu button[aria-checked=true]::after {
+    border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
   .section-options {
     display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .8rem;
     margin-bottom: .55rem; color: var(--muted); font-size: .82rem;
@@ -261,17 +326,31 @@ THE SOFTWARE.
     display: inline-flex; align-items: center; gap: .35rem; min-height: 2rem;
     cursor: pointer;
   }
+  .accent-swatch {
+    flex: none; width: 1.15rem; height: 1.15rem; border-radius: 50%;
+    border: 1px solid var(--control-border);
+    background: var(--swatch-color, linear-gradient(135deg, transparent 46%, var(--muted) 48% 52%, transparent 54%));
+  }
+  .list-accent-trigger .accent-swatch {
+    width: calc(2.75rem - 8px); height: calc(2.75rem - 8px);
+    border-radius: .3rem;
+  }
   .section-title {
     display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem;
     padding: .18rem 0; border: 0; background: transparent;
     color: inherit; text-align: start; font: inherit; letter-spacing: inherit;
   }
-  .section-title svg { width: 1rem; height: 1rem; flex: none; color: var(--muted); }
-  .section-title[aria-expanded=true] svg { transform: rotate(90deg); }
+  .section-collapse {
+    display: inline-grid; place-items: center; flex: none; width: 2.75rem; min-height: 2.75rem;
+    padding: 0; border: 0; border-radius: .55rem; background: transparent;
+  }
+  .section-collapse:hover:not(:disabled) { background: var(--control-hover); }
+  :is(.section-title, .section-collapse) svg { width: 1rem; height: 1rem; flex: none; color: var(--muted); }
+  :is(.section-title, .section-collapse)[aria-expanded=true] svg { transform: rotate(90deg); }
   .section-title:hover:not(:disabled) { color: var(--accent); }
-  .section-title:disabled { opacity: 1; }
-  .section-title:disabled svg { opacity: .5; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: .7rem; }
+  :is(.section-title, .section-collapse):disabled { opacity: 1; }
+  :is(.section-title, .section-collapse):disabled svg { opacity: .5; }
+  .cards { display: grid; grid-template-columns: minmax(0, 1fr); }
   .bookmark-card {
     --bs-card-border-width: 1px;
     --bs-card-border-color: var(--line);
@@ -292,7 +371,7 @@ THE SOFTWARE.
     display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain;
     background: var(--inset); border-bottom: 1px solid var(--line);
   }
-  section[data-thumbnails=false] .thumb { display: none; }
+  section[data-thumbnails=off] .thumb { display: none; }
   .placeholder { display: grid; place-items: center; color: var(--muted); }
   .placeholder::before {
     content: ""; width: .75rem; height: 1rem; background: currentColor;
@@ -311,15 +390,63 @@ THE SOFTWARE.
   .order button { min-width: 2.1rem; min-height: 2rem; padding: 0; }
   .handle { padding: .25rem; cursor: grab; }
   .drop-target { outline: 2px solid var(--accent); outline-offset: 2px; }
-  #sections[data-view=list] .cards { grid-template-columns: 1fr; gap: .35rem; }
-  #sections[data-view=list] .bookmark-card { flex-direction: row; align-items: center; }
-  #sections[data-view=list] .card-link { display: flex; align-items: center; flex: 1; padding-inline-start: .4rem; }
-  #sections[data-view=list] section[data-thumbnails=false] .card-link { padding-inline-start: 0; }
-  #sections[data-view=list] .thumb { width: 2.35rem; height: 2.35rem; border: 0; border-radius: .35rem; flex: none; }
-  #sections[data-view=list] .card-title { min-height: 0; -webkit-line-clamp: 1; }
-  #sections[data-view=list] .card-body { --bs-card-spacer-y: .45rem; }
+  #sections[data-view=cards] section:not([data-view=tiles]) .cards {
+    --tile-gap: .7rem;
+    display: flex; flex-wrap: wrap; gap: var(--tile-gap);
+    > .bookmark-card {
+      flex: 1 1 max(12rem, (100% - var(--tile-gap)) / 2);
+      min-width: 0;
+    }
+  }
+  #sections[data-view=cards] section[data-thumbnails=left]:not([data-view=tiles]) {
+    .card-link {
+      display: grid; grid-template-columns: auto minmax(0, 1fr);
+      align-items: center; gap: .45rem; padding: .4rem;
+    }
+    .thumb { width: 2.75rem; height: 2.75rem; border: 0; border-radius: .35rem; object-fit: cover; }
+    .card-body { padding: .1rem 0; }
+  }
+  #sections[data-view=list] section:not([data-view=tiles]) .cards { gap: .35rem; }
+  #sections[data-view=list] section:not([data-view=tiles], [data-thumbnails=top]) {
+    .bookmark-card { flex-direction: row; align-items: center; }
+    .card-link { display: flex; align-items: center; flex: 1; padding-inline-start: .4rem; }
+    &[data-thumbnails=off] .card-link { padding-inline-start: 0; }
+    .thumb { width: 2.35rem; height: 2.35rem; border: 0; border-radius: .35rem; flex: none; }
+    .card-title { min-height: 0; -webkit-line-clamp: 1; }
+    .card-body { --bs-card-spacer-y: .45rem; }
+  }
+  section[data-view=tiles] {
+    .cards {
+      --icon-gap: .45rem;
+      --icon-min-width: 5rem;
+      --four-icon-width: (100% - 3 * var(--icon-gap)) / 4;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--icon-min-width), var(--four-icon-width))), 1fr));
+      gap: var(--icon-gap);
+    }
+    .card-link {
+      display: grid; justify-items: center; align-content: start; gap: .3rem;
+      min-height: 4.25rem; padding: .5rem .3rem; text-align: center;
+    }
+    .card-body { padding: 0; width: 100%; }
+    .card-title {
+      display: block; min-height: 0; font-size: .75rem;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+  }
+  #sections[data-ordering=true] section[data-view=tiles] .cards {
+    --icon-min-width: 8rem;
+  }
+  .tile-icon {
+    position: relative; display: grid; place-items: center;
+    width: 1.8rem; height: 1.8rem; border-radius: .4rem;
+    background: var(--inset); color: var(--ink); font-size: .9rem; font-weight: 660;
+  }
+  .tile-icon img {
+    position: absolute; width: 1.1rem; height: 1.1rem; object-fit: contain;
+    inset: 50% auto auto 50%; transform: translate(-50%, -50%);
+  }
   @media (max-width: 540px) {
-    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+    #sections[data-view=cards] section:not([data-view=tiles]) .cards { --tile-gap: .55rem; }
     .toolbar { gap: .5rem; }
     .page { padding-top: .75rem; }
     .order button { min-width: 2.75rem; min-height: 2.75rem; }
@@ -368,8 +495,9 @@ THE SOFTWARE.
 <div class="wrap page">
   <div class="toolbar" id="toolbar" hidden>
     <div class="search-box">
-      <input id="search" type="search" placeholder="Search bookmarks…" aria-label="Search bookmarks" data-i18n-placeholder="searchPlaceholder" data-i18n-aria-label="search">
+      <input id="search" type="search" placeholder="Search bookmarks…" aria-label="Search bookmarks" aria-keyshortcuts="/" title="Press / to focus search" data-i18n-placeholder="searchPlaceholder" data-i18n-aria-label="search" data-i18n-title="searchShortcut">
       <button class="ui-button icon-button" id="clear-search" type="button" aria-label="Clear search" title="Clear search" hidden data-i18n-aria-label="clearSearch" data-i18n-title="clearSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      <kbd class="search-shortcut" aria-hidden="true">/</kbd>
     </div>
     <div class="tools">
       <div class="views" role="group" aria-label="View" data-i18n-aria-label="view">
@@ -408,15 +536,38 @@ THE SOFTWARE.
         <button class="ui-button icon-button" type="button" data-columns="4" aria-pressed="false" aria-controls="sections">4</button>
       </div>
     </div>
+    <div class="settings-row settings-transfer">
+      <span id="settings-file-label" data-i18n="settingsFile">Export/import settings</span>
+      <div class="list-actions" role="group" aria-labelledby="settings-file-label">
+        <button class="ui-button icon-button" id="export-settings" type="button" aria-label="Export settings" title="Export settings" data-i18n-aria-label="exportSettings" data-i18n-title="exportSettings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>
+        </button>
+        <button class="ui-button icon-button" id="import-settings" type="button" aria-label="Import settings" title="Import settings" data-i18n-aria-label="importSettings" data-i18n-title="importSettings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V3m-4 4 4-4 4 4M4 16v4h16v-4"/></svg>
+        </button>
+        <input id="settings-file" type="file" accept=".json,application/json" hidden>
+      </div>
+    </div>
+    <p id="transfer-status" class="transfer-status" role="status"></p>
     <div class="settings-lists">
       <div class="settings-row settings-head">
-        <strong id="shown-lists-label" data-i18n="shownLists">Visible lists</strong>
+        <button id="shown-lists-label" class="shown-lists-toggle" type="button" aria-expanded="true" aria-controls="list-choices">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>
+          <span data-i18n="shownLists">Visible lists</span>
+        </button>
         <div class="list-actions">
           <button class="ui-button icon-button" id="list-options-toggle" type="button" aria-controls="sections" aria-pressed="false" aria-label="List settings" title="List settings" data-i18n-aria-label="listSettings" data-i18n-title="listSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h3m4 0h9M4 12h10m4 0h2M4 17h3m4 0h9M7 5v4m7 1v4m-7 1v4"/></svg></button>
           <button class="ui-button icon-button" id="order-toggle" type="button" aria-controls="sections" aria-pressed="false" aria-label="Reorder" title="Reorder" data-i18n-aria-label="reorder" data-i18n-title="reorder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 20V4m-3 3 3-3 3 3m7-3v16m-3-3 3 3 3-3"/></svg></button>
         </div>
       </div>
-      <ul id="choices" role="list" aria-labelledby="shown-lists-label"></ul>
+      <div id="list-choices">
+        <div class="list-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.1 15.1 4.4 4.4"/></svg>
+          <input id="list-search" type="search" placeholder="Search for a list…" aria-label="Search for a list" data-i18n-placeholder="listSearchPlaceholder" data-i18n-aria-label="listSearch">
+        </div>
+        <ul id="choices" role="list" aria-labelledby="shown-lists-label"></ul>
+        <p id="no-matching-lists" role="status" hidden data-i18n="noMatchingLists">No matching lists.</p>
+      </div>
     </div>
   </div>
   <p id="status" role="status" data-i18n="loadingLists">Loading lists…</p>
@@ -426,6 +577,7 @@ THE SOFTWARE.
       <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>
       <span>arjoh/karakeep-start</span>
     </a>
+    <span id="build-version"></span>
   </footer>
 </div>
 <script>
@@ -434,8 +586,11 @@ const translations = {
     "bookmarks": "Bladwijzers",
     "startPage": "Startpagina",
     "openKarakeep": "Open Karakeep",
+    "openInKarakeep": "Open in Karakeep",
+    "openListInKarakeep": "Open {name} in Karakeep",
     "search": "Zoek bladwijzers",
     "searchPlaceholder": "Zoek bladwijzers…",
+    "searchShortcut": "Druk op / om naar het zoekveld te gaan",
     "clearSearch": "Zoektekst wissen",
     "view": "Weergave",
     "cards": "Kaarten",
@@ -455,7 +610,17 @@ const translations = {
     "currentTab": "Huidige tab",
     "newTab": "Nieuwe tab",
     "columns": "Kolommen",
+    "settingsFile": "Instelling exporteren/importeren",
+    "exportSettings": "Instellingen exporteren",
+    "importSettings": "Instellingen importeren",
+    "confirmSettingsImport": "Wil je je huidige instellingen vervangen door die uit dit bestand?",
+    "invalidSettingsFile": "Dit bestand bevat geen geldige, ondersteunde instellingen.",
+    "settingsExportError": "Kan de instellingen niet exporteren.",
+    "settingsImportError": "Kan de instellingen niet opslaan.",
     "shownLists": "Getoonde lijsten",
+    "listSearch": "Zoek een lijst",
+    "listSearchPlaceholder": "Zoek een lijst…",
+    "noMatchingLists": "Geen lijsten gevonden.",
     "listSettings": "Lijstinstellingen",
     "reorder": "Volgorde aanpassen",
     "finishReorder": "Klaar met ordenen",
@@ -467,7 +632,20 @@ const translations = {
     "settingsFor": "Instellingen voor {name}",
     "title": "Titel",
     "collapsible": "Inklapbaar",
-    "thumbnails": "Thumbnails",
+    "listAccentFor": "Accentkleur voor {name}",
+    "accentNone": "Geen",
+    "accentBlue": "Blauw",
+    "accentTeal": "Turkoois",
+    "accentGreen": "Groen",
+    "accentAmber": "Amber",
+    "accentPink": "Roze",
+    "accentViolet": "Paars",
+    "accentSaved": "Opgeslagen kleur",
+    "listLayoutFor": "Weergave voor {name}",
+    "thumbnailLeft": "Afbeelding links",
+    "thumbnailTop": "Afbeelding boven",
+    "thumbnailOff": "Geen afbeelding",
+    "iconTiles": "Icoontegels",
     "loadingBookmarks": "Bladwijzers ophalen…",
     "emptyList": "Geen links in deze lijst.",
     "createList": "Maak in Karakeep een lijst aan en laad deze pagina opnieuw.",
@@ -485,8 +663,11 @@ const translations = {
     "bookmarks": "Bookmarks",
     "startPage": "Start page",
     "openKarakeep": "Open Karakeep",
+    "openInKarakeep": "Open in Karakeep",
+    "openListInKarakeep": "Open {name} in Karakeep",
     "search": "Search bookmarks",
     "searchPlaceholder": "Search bookmarks…",
+    "searchShortcut": "Press / to focus search",
     "clearSearch": "Clear search",
     "view": "View",
     "cards": "Cards",
@@ -506,7 +687,17 @@ const translations = {
     "currentTab": "Current tab",
     "newTab": "New tab",
     "columns": "Columns",
+    "settingsFile": "Export/import settings",
+    "exportSettings": "Export settings",
+    "importSettings": "Import settings",
+    "confirmSettingsImport": "Replace your current settings with the settings from this file?",
+    "invalidSettingsFile": "This file does not contain valid, supported settings.",
+    "settingsExportError": "Could not export settings.",
+    "settingsImportError": "Could not save settings.",
     "shownLists": "Visible lists",
+    "listSearch": "Search for a list",
+    "listSearchPlaceholder": "Search for a list…",
+    "noMatchingLists": "No matching lists.",
     "listSettings": "List settings",
     "reorder": "Reorder",
     "finishReorder": "Finish reordering",
@@ -518,7 +709,20 @@ const translations = {
     "settingsFor": "Settings for {name}",
     "title": "Title",
     "collapsible": "Collapsible",
-    "thumbnails": "Thumbnails",
+    "listAccentFor": "Accent color for {name}",
+    "accentNone": "None",
+    "accentBlue": "Blue",
+    "accentTeal": "Teal",
+    "accentGreen": "Green",
+    "accentAmber": "Amber",
+    "accentPink": "Pink",
+    "accentViolet": "Violet",
+    "accentSaved": "Saved color",
+    "listLayoutFor": "Display for {name}",
+    "thumbnailLeft": "Thumbnail left",
+    "thumbnailTop": "Thumbnail top",
+    "thumbnailOff": "No thumbnail",
+    "iconTiles": "Icon tiles",
     "loadingBookmarks": "Loading bookmarks…",
     "emptyList": "No links in this list.",
     "createList": "Create a list in Karakeep and reload this page.",
@@ -533,6 +737,7 @@ const translations = {
     "loadError": "Could not load data from Karakeep."
   }
 };
+const version = "0.0.29";
 
 const example = (() => {
   const lists = [
@@ -593,6 +798,8 @@ const example = (() => {
   return { defaults, thumbnailUrl, query };
 })();
 
+document.querySelector("#build-version").textContent = `v${version}`;
+
 const preferencePrefix = example ? "example." : "";
 
 const search = document.querySelector("#search");
@@ -603,6 +810,7 @@ const choices = document.querySelector("#choices");
 const status = document.querySelector("#status");
 const sections = document.querySelector("#sections");
 const storageKey = "karakeep-start.visible-lists.v1";
+const sectionKey = "karakeep-start.section-order.v1";
 const pending = new Map();
 let renderVersion = 0;
 const viewButtons = [...document.querySelectorAll(".views button")];
@@ -661,6 +869,7 @@ function applyLanguage() {
   }
   const selector = ["[data-i18n]", ...translationAttributes.map(attr => "[data-i18n-" + attr + "]")].join(", ");
   document.querySelectorAll(selector).forEach(translateNode);
+  sortChoices();
 }
 
 for (const button of languageButtons) {
@@ -747,12 +956,37 @@ for (const button of linkTargetButtons) {
 }
 
 const listPreferences = new Map();
+const listLayouts = {
+  left: { label: "thumbnailLeft", icon: '<rect x="3" y="6" width="7" height="12" rx="1"/><path d="M14 9h7m-7 6h7"/>' },
+  top: { label: "thumbnailTop", icon: '<rect x="3" y="3" width="18" height="8" rx="1"/><path d="M3 15h18M3 20h13"/>' },
+  off: { label: "thumbnailOff", icon: '<path d="M3 6h18M3 12h18M3 18h13"/>' },
+  tiles: { label: "iconTiles", icon: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>' },
+};
 const collapsedListsKey = "karakeep-start.collapsed-lists.v1";
 const savedCollapsedLists = readPref(collapsedListsKey, []);
 const collapsedLists = new Set(Array.isArray(savedCollapsedLists) ? savedCollapsedLists : []);
 
+const listPreferencesPrefix = "karakeep-start.list-preferences.v1.";
+const linkOrderPrefix = "karakeep-start.link-order.v1.";
+
 function listPreferencesKey(id) {
-  return "karakeep-start.list-preferences.v1." + id;
+  return listPreferencesPrefix + id;
+}
+
+function isAccentColor(value) {
+  return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+}
+
+function readListPreferences(id) {
+  const saved = readPref(listPreferencesKey(id), {});
+  return {
+    showTitle: saved.showTitle !== false,
+    collapsible: saved.collapsible === true,
+    thumbnailPosition: ["left", "top", "off"].includes(saved.thumbnailPosition)
+      ? saved.thumbnailPosition : saved.showThumbnails === false ? "off" : "left",
+    showTiles: saved.showTiles === true,
+    ...(isAccentColor(saved.accentColor) ? { accentColor: saved.accentColor.toLowerCase() } : {}),
+  };
 }
 
 function listOption(list, property, caption) {
@@ -772,6 +1006,158 @@ function listOption(list, property, caption) {
   label.append(setTranslation(element("span", ""), caption), input);
   return label;
 }
+
+const listAccentColors = {
+  light: ["#2563eb", "#0f766e", "#4d7c0f", "#b45309", "#be185d", "#7c3aed"],
+  dark: ["#60a5fa", "#2dd4bf", "#a3e635", "#fbbf24", "#f472b6", "#a78bfa"],
+  solarized: ["#268bd2", "#2aa198", "#859900", "#b58900", "#d33682", "#6c71c4"],
+};
+const listAccentLabels = ["accentBlue", "accentTeal", "accentGreen", "accentAmber", "accentPink", "accentViolet"];
+
+function listAccentControl(list, section) {
+  const preferences = listPreferences.get(list.id);
+
+  function options() {
+    const { theme, palette } = document.documentElement.dataset;
+    const dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+    const colors = listAccentColors[palette === "default" ? (dark ? "dark" : "light") : "solarized"];
+    const choices = { "": { label: "accentNone", icon: accentSwatch("") } };
+    colors.forEach((color, index) => {
+      choices[color] = { label: listAccentLabels[index], icon: accentSwatch(color) };
+    });
+    const saved = preferences.accentColor;
+    if (saved && !Object.hasOwn(choices, saved)) {
+      choices[saved] = { label: "accentSaved", icon: accentSwatch(saved) };
+    }
+    return choices;
+  }
+
+  function showAccent() {
+    const accent = preferences.accentColor;
+    section.toggleAttribute("data-list-accent", Boolean(accent));
+    if (accent) section.style.setProperty("--list-accent-color", accent);
+    else section.style.removeProperty("--list-accent-color");
+  }
+
+  showAccent();
+  return listPicker(list, "accent", "listAccentFor", options, () => preferences.accentColor ?? "", color => {
+    if (color) preferences.accentColor = color;
+    else delete preferences.accentColor;
+    writePref(listPreferencesKey(list.id), preferences);
+    showAccent();
+  });
+}
+
+function accentSwatch(color) {
+  return `<span class="accent-swatch" aria-hidden="true"${color ? ` style="--swatch-color: ${color}"` : ""}></span>`;
+}
+
+function listLayoutPicker(list, showLinks) {
+  const preferences = listPreferences.get(list.id);
+  const choices = Object.fromEntries(Object.entries(listLayouts).map(([key, { label, icon }]) => [
+    key, { label, icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${icon}</svg>` },
+  ]));
+  const selected = () => preferences.showTiles ? "tiles" : preferences.thumbnailPosition;
+  return listPicker(list, "layout", "listLayoutFor", () => choices, selected, layout => {
+    const tiles = layout === "tiles";
+    const tilesChanged = tiles !== preferences.showTiles;
+    preferences.showTiles = tiles;
+    if (!tiles) preferences.thumbnailPosition = layout;
+    writePref(listPreferencesKey(list.id), preferences);
+    if (tilesChanged) showLinks();
+    filterLinks();
+  });
+}
+
+function listPicker(list, type, name, choices, selected, apply) {
+  const id = "list-" + type + "-" + list.id;
+  const picker = element("div", "");
+  picker.className = "list-picker";
+  const trigger = element("button", "");
+  trigger.className = "ui-button icon-button list-picker-trigger list-" + type + "-trigger";
+  trigger.type = "button";
+  trigger.id = id + "-trigger";
+  trigger.dataset.i18nName = list.name;
+  trigger.setAttribute("aria-haspopup", "menu");
+  setTranslation(trigger, name, "aria-label");
+  const menu = element("div", "");
+  menu.className = "list-picker-menu";
+  menu.id = id + "-menu";
+  menu.setAttribute("role", "menu");
+  menu.setAttribute("aria-labelledby", trigger.id);
+  trigger.setAttribute("aria-controls", menu.id);
+  const currentLabel = element("span", "");
+  currentLabel.id = id + "-current";
+  currentLabel.hidden = true;
+  trigger.setAttribute("aria-describedby", currentLabel.id);
+  picker.append(trigger, menu, currentLabel);
+
+  function updateSelection() {
+    const { label, icon } = choices()[selected()];
+    trigger.innerHTML = icon;
+    setTranslation(trigger, type === "accent" ? name : label, "title");
+    setTranslation(currentLabel, label);
+  }
+
+  function setOpen(open) {
+    menu.hidden = !open;
+    trigger.setAttribute("aria-expanded", String(open));
+    if (!open) return;
+    updateSelection();
+    menu.replaceChildren();
+    for (const [value, { label, icon }] of Object.entries(choices())) {
+      const item = element("button", "");
+      item.type = "button";
+      item.tabIndex = -1;
+      item.setAttribute("role", "menuitemradio");
+      item.setAttribute("aria-checked", String(value === selected()));
+      item.innerHTML = icon;
+      item.append(setTranslation(element("span", ""), label));
+      item.addEventListener("click", () => {
+        apply(value);
+        updateSelection();
+        trigger.focus();
+        setOpen(false);
+      });
+      menu.append(item);
+    }
+    menu.querySelector('[aria-checked="true"]').focus();
+  }
+
+  trigger.addEventListener("click", () => setOpen(menu.hidden));
+  trigger.addEventListener("keydown", event => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    setOpen(true);
+  });
+  menu.addEventListener("keydown", event => {
+    const items = [...menu.children];
+    const index = items.indexOf(document.activeElement);
+    switch (event.key) {
+      case "Escape": trigger.focus(); setOpen(false); break;
+      case "ArrowDown": items[(index + 1) % items.length].focus(); break;
+      case "ArrowUp": items[(index - 1 + items.length) % items.length].focus(); break;
+      case "Home": items[0].focus(); break;
+      case "End": items.at(-1).focus(); break;
+      default: return;
+    }
+    event.preventDefault();
+  });
+  picker.addEventListener("focusout", event => {
+    if (event.relatedTarget && !picker.contains(event.relatedTarget)) setOpen(false);
+  });
+  picker.addEventListener("list-picker-dismiss", () => setOpen(false));
+  updateSelection();
+  setOpen(false);
+  return picker;
+}
+
+document.addEventListener("click", event => {
+  const trigger = sections.querySelector('.list-picker-trigger[aria-expanded="true"]');
+  if (trigger && !trigger.parentElement.contains(event.target)) {
+    trigger.parentElement.dispatchEvent(new Event("list-picker-dismiss"));
+  }
+}, { capture: true });
 
 const searchSwitch = document.querySelector("#show-search");
 const searchKey = "karakeep-start.search-visible.v1";
@@ -833,6 +1219,43 @@ for (const button of viewButtons) {
 }
 
 const settingsKey = "karakeep-start.settings-open.v1";
+const shownListsKey = "karakeep-start.shown-lists-expanded.v1";
+const shownListsToggle = document.querySelector("#shown-lists-label");
+const listChoices = document.querySelector("#list-choices");
+const listSearch = document.querySelector("#list-search");
+const noMatchingLists = document.querySelector("#no-matching-lists");
+
+function showListChoices(expanded) {
+  shownListsToggle.setAttribute("aria-expanded", String(expanded));
+  listChoices.hidden = !expanded;
+}
+
+showListChoices(readPref(shownListsKey, true) !== false);
+shownListsToggle.addEventListener("click", () => {
+  const expanded = listChoices.hidden;
+  showListChoices(expanded);
+  writePref(shownListsKey, expanded);
+});
+
+function sortChoices() {
+  const byName = new Intl.Collator(document.documentElement.lang, { sensitivity: "base" });
+  const rows = [...choices.children];
+  rows.sort((a, b) => byName.compare(a.dataset.name, b.dataset.name));
+  for (const [index, row] of rows.entries()) {
+    if (choices.children[index] !== row) choices.insertBefore(row, choices.children[index]);
+  }
+}
+
+listSearch.addEventListener("input", () => {
+  const term = listSearch.value.trim().toLowerCase();
+  let hasMatch = false;
+  for (const row of choices.children) {
+    row.hidden = !row.dataset.name.toLowerCase().includes(term);
+    hasMatch ||= !row.hidden;
+  }
+  choices.hidden = !hasMatch;
+  noMatchingLists.hidden = hasMatch;
+});
 
 function showSettings(open) {
   settings.hidden = !open;
@@ -943,6 +1366,24 @@ function thumbnail(link) {
   return image;
 }
 
+function tileIcon(link) {
+  const initial = link.domain.replace(/^www\./, "").match(/[\p{L}\p{N}]/u)?.[0] ?? "?";
+  const icon = element("span", initial.toUpperCase());
+  icon.className = "tile-icon";
+  icon.setAttribute("aria-hidden", "true");
+  if (!example) {
+    const image = document.createElement("img");
+    image.alt = "";
+    image.loading = "lazy";
+    image.referrerPolicy = "no-referrer";
+    image.addEventListener("load", () => icon.replaceChildren(image), { once: true });
+    image.addEventListener("error", () => image.remove(), { once: true });
+    image.src = new URL("/favicon.ico", new URL(link.url).origin).href;
+    icon.append(image);
+  }
+  return icon;
+}
+
 
 function element(tag, label) {
   const node = document.createElement(tag);
@@ -962,7 +1403,7 @@ async function query(procedure, input) {
     credentials: "same-origin",
     cache: "no-store",
   });
-  if (response.status === 401 || response.status === 403 ||
+  if (response.status === 401 ||
       (response.redirected && new URL(response.url).pathname.startsWith("/signin"))) {
     throw localizedError("session", { signIn: true });
   }
@@ -973,9 +1414,11 @@ async function query(procedure, input) {
   const item = Array.isArray(payload) ? payload[0] : payload;
   const error = item?.error?.json ?? item?.error;
   if (error) {
+    if (error.data?.code === "UNAUTHORIZED") {
+      throw localizedError("session", { signIn: true });
+    }
     throw localizedError("requestError", {
       detail: error.message,
-      signIn: ["UNAUTHORIZED", "FORBIDDEN"].includes(error.data?.code),
     });
   }
   if (!response.ok || !item?.result?.data?.json) {
@@ -988,13 +1431,22 @@ function localizedError(messageKey, options = {}) {
   return Object.assign(new Error(messageKey), { messageKey, ...options });
 }
 
+const signInReturnFlag = "returningFromSignIn";
+
+function signInUrl() {
+  const returnUrl = new URL(window.location.href);
+  returnUrl.searchParams.set(signInReturnFlag, "1");
+  const redirectUrl = returnUrl.pathname + returnUrl.search + returnUrl.hash;
+  return "/signin?" + new URLSearchParams({ redirectUrl });
+}
+
 function showError(target, error) {
   setTranslation(target, "");
   target.append(setTranslation(element("span", ""), error.messageKey || "loadError"));
   if (error.detail) target.append(" (" + error.detail + ")");
   if (error.signIn) {
     const link = setTranslation(element("a", ""), "signIn");
-    link.href = "/";
+    link.href = signInUrl();
     target.append(" ", link);
   }
 }
@@ -1063,27 +1515,38 @@ function filterLinks() {
       visible ||= !row.hidden;
     }
     section.hidden = Boolean(term) && !visible && !editing;
-    const { showTitle, collapsible, showThumbnails } = listPreferences.get(section.dataset.listId);
-    section.dataset.thumbnails = String(showThumbnails);
-    const canCollapse = showTitle && collapsible;
-    const title = section.querySelector(".section-title");
+    const { showTitle, collapsible, thumbnailPosition } = listPreferences.get(section.dataset.listId);
+    section.dataset.thumbnails = thumbnailPosition;
+    const canCollapse = (showTitle || editing) && collapsible;
+    const titleButton = section.querySelector(".section-title");
+    const collapseButton = section.querySelector(".section-collapse");
     const expanded = !canCollapse || Boolean(term) || ordering ||
       !collapsedLists.has(section.dataset.listId);
     const concealTitle = !showTitle && !editing && !ordering;
-    const showTitleButton = canCollapse || (concealTitle && collapsible);
-    title.hidden = !showTitleButton;
-    section.querySelector(".section-label").hidden = showTitleButton;
-    title.closest("h2").dataset.concealed = String(concealTitle);
-    section.querySelector(".section-options").hidden = !editing;
+    titleButton.hidden = editing || !(canCollapse || (concealTitle && collapsible));
+    collapseButton.hidden = !editing || !collapsible;
+    section.querySelector(".section-label").hidden = !titleButton.hidden;
+    const heading = titleButton.closest("h2");
+    heading.dataset.concealed = String(concealTitle);
+    heading.toggleAttribute("data-title-off", editing && !showTitle);
+    section.querySelector(".section-karakeep-link")?.toggleAttribute("hidden", !editing);
+    const options = section.querySelector(".section-options");
+    if (!editing && !options.hidden) {
+      for (const picker of options.querySelectorAll(".list-picker")) {
+        picker.dispatchEvent(new Event("list-picker-dismiss"));
+      }
+    }
+    options.hidden = !editing;
     section.querySelector(".section-content").hidden = !expanded;
-    title.setAttribute("aria-expanded", String(expanded));
-    title.disabled = Boolean(term) || ordering;
+    for (const button of [titleButton, collapseButton]) {
+      button.setAttribute("aria-expanded", String(expanded));
+      button.disabled = Boolean(term) || ordering;
+    }
   }
 }
 
 function render(lists, selected) {
   const version = ++renderVersion;
-  const sectionKey = "karakeep-start.section-order.v1";
   const visible = ordered(lists, sectionKey).filter(list => selected.has(list.id));
   const redraw = () => render(lists, selected);
   sections.replaceChildren();
@@ -1093,48 +1556,79 @@ function render(lists, selected) {
     section.dataset.listId = list.id;
     const heading = element("div", "");
     heading.className = "section-head";
-    const title = element("button", "");
-    title.type = "button";
-    title.className = "section-title";
-    title.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>';
-    title.append(element("span", list.name));
-    title.addEventListener("click", () => {
+    const collapseButton = element("button", "");
+    collapseButton.type = "button";
+    collapseButton.className = "section-collapse";
+    collapseButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>';
+    const titleButton = collapseButton.cloneNode(true);
+    titleButton.className = "section-title";
+    titleButton.append(element("span", list.name));
+    collapseButton.setAttribute("aria-label", list.name);
+    function toggleCollapsed() {
       if (collapsedLists.has(list.id)) collapsedLists.delete(list.id);
       else collapsedLists.add(list.id);
       writePref(collapsedListsKey, [...collapsedLists]);
       filterLinks();
-    });
+    }
     const headingTitle = element("h2", "");
     const plainTitle = element("span", list.name);
     plainTitle.className = "section-label";
-    headingTitle.append(title, plainTitle);
+    headingTitle.append(titleButton, plainTitle);
     const options = element("div", "");
     options.className = "section-options";
     options.setAttribute("role", "group");
     options.dataset.i18nName = list.name;
     setTranslation(options, "settingsFor", "aria-label");
     options.append(
+      listAccentControl(list, section),
+      listLayoutPicker(list, showLinks),
       listOption(list, "showTitle", "title"),
       listOption(list, "collapsible", "collapsible"),
-      listOption(list, "showThumbnails", "thumbnails"),
     );
-    heading.append(headingTitle);
+    heading.append(collapseButton, headingTitle);
     if (visible.length > 1) {
       heading.append(orderingControls(section, visible, list.id, sectionKey, redraw));
+    }
+    if (!example) {
+      const link = element("a", "");
+      link.className = "ui-button icon-button section-karakeep-link";
+      link.href = "/dashboard/lists/" + encodeURIComponent(list.id);
+      link.hidden = true;
+      link.dataset.i18nName = list.name;
+      link.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7m-6-7h7v7m0-7-10 10"/></svg>';
+      setTranslation(link, "openListInKarakeep", "aria-label");
+      setTranslation(link, "openInKarakeep", "title");
+      heading.append(link);
     }
     const content = setTranslation(element("div", ""), "loadingBookmarks");
     content.className = "section-content";
     content.id = "list-content-" + list.id;
-    title.setAttribute("aria-controls", content.id);
+    for (const button of [titleButton, collapseButton]) {
+      button.setAttribute("aria-controls", content.id);
+      button.addEventListener("click", toggleCollapsed);
+    }
     section.append(heading, options, content);
     sections.append(section);
-    getLinks(list.id).then(links => {
-      if (version !== renderVersion) return;
-      if (!links.length) {
-        setTranslation(content, "emptyList");
-        return;
-      }
-      const key = "karakeep-start.link-order.v1." + list.id;
+    showLinks();
+
+    function showLinks() {
+      const tiles = listPreferences.get(list.id).showTiles;
+      section.dataset.view = tiles ? "tiles" : "";
+      getLinks(list.id).then(links => {
+        if (version !== renderVersion || tiles !== listPreferences.get(list.id).showTiles) return;
+        if (!links.length) {
+          setTranslation(content, "emptyList");
+          return;
+        }
+        renderLinks(links, tiles);
+        filterLinks();
+      }).catch(error => {
+        if (version === renderVersion) showError(content, error);
+      });
+    }
+
+    function renderLinks(links, tiles) {
+      const key = linkOrderPrefix + list.id;
       const items = ordered(links, key);
       const cards = element("div", "");
       cards.className = "cards";
@@ -1152,10 +1646,13 @@ function render(lists, selected) {
         const title = element("span", link.title);
         title.className = "card-title";
         title.title = link.title;
-        const domain = element("small", link.domain);
-        domain.className = "domain";
-        caption.append(title, domain);
-        anchor.append(thumbnail(link), caption);
+        caption.append(title);
+        if (!tiles) {
+          const domain = element("small", link.domain);
+          domain.className = "domain";
+          caption.append(domain);
+        }
+        anchor.append(tiles ? tileIcon(link) : thumbnail(link), caption);
         const actions = element("div", "");
         actions.className = "card-actions";
         actions.append(orderingControls(card, items, link.id, key, redraw));
@@ -1164,10 +1661,7 @@ function render(lists, selected) {
       }
       content.removeAttribute("data-i18n");
       content.replaceChildren(cards);
-      filterLinks();
-    }).catch(error => {
-      if (version === renderVersion) showError(content, error);
-    });
+    }
   }
   filterLinks();
 }
@@ -1175,6 +1669,11 @@ function render(lists, selected) {
 async function init() {
   const { lists } = await query("lists.list");
   if (!Array.isArray(lists)) throw localizedError("invalidLists");
+  const url = new URL(window.location.href);
+  if (url.searchParams.has(signInReturnFlag)) {
+    url.searchParams.delete(signInReturnFlag);
+    history.replaceState(history.state, "", url);
+  }
   if (!lists.length) {
     setTranslation(status, "createList");
     return;
@@ -1185,12 +1684,7 @@ async function init() {
   showSettings(typeof savedSettings === "boolean" ? savedSettings : !lists.some(list => selected.has(list.id)));
   document.querySelector("#toolbar").hidden = false;
   for (const list of lists) {
-    const savedPreferences = readPref(listPreferencesKey(list.id), {});
-    listPreferences.set(list.id, {
-      showTitle: savedPreferences.showTitle ?? true,
-      collapsible: savedPreferences.collapsible ?? false,
-      showThumbnails: savedPreferences.showThumbnails ?? true,
-    });
+    listPreferences.set(list.id, readListPreferences(list.id));
     const label = element("label", "");
     label.className = "list-setting";
     const box = document.createElement("input");
@@ -1198,6 +1692,7 @@ async function init() {
     box.type = "checkbox";
     box.setAttribute("role", "switch");
     box.setAttribute("aria-controls", "sections");
+    box.value = list.id;
     box.checked = selected.has(list.id);
     box.addEventListener("change", () => {
       if (box.checked) selected.add(list.id);
@@ -1207,11 +1702,144 @@ async function init() {
     });
     label.append(element("span", list.name), box);
     const row = element("li", "");
+    row.dataset.name = list.name;
     row.append(label);
     choices.append(row);
   }
+  sortChoices();
   render(lists, selected);
 }
+
+const exportSettings = document.querySelector("#export-settings");
+const importSettings = document.querySelector("#import-settings");
+const settingsFile = document.querySelector("#settings-file");
+const transferStatus = document.querySelector("#transfer-status");
+
+function isRecord(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function isIdList(value) {
+  return Array.isArray(value) && value.every(id => typeof id === "string" && id.length > 0);
+}
+
+const transferablePreferences = new Map([
+  [themeKey, value => themeModes.includes(value)],
+  [paletteKey, value => [...paletteSelect.options].some(option => option.value === value)],
+  [languageKey, value => languageButtons.some(button => button.dataset.language === value)],
+  [linkTargetKey, value => ["current", "new"].includes(value)],
+  [searchKey, value => typeof value === "boolean"],
+  [columnsKey, value => columnButtons.some(button => button.dataset.columns === value)],
+  [viewKey, value => ["list", "cards"].includes(value)],
+  [storageKey, isIdList],
+  [sectionKey, isIdList],
+]);
+
+function preferenceValidator(key) {
+  if (transferablePreferences.has(key)) return transferablePreferences.get(key);
+  if (key.startsWith(linkOrderPrefix) && key.length > linkOrderPrefix.length) return isIdList;
+  if (key.startsWith(listPreferencesPrefix) && key.length > listPreferencesPrefix.length) {
+    return value => isRecord(value) &&
+      Object.keys(value).length === (Object.hasOwn(value, "accentColor") ? 5 : 4) &&
+      (!Object.hasOwn(value, "accentColor") || isAccentColor(value.accentColor)) &&
+      typeof value.showTitle === "boolean" && typeof value.collapsible === "boolean" &&
+      typeof value.showTiles === "boolean" && ["left", "top", "off"].includes(value.thumbnailPosition);
+  }
+  return null;
+}
+
+function storedTransferableKeys() {
+  const keys = [];
+  for (let index = 0; index < localStorage.length; index++) {
+    const name = localStorage.key(index);
+    if (!name?.startsWith(preferencePrefix)) continue;
+    const key = name.slice(preferencePrefix.length);
+    if (preferenceValidator(key)) keys.push(key);
+  }
+  return keys;
+}
+
+exportSettings.addEventListener("click", () => {
+  setTranslation(transferStatus, "");
+  try {
+    const preferences = {
+      [themeKey]: document.documentElement.dataset.theme,
+      [paletteKey]: paletteSelect.value,
+      [languageKey]: languagePreference,
+      [linkTargetKey]: linkTarget,
+      [searchKey]: searchSwitch.checked,
+      [columnsKey]: sections.style.getPropertyValue("--list-columns"),
+      [viewKey]: sections.dataset.view,
+      [storageKey]: [...choices.querySelectorAll("input:checked")].map(box => box.value),
+    };
+    for (const key of storedTransferableKeys()) {
+      if (Object.hasOwn(preferences, key)) continue;
+      const value = key.startsWith(listPreferencesPrefix)
+        ? readListPreferences(key.slice(listPreferencesPrefix.length)) : readPref(key, null);
+      if (preferenceValidator(key)(value)) preferences[key] = value;
+    }
+    const contents = JSON.stringify({ version: 1, preferences }, null, 2) + "\n";
+    const url = URL.createObjectURL(new Blob([contents], { type: "application/json" }));
+    const download = element("a", "");
+    download.href = url;
+    download.download = "karakeep-start-settings.json";
+    download.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch {
+    setTranslation(transferStatus, "settingsExportError");
+  }
+});
+
+function replaceTransferablePreferences(entries) {
+  const next = new Map(entries.map(([key, value]) => [key, JSON.stringify(value)]));
+  const keys = new Set([...storedTransferableKeys(), ...next.keys()]);
+  const before = new Map([...keys].map(key => [key, localStorage.getItem(preferencePrefix + key)]));
+  function store(key, value) {
+    if (value === null) localStorage.removeItem(preferencePrefix + key);
+    else localStorage.setItem(preferencePrefix + key, value);
+  }
+  try {
+    for (const key of keys) {
+      if (!next.has(key)) store(key, null);
+    }
+    for (const [key, value] of next) store(key, value);
+  } catch (error) {
+    for (const key of next.keys()) store(key, null);
+    for (const [key, value] of before) store(key, value);
+    throw error;
+  }
+}
+
+importSettings.addEventListener("click", () => settingsFile.click());
+settingsFile.addEventListener("change", async () => {
+  const file = settingsFile.files[0];
+  settingsFile.value = "";
+  if (!file) return;
+  setTranslation(transferStatus, "");
+  importSettings.disabled = true;
+  try {
+    let entries;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!isRecord(data) || data.version !== 1 || !isRecord(data.preferences) ||
+          Object.keys(data).length !== 2) throw new Error();
+      entries = Object.entries(data.preferences);
+      if (!entries.length || !entries.every(([key, value]) => preferenceValidator(key)?.(value))) {
+        throw new Error();
+      }
+    } catch {
+      setTranslation(transferStatus, "invalidSettingsFile");
+      return;
+    }
+    if (!window.confirm(translations[document.documentElement.lang].confirmSettingsImport)) return;
+    replaceTransferablePreferences(entries);
+    location.reload();
+  } catch {
+    setTranslation(transferStatus, "settingsImportError");
+  } finally {
+    importSettings.disabled = false;
+  }
+});
 
 function updateSearch() {
   clearSearch.hidden = search.value.length === 0;
@@ -1219,12 +1847,45 @@ function updateSearch() {
   filterLinks();
 }
 
+document.addEventListener("keydown", event => {
+  if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey ||
+      event.metaKey || event.shiftKey || !search.getClientRects().length) return;
+
+  const target = event.target;
+  if (event.key === "/") {
+    if (target.isContentEditable || target.closest("input, textarea, select, [role=textbox], [role=combobox]")) return;
+    event.preventDefault();
+    search.focus();
+    return;
+  }
+
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+  if (target !== search && !target.matches("#sections .card-link")) return;
+
+  const results = [...sections.querySelectorAll(".card-link")].filter(link => !link.closest("[hidden]"));
+  if (!results.length) return;
+
+  const index = results.indexOf(target);
+  const previous = index < 0 ? results.at(-1) : results[index - 1] ?? search;
+  const next = event.key === "ArrowUp" ? previous : results[index + 1] ?? target;
+  event.preventDefault();
+  next.focus({ preventScroll: true });
+  next.scrollIntoView({ block: "nearest", inline: "nearest" });
+});
+
 search.addEventListener("input", updateSearch);
 clearSearch.addEventListener("click", () => {
   search.value = "";
   updateSearch();
   search.focus();
 });
-init().catch(error => showError(status, error));
+init().catch(error => {
+  const returningFromSignIn = new URLSearchParams(window.location.search).has(signInReturnFlag);
+  if (error.signIn && !returningFromSignIn) {
+    window.location.replace(signInUrl());
+    return;
+  }
+  showError(status, error);
+});
 </script>
 </html>
