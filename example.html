@@ -226,7 +226,7 @@ THE SOFTWARE.
     gap: .75rem; min-height: 2.75rem; margin-top: .55rem; padding-top: .55rem;
     border-top: 1px solid var(--line); font-size: .9rem;
   }
-  .settings-transfer { justify-content: flex-start; flex-wrap: wrap; }
+  #settings-file-label { overflow-wrap: anywhere; }
   .settings-transfer .list-actions { flex: none; }
   .transfer-status { margin: .55rem 0 0; font-size: .9rem; }
   .transfer-status:empty { margin: 0; }
@@ -518,7 +518,7 @@ THE SOFTWARE.
       </div>
     </div>
     <div class="settings-row settings-transfer">
-      <span id="settings-file-label" data-i18n="settingsFile">Settings file</span>
+      <span id="settings-file-label" data-i18n="settingsFile">Export/import settings</span>
       <div class="list-actions" role="group" aria-labelledby="settings-file-label">
         <button class="ui-button icon-button" id="export-settings" type="button" aria-label="Export settings" title="Export settings" data-i18n-aria-label="exportSettings" data-i18n-title="exportSettings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>
@@ -589,7 +589,7 @@ const translations = {
     "currentTab": "Huidige tab",
     "newTab": "Nieuwe tab",
     "columns": "Kolommen",
-    "settingsFile": "Instellingenbestand",
+    "settingsFile": "Instelling exporteren/importeren",
     "exportSettings": "Instellingen exporteren",
     "importSettings": "Instellingen importeren",
     "confirmSettingsImport": "Wil je je huidige instellingen vervangen door die uit dit bestand?",
@@ -664,7 +664,7 @@ const translations = {
     "currentTab": "Current tab",
     "newTab": "New tab",
     "columns": "Columns",
-    "settingsFile": "Settings file",
+    "settingsFile": "Export/import settings",
     "exportSettings": "Export settings",
     "importSettings": "Import settings",
     "confirmSettingsImport": "Replace your current settings with the settings from this file?",
@@ -714,7 +714,7 @@ const translations = {
     "loadError": "Could not load data from Karakeep."
   }
 };
-const version = "0.0.21";
+const version = "0.0.22";
 
 const example = (() => {
   const lists = [
