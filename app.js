@@ -779,9 +779,7 @@ function render(lists, selected) {
     const plainTitle = element("span", list.name);
     plainTitle.className = "section-label";
     headingTitle.append(titleButton, plainTitle);
-    const headingLabel = element("div", "");
-    headingLabel.className = "section-heading";
-    headingLabel.append(headingTitle);
+    heading.append(collapseButton, headingTitle);
     const options = element("div", "");
     options.className = "section-options";
     options.setAttribute("role", "group");
@@ -805,9 +803,8 @@ function render(lists, selected) {
       </svg>`;
       setTranslation(link, "openListInKarakeep", "aria-label");
       setTranslation(link, "openInKarakeep", "title");
-      headingLabel.append(link);
+      heading.append(link);
     }
-    heading.append(collapseButton, headingLabel);
     if (visible.length > 1) {
       heading.append(orderingControls(section, visible, list.id, sectionKey, redraw));
     }
