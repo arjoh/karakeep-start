@@ -779,6 +779,9 @@ function render(lists, selected) {
     const plainTitle = element("span", list.name);
     plainTitle.className = "section-label";
     headingTitle.append(titleButton, plainTitle);
+    const headingLabel = element("div", "");
+    headingLabel.className = "section-heading";
+    headingLabel.append(headingTitle);
     const options = element("div", "");
     options.className = "section-options";
     options.setAttribute("role", "group");
@@ -790,20 +793,20 @@ function render(lists, selected) {
       listOption(list, "showTitle", "title"),
       listOption(list, "collapsible", "collapsible"),
     );
-    heading.append(collapseButton, headingTitle);
-    if (visible.length > 1) {
-      heading.append(orderingControls(section, visible, list.id, sectionKey, redraw));
-    }
     if (!example) {
       const link = element("a", "");
-      link.className = "ui-button icon-button section-karakeep-link";
+      link.className = "section-karakeep-link";
       link.href = "/dashboard/lists/" + encodeURIComponent(list.id);
       link.hidden = true;
       link.dataset.i18nName = list.name;
       link.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7m-6-7h7v7m0-7-10 10"/></svg>';
       setTranslation(link, "openListInKarakeep", "aria-label");
       setTranslation(link, "openInKarakeep", "title");
-      heading.append(link);
+      headingLabel.append(link);
+    }
+    heading.append(collapseButton, headingLabel);
+    if (visible.length > 1) {
+      heading.append(orderingControls(section, visible, list.id, sectionKey, redraw));
     }
     const content = setTranslation(element("div", ""), "loadingBookmarks");
     content.className = "section-content";

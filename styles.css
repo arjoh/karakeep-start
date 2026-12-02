@@ -280,11 +280,20 @@ THE SOFTWARE.
   }
   @media (min-width: 74rem) { #sections { --columns-that-fit: 4; } }
   .section-head { min-height: 2rem; margin-bottom: .55rem; }
+  .section-heading { display: flex; align-items: center; flex: 1; min-width: 0; }
   .section-head h2[data-concealed=true] { visibility: hidden; }
-  .section-head h2 { flex: 1; min-width: 0; }
+  .section-head h2 { min-width: 0; }
   .section-head h2[data-title-off] { font-size: .9rem; font-weight: 400; letter-spacing: normal; }
   .section-title span { min-width: 0; }
   .section-head > .order, .section-karakeep-link { flex: none; }
+  .section-karakeep-link {
+    display: inline-grid; align-items: center; justify-items: start;
+    width: 2.75rem; min-height: 2.75rem; padding-inline-start: .4rem;
+    border-radius: .55rem; color: var(--muted);
+  }
+  .section-karakeep-link svg { width: .9rem; height: .9rem; }
+  .section-karakeep-link:hover { color: var(--ink); }
+  .section-karakeep-link:focus-visible { outline-offset: -2px; }
   .list-picker { position: relative; flex: none; }
   .list-picker-trigger[aria-expanded=true] {
     background: var(--accent-soft); border-color: var(--control-active-border);
