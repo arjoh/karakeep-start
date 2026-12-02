@@ -18,7 +18,7 @@ The settings panel in the dark Solarized+ color scheme, with the search field vi
 
 - Choose which Karakeep lists to display, reorder them, and arrange them in up to four columns.
 - Search your displayed bookmarks and switch between cards and a compact list view. With search visible, press `/` to focus it, use the up and down arrows to move through results, and press Enter to open a bookmark.
-- Under **Settings → List settings**, use the icon in each list header to choose **Thumbnail left**, **Thumbnail top**, **No thumbnail**, or **Icon tiles**. Icon tiles request favicons from bookmarked sites and fall back to a site initial when an icon is unavailable. Use the switches below the header to control the title and whether the list can collapse.
+- Under **Settings → List settings**, use the icon to the left of the **Title** switch to choose **Thumbnail left**, **Thumbnail top**, **No thumbnail**, or **Icon tiles**. Icon tiles request favicons from bookmarked sites and fall back to a site initial when an icon is unavailable. Use the switches below the header to control the title and whether the list can collapse.
 - Use the dashboard in English or Dutch, or follow your browser language. Combine light, dark, or system appearance with a color scheme such as Solarized.
 
 ## How it works
