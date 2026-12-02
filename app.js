@@ -15,6 +15,7 @@ const choices = document.querySelector("#choices");
 const status = document.querySelector("#status");
 const sections = document.querySelector("#sections");
 const storageKey = "karakeep-start.visible-lists.v1";
+const sectionKey = "karakeep-start.section-order.v1";
 const pending = new Map();
 let renderVersion = 0;
 const viewButtons = [...document.querySelectorAll(".views button")];
@@ -169,8 +170,22 @@ const collapsedListsKey = "karakeep-start.collapsed-lists.v1";
 const savedCollapsedLists = readPref(collapsedListsKey, []);
 const collapsedLists = new Set(Array.isArray(savedCollapsedLists) ? savedCollapsedLists : []);
 
+const listPreferencesPrefix = "karakeep-start.list-preferences.v1.";
+const linkOrderPrefix = "karakeep-start.link-order.v1.";
+
 function listPreferencesKey(id) {
-  return "karakeep-start.list-preferences.v1." + id;
+  return listPreferencesPrefix + id;
+}
+
+function readListPreferences(id) {
+  const saved = readPref(listPreferencesKey(id), {});
+  return {
+    showTitle: saved.showTitle !== false,
+    collapsible: saved.collapsible === true,
+    thumbnailPosition: ["left", "top", "off"].includes(saved.thumbnailPosition)
+      ? saved.thumbnailPosition : saved.showThumbnails === false ? "off" : "left",
+    showTiles: saved.showTiles === true,
+  };
 }
 
 function listOption(list, property, caption) {
@@ -624,7 +639,6 @@ function filterLinks() {
 
 function render(lists, selected) {
   const version = ++renderVersion;
-  const sectionKey = "karakeep-start.section-order.v1";
   const visible = ordered(lists, sectionKey).filter(list => selected.has(list.id));
   const redraw = () => render(lists, selected);
   sections.replaceChildren();
@@ -694,7 +708,7 @@ function render(lists, selected) {
     }
 
     function renderLinks(links, tiles) {
-      const key = "karakeep-start.link-order.v1." + list.id;
+      const key = linkOrderPrefix + list.id;
       const items = ordered(links, key);
       const cards = element("div", "");
       cards.className = "cards";
@@ -745,17 +759,7 @@ async function init() {
   showSettings(typeof savedSettings === "boolean" ? savedSettings : !lists.some(list => selected.has(list.id)));
   document.querySelector("#toolbar").hidden = false;
   for (const list of lists) {
-    const savedPreferences = readPref(listPreferencesKey(list.id), {});
-    const legacyThumbnailPosition = savedPreferences.showThumbnails === false ? "off" : "left";
-    const savedThumbnailPosition = savedPreferences.thumbnailPosition;
-    const hasThumbnailPosition = typeof savedThumbnailPosition === "string" &&
-      savedThumbnailPosition !== "tiles" && Object.hasOwn(listLayouts, savedThumbnailPosition);
-    listPreferences.set(list.id, {
-      showTitle: savedPreferences.showTitle ?? true,
-      collapsible: savedPreferences.collapsible ?? false,
-      thumbnailPosition: hasThumbnailPosition ? savedThumbnailPosition : legacyThumbnailPosition,
-      showTiles: savedPreferences.showTiles === true,
-    });
+    listPreferences.set(list.id, readListPreferences(list.id));
     const label = element("label", "");
     label.className = "list-setting";
     const box = document.createElement("input");
@@ -763,6 +767,7 @@ async function init() {
     box.type = "checkbox";
     box.setAttribute("role", "switch");
     box.setAttribute("aria-controls", "sections");
+    box.value = list.id;
     box.checked = selected.has(list.id);
     box.addEventListener("change", () => {
       if (box.checked) selected.add(list.id);
@@ -777,6 +782,135 @@ async function init() {
   }
   render(lists, selected);
 }
+
+const exportSettings = document.querySelector("#export-settings");
+const importSettings = document.querySelector("#import-settings");
+const settingsFile = document.querySelector("#settings-file");
+const transferStatus = document.querySelector("#transfer-status");
+
+function isRecord(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function isIdList(value) {
+  return Array.isArray(value) && value.every(id => typeof id === "string" && id.length > 0);
+}
+
+const transferablePreferences = new Map([
+  [themeKey, value => themeModes.includes(value)],
+  [paletteKey, value => [...paletteSelect.options].some(option => option.value === value)],
+  [languageKey, value => languageButtons.some(button => button.dataset.language === value)],
+  [linkTargetKey, value => ["current", "new"].includes(value)],
+  [searchKey, value => typeof value === "boolean"],
+  [columnsKey, value => columnButtons.some(button => button.dataset.columns === value)],
+  [viewKey, value => ["list", "cards"].includes(value)],
+  [storageKey, isIdList],
+  [sectionKey, isIdList],
+]);
+
+function preferenceValidator(key) {
+  if (transferablePreferences.has(key)) return transferablePreferences.get(key);
+  if (key.startsWith(linkOrderPrefix) && key.length > linkOrderPrefix.length) return isIdList;
+  if (key.startsWith(listPreferencesPrefix) && key.length > listPreferencesPrefix.length) {
+    return value => isRecord(value) && Object.keys(value).length === 4 &&
+      typeof value.showTitle === "boolean" && typeof value.collapsible === "boolean" &&
+      typeof value.showTiles === "boolean" && ["left", "top", "off"].includes(value.thumbnailPosition);
+  }
+  return null;
+}
+
+function storedTransferableKeys() {
+  const keys = [];
+  for (let index = 0; index < localStorage.length; index++) {
+    const name = localStorage.key(index);
+    if (!name?.startsWith(preferencePrefix)) continue;
+    const key = name.slice(preferencePrefix.length);
+    if (preferenceValidator(key)) keys.push(key);
+  }
+  return keys;
+}
+
+exportSettings.addEventListener("click", () => {
+  setTranslation(transferStatus, "");
+  try {
+    const preferences = {
+      [themeKey]: document.documentElement.dataset.theme,
+      [paletteKey]: paletteSelect.value,
+      [languageKey]: languagePreference,
+      [linkTargetKey]: linkTarget,
+      [searchKey]: searchSwitch.checked,
+      [columnsKey]: sections.style.getPropertyValue("--list-columns"),
+      [viewKey]: sections.dataset.view,
+      [storageKey]: [...choices.querySelectorAll("input:checked")].map(box => box.value),
+    };
+    for (const key of storedTransferableKeys()) {
+      if (Object.hasOwn(preferences, key)) continue;
+      const value = key.startsWith(listPreferencesPrefix)
+        ? readListPreferences(key.slice(listPreferencesPrefix.length)) : readPref(key, null);
+      if (preferenceValidator(key)(value)) preferences[key] = value;
+    }
+    const contents = JSON.stringify({ version: 1, preferences }, null, 2) + "\n";
+    const url = URL.createObjectURL(new Blob([contents], { type: "application/json" }));
+    const download = element("a", "");
+    download.href = url;
+    download.download = "karakeep-start-settings.json";
+    download.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch {
+    setTranslation(transferStatus, "settingsExportError");
+  }
+});
+
+function replaceTransferablePreferences(entries) {
+  const next = new Map(entries.map(([key, value]) => [key, JSON.stringify(value)]));
+  const keys = new Set([...storedTransferableKeys(), ...next.keys()]);
+  const before = new Map([...keys].map(key => [key, localStorage.getItem(preferencePrefix + key)]));
+  function store(key, value) {
+    if (value === null) localStorage.removeItem(preferencePrefix + key);
+    else localStorage.setItem(preferencePrefix + key, value);
+  }
+  try {
+    for (const key of keys) {
+      if (!next.has(key)) store(key, null);
+    }
+    for (const [key, value] of next) store(key, value);
+  } catch (error) {
+    for (const key of next.keys()) store(key, null);
+    for (const [key, value] of before) store(key, value);
+    throw error;
+  }
+}
+
+importSettings.addEventListener("click", () => settingsFile.click());
+settingsFile.addEventListener("change", async () => {
+  const file = settingsFile.files[0];
+  settingsFile.value = "";
+  if (!file) return;
+  setTranslation(transferStatus, "");
+  importSettings.disabled = true;
+  try {
+    let entries;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!isRecord(data) || data.version !== 1 || !isRecord(data.preferences) ||
+          Object.keys(data).length !== 2) throw new Error();
+      entries = Object.entries(data.preferences);
+      if (!entries.length || !entries.every(([key, value]) => preferenceValidator(key)?.(value))) {
+        throw new Error();
+      }
+    } catch {
+      setTranslation(transferStatus, "invalidSettingsFile");
+      return;
+    }
+    if (!window.confirm(translations[document.documentElement.lang].confirmSettingsImport)) return;
+    replaceTransferablePreferences(entries);
+    location.reload();
+  } catch {
+    setTranslation(transferStatus, "settingsImportError");
+  } finally {
+    importSettings.disabled = false;
+  }
+});
 
 function updateSearch() {
   clearSearch.hidden = search.value.length === 0;

@@ -199,6 +199,9 @@ THE SOFTWARE.
     gap: .75rem; min-height: 2.75rem; margin-top: .55rem; padding-top: .55rem;
     border-top: 1px solid var(--line); font-size: .9rem;
   }
+  .settings-transfer { flex-wrap: wrap; }
+  .transfer-status { margin: .55rem 0 0; font-size: .9rem; }
+  .transfer-status:empty { margin: 0; }
   #settings > .settings-row:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
   .setting-switch {
     appearance: none; display: inline-grid; align-items: center; flex: none;
