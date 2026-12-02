@@ -74,6 +74,7 @@ function applyLanguage() {
   }
   const selector = ["[data-i18n]", ...translationAttributes.map(attr => "[data-i18n-" + attr + "]")].join(", ");
   document.querySelectorAll(selector).forEach(translateNode);
+  sortChoices();
 }
 
 for (const button of languageButtons) {
@@ -410,6 +411,43 @@ for (const button of viewButtons) {
 }
 
 const settingsKey = "karakeep-start.settings-open.v1";
+const shownListsKey = "karakeep-start.shown-lists-expanded.v1";
+const shownListsToggle = document.querySelector("#shown-lists-label");
+const listChoices = document.querySelector("#list-choices");
+const listSearch = document.querySelector("#list-search");
+const noMatchingLists = document.querySelector("#no-matching-lists");
+
+function showListChoices(expanded) {
+  shownListsToggle.setAttribute("aria-expanded", String(expanded));
+  listChoices.hidden = !expanded;
+}
+
+showListChoices(readPref(shownListsKey, true) !== false);
+shownListsToggle.addEventListener("click", () => {
+  const expanded = listChoices.hidden;
+  showListChoices(expanded);
+  writePref(shownListsKey, expanded);
+});
+
+function sortChoices() {
+  const byName = new Intl.Collator(document.documentElement.lang, { sensitivity: "base" });
+  const rows = [...choices.children];
+  rows.sort((a, b) => byName.compare(a.dataset.name, b.dataset.name));
+  for (const [index, row] of rows.entries()) {
+    if (choices.children[index] !== row) choices.insertBefore(row, choices.children[index]);
+  }
+}
+
+listSearch.addEventListener("input", () => {
+  const term = listSearch.value.trim().toLowerCase();
+  let hasMatch = false;
+  for (const row of choices.children) {
+    row.hidden = !row.dataset.name.toLowerCase().includes(term);
+    hasMatch ||= !row.hidden;
+  }
+  choices.hidden = !hasMatch;
+  noMatchingLists.hidden = hasMatch;
+});
 
 function showSettings(open) {
   settings.hidden = !open;
@@ -823,9 +861,11 @@ async function init() {
     });
     label.append(element("span", list.name), box);
     const row = element("li", "");
+    row.dataset.name = list.name;
     row.append(label);
     choices.append(row);
   }
+  sortChoices();
   render(lists, selected);
 }
 

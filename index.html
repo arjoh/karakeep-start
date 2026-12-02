@@ -96,13 +96,23 @@
     <p id="transfer-status" class="transfer-status" role="status"></p>
     <div class="settings-lists">
       <div class="settings-row settings-head">
-        <strong id="shown-lists-label" data-i18n="shownLists">Visible lists</strong>
+        <button id="shown-lists-label" class="shown-lists-toggle" type="button" aria-expanded="true" aria-controls="list-choices">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>
+          <span data-i18n="shownLists">Visible lists</span>
+        </button>
         <div class="list-actions">
           <button class="ui-button icon-button" id="list-options-toggle" type="button" aria-controls="sections" aria-pressed="false" aria-label="List settings" title="List settings" data-i18n-aria-label="listSettings" data-i18n-title="listSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h3m4 0h9M4 12h10m4 0h2M4 17h3m4 0h9M7 5v4m7 1v4m-7 1v4"/></svg></button>
           <button class="ui-button icon-button" id="order-toggle" type="button" aria-controls="sections" aria-pressed="false" aria-label="Reorder" title="Reorder" data-i18n-aria-label="reorder" data-i18n-title="reorder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 20V4m-3 3 3-3 3 3m7-3v16m-3-3 3 3 3-3"/></svg></button>
         </div>
       </div>
-      <ul id="choices" role="list" aria-labelledby="shown-lists-label"></ul>
+      <div id="list-choices">
+        <div class="list-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.1 15.1 4.4 4.4"/></svg>
+          <input id="list-search" type="search" placeholder="Search for a list…" aria-label="Search for a list" data-i18n-placeholder="listSearchPlaceholder" data-i18n-aria-label="listSearch">
+        </div>
+        <ul id="choices" role="list" aria-labelledby="shown-lists-label"></ul>
+        <p id="no-matching-lists" role="status" hidden data-i18n="noMatchingLists">No matching lists.</p>
+      </div>
     </div>
   </div>
   <p id="status" role="status" data-i18n="loadingLists">Loading lists…</p>

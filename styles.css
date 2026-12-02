@@ -192,7 +192,24 @@ THE SOFTWARE.
     padding: .75rem; margin-bottom: 1rem; background: var(--surface);
     border: 1px solid var(--line); border-radius: .65rem;
   }
-  .settings-head { flex-wrap: wrap; }
+  .settings-head { gap: .4rem; }
+  .shown-lists-toggle {
+    display: inline-flex; align-items: center; gap: .45rem; min-width: 0; min-height: 2.75rem;
+    padding: 0; border: 0; background: transparent; color: var(--ink);
+    text-align: start; font: inherit;
+  }
+  .shown-lists-toggle:hover { color: var(--accent); }
+  .shown-lists-toggle svg { width: 1rem; height: 1rem; flex: none; }
+  .shown-lists-toggle[aria-expanded=true] svg { transform: rotate(90deg); }
+  .settings-head .list-actions { flex: none; }
+  .list-search { position: relative; margin-top: .45rem; }
+  .list-search svg {
+    position: absolute; inset-block-start: 50%; inset-inline-start: .65rem;
+    transform: translateY(-50%); width: 1rem; height: 1rem; color: var(--muted);
+    pointer-events: none;
+  }
+  #list-search { width: 100%; padding-inline-start: 2.1rem; }
+  #no-matching-lists { margin: .45rem 0 0; color: var(--muted); font-size: .9rem; }
   .list-actions { display: flex; gap: .4rem; }
   .settings-row {
     display: flex; align-items: center; justify-content: space-between;
@@ -221,14 +238,14 @@ THE SOFTWARE.
     background: var(--control-bg);
   }
   #choices:empty { display: none; }
-  #choices li + li { border-top: 1px solid var(--control-border); }
+  #choices li:not([hidden]) ~ li:not([hidden]) { border-top: 1px solid var(--control-border); }
   .list-setting {
     display: flex; align-items: center; justify-content: space-between;
     gap: .75rem; min-height: 2.75rem; padding: .3rem .6rem;
     font-size: .9rem; cursor: pointer;
   }
-  #choices li:first-child .list-setting { border-start-start-radius: .5rem; border-start-end-radius: .5rem; }
-  #choices li:last-child .list-setting { border-end-start-radius: .5rem; border-end-end-radius: .5rem; }
+  #choices li:nth-child(1 of :not([hidden])) .list-setting { border-start-start-radius: .5rem; border-start-end-radius: .5rem; }
+  #choices li:nth-last-child(1 of :not([hidden])) .list-setting { border-end-start-radius: .5rem; border-end-end-radius: .5rem; }
   @media (hover: hover) {
     .list-setting:hover { background: var(--control-hover); }
   }

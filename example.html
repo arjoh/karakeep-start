@@ -199,7 +199,24 @@ THE SOFTWARE.
     padding: .75rem; margin-bottom: 1rem; background: var(--surface);
     border: 1px solid var(--line); border-radius: .65rem;
   }
-  .settings-head { flex-wrap: wrap; }
+  .settings-head { gap: .4rem; }
+  .shown-lists-toggle {
+    display: inline-flex; align-items: center; gap: .45rem; min-width: 0; min-height: 2.75rem;
+    padding: 0; border: 0; background: transparent; color: var(--ink);
+    text-align: start; font: inherit;
+  }
+  .shown-lists-toggle:hover { color: var(--accent); }
+  .shown-lists-toggle svg { width: 1rem; height: 1rem; flex: none; }
+  .shown-lists-toggle[aria-expanded=true] svg { transform: rotate(90deg); }
+  .settings-head .list-actions { flex: none; }
+  .list-search { position: relative; margin-top: .45rem; }
+  .list-search svg {
+    position: absolute; inset-block-start: 50%; inset-inline-start: .65rem;
+    transform: translateY(-50%); width: 1rem; height: 1rem; color: var(--muted);
+    pointer-events: none;
+  }
+  #list-search { width: 100%; padding-inline-start: 2.1rem; }
+  #no-matching-lists { margin: .45rem 0 0; color: var(--muted); font-size: .9rem; }
   .list-actions { display: flex; gap: .4rem; }
   .settings-row {
     display: flex; align-items: center; justify-content: space-between;
@@ -228,14 +245,14 @@ THE SOFTWARE.
     background: var(--control-bg);
   }
   #choices:empty { display: none; }
-  #choices li + li { border-top: 1px solid var(--control-border); }
+  #choices li:not([hidden]) ~ li:not([hidden]) { border-top: 1px solid var(--control-border); }
   .list-setting {
     display: flex; align-items: center; justify-content: space-between;
     gap: .75rem; min-height: 2.75rem; padding: .3rem .6rem;
     font-size: .9rem; cursor: pointer;
   }
-  #choices li:first-child .list-setting { border-start-start-radius: .5rem; border-start-end-radius: .5rem; }
-  #choices li:last-child .list-setting { border-end-start-radius: .5rem; border-end-end-radius: .5rem; }
+  #choices li:nth-child(1 of :not([hidden])) .list-setting { border-start-start-radius: .5rem; border-start-end-radius: .5rem; }
+  #choices li:nth-last-child(1 of :not([hidden])) .list-setting { border-end-start-radius: .5rem; border-end-end-radius: .5rem; }
   @media (hover: hover) {
     .list-setting:hover { background: var(--control-hover); }
   }
@@ -504,13 +521,23 @@ THE SOFTWARE.
     <p id="transfer-status" class="transfer-status" role="status"></p>
     <div class="settings-lists">
       <div class="settings-row settings-head">
-        <strong id="shown-lists-label" data-i18n="shownLists">Visible lists</strong>
+        <button id="shown-lists-label" class="shown-lists-toggle" type="button" aria-expanded="true" aria-controls="list-choices">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>
+          <span data-i18n="shownLists">Visible lists</span>
+        </button>
         <div class="list-actions">
           <button class="ui-button icon-button" id="list-options-toggle" type="button" aria-controls="sections" aria-pressed="false" aria-label="List settings" title="List settings" data-i18n-aria-label="listSettings" data-i18n-title="listSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h3m4 0h9M4 12h10m4 0h2M4 17h3m4 0h9M7 5v4m7 1v4m-7 1v4"/></svg></button>
           <button class="ui-button icon-button" id="order-toggle" type="button" aria-controls="sections" aria-pressed="false" aria-label="Reorder" title="Reorder" data-i18n-aria-label="reorder" data-i18n-title="reorder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 20V4m-3 3 3-3 3 3m7-3v16m-3-3 3 3 3-3"/></svg></button>
         </div>
       </div>
-      <ul id="choices" role="list" aria-labelledby="shown-lists-label"></ul>
+      <div id="list-choices">
+        <div class="list-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.1 15.1 4.4 4.4"/></svg>
+          <input id="list-search" type="search" placeholder="Search for a list…" aria-label="Search for a list" data-i18n-placeholder="listSearchPlaceholder" data-i18n-aria-label="listSearch">
+        </div>
+        <ul id="choices" role="list" aria-labelledby="shown-lists-label"></ul>
+        <p id="no-matching-lists" role="status" hidden data-i18n="noMatchingLists">No matching lists.</p>
+      </div>
     </div>
   </div>
   <p id="status" role="status" data-i18n="loadingLists">Loading lists…</p>
@@ -559,6 +586,9 @@ const translations = {
     "settingsExportError": "Kan de instellingen niet exporteren.",
     "settingsImportError": "Kan de instellingen niet opslaan.",
     "shownLists": "Getoonde lijsten",
+    "listSearch": "Zoek een lijst",
+    "listSearchPlaceholder": "Zoek een lijst…",
+    "noMatchingLists": "Geen lijsten gevonden.",
     "listSettings": "Lijstinstellingen",
     "reorder": "Volgorde aanpassen",
     "finishReorder": "Klaar met ordenen",
@@ -625,6 +655,9 @@ const translations = {
     "settingsExportError": "Could not export settings.",
     "settingsImportError": "Could not save settings.",
     "shownLists": "Visible lists",
+    "listSearch": "Search for a list",
+    "listSearchPlaceholder": "Search for a list…",
+    "noMatchingLists": "No matching lists.",
     "listSettings": "List settings",
     "reorder": "Reorder",
     "finishReorder": "Finish reordering",
@@ -658,7 +691,7 @@ const translations = {
     "loadError": "Could not load data from Karakeep."
   }
 };
-const version = "0.0.16";
+const version = "0.0.17";
 
 const example = (() => {
   const lists = [
@@ -790,6 +823,7 @@ function applyLanguage() {
   }
   const selector = ["[data-i18n]", ...translationAttributes.map(attr => "[data-i18n-" + attr + "]")].join(", ");
   document.querySelectorAll(selector).forEach(translateNode);
+  sortChoices();
 }
 
 for (const button of languageButtons) {
@@ -1126,6 +1160,43 @@ for (const button of viewButtons) {
 }
 
 const settingsKey = "karakeep-start.settings-open.v1";
+const shownListsKey = "karakeep-start.shown-lists-expanded.v1";
+const shownListsToggle = document.querySelector("#shown-lists-label");
+const listChoices = document.querySelector("#list-choices");
+const listSearch = document.querySelector("#list-search");
+const noMatchingLists = document.querySelector("#no-matching-lists");
+
+function showListChoices(expanded) {
+  shownListsToggle.setAttribute("aria-expanded", String(expanded));
+  listChoices.hidden = !expanded;
+}
+
+showListChoices(readPref(shownListsKey, true) !== false);
+shownListsToggle.addEventListener("click", () => {
+  const expanded = listChoices.hidden;
+  showListChoices(expanded);
+  writePref(shownListsKey, expanded);
+});
+
+function sortChoices() {
+  const byName = new Intl.Collator(document.documentElement.lang, { sensitivity: "base" });
+  const rows = [...choices.children];
+  rows.sort((a, b) => byName.compare(a.dataset.name, b.dataset.name));
+  for (const [index, row] of rows.entries()) {
+    if (choices.children[index] !== row) choices.insertBefore(row, choices.children[index]);
+  }
+}
+
+listSearch.addEventListener("input", () => {
+  const term = listSearch.value.trim().toLowerCase();
+  let hasMatch = false;
+  for (const row of choices.children) {
+    row.hidden = !row.dataset.name.toLowerCase().includes(term);
+    hasMatch ||= !row.hidden;
+  }
+  choices.hidden = !hasMatch;
+  noMatchingLists.hidden = hasMatch;
+});
 
 function showSettings(open) {
   settings.hidden = !open;
@@ -1539,9 +1610,11 @@ async function init() {
     });
     label.append(element("span", list.name), box);
     const row = element("li", "");
+    row.dataset.name = list.name;
     row.append(label);
     choices.append(row);
   }
+  sortChoices();
   render(lists, selected);
 }
 
