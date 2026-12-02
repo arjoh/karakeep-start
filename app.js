@@ -608,7 +608,7 @@ async function query(procedure, input) {
     credentials: "same-origin",
     cache: "no-store",
   });
-  if (response.status === 401 || response.status === 403 ||
+  if (response.status === 401 ||
       (response.redirected && new URL(response.url).pathname.startsWith("/signin"))) {
     throw localizedError("session", { signIn: true });
   }
@@ -619,9 +619,11 @@ async function query(procedure, input) {
   const item = Array.isArray(payload) ? payload[0] : payload;
   const error = item?.error?.json ?? item?.error;
   if (error) {
+    if (error.data?.code === "UNAUTHORIZED") {
+      throw localizedError("session", { signIn: true });
+    }
     throw localizedError("requestError", {
       detail: error.message,
-      signIn: ["UNAUTHORIZED", "FORBIDDEN"].includes(error.data?.code),
     });
   }
   if (!response.ok || !item?.result?.data?.json) {
@@ -634,13 +636,22 @@ function localizedError(messageKey, options = {}) {
   return Object.assign(new Error(messageKey), { messageKey, ...options });
 }
 
+const signInReturnFlag = "returningFromSignIn";
+
+function signInUrl() {
+  const returnUrl = new URL(window.location.href);
+  returnUrl.searchParams.set(signInReturnFlag, "1");
+  const redirectUrl = returnUrl.pathname + returnUrl.search + returnUrl.hash;
+  return "/signin?" + new URLSearchParams({ redirectUrl });
+}
+
 function showError(target, error) {
   setTranslation(target, "");
   target.append(setTranslation(element("span", ""), error.messageKey || "loadError"));
   if (error.detail) target.append(" (" + error.detail + ")");
   if (error.signIn) {
     const link = setTranslation(element("a", ""), "signIn");
-    link.href = "/";
+    link.href = signInUrl();
     target.append(" ", link);
   }
 }
@@ -863,6 +874,11 @@ function render(lists, selected) {
 async function init() {
   const { lists } = await query("lists.list");
   if (!Array.isArray(lists)) throw localizedError("invalidLists");
+  const url = new URL(window.location.href);
+  if (url.searchParams.has(signInReturnFlag)) {
+    url.searchParams.delete(signInReturnFlag);
+    history.replaceState(history.state, "", url);
+  }
   if (!lists.length) {
     setTranslation(status, "createList");
     return;
@@ -1068,4 +1084,11 @@ clearSearch.addEventListener("click", () => {
   updateSearch();
   search.focus();
 });
-init().catch(error => showError(status, error));
+init().catch(error => {
+  const returningFromSignIn = new URLSearchParams(window.location.search).has(signInReturnFlag);
+  if (error.signIn && !returningFromSignIn) {
+    window.location.replace(signInUrl());
+    return;
+  }
+  showError(status, error);
+});
