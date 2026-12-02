@@ -94,7 +94,7 @@ The **Publish dashboard** workflow serializes releases. It generates `version.js
 
 ### Refreshing README screenshots
 
-**Refresh README screenshots** runs daily and can be dispatched from the Actions tab on `main`. It renders the published standalone demo offline. When it sees a meaningful visual change, it opens or updates the screenshot-only pull request from `automation/readme-screenshots` to `develop` for review. The workflow needs Actions write access to contents and pull requests. In **Settings → Actions → General**, allow GitHub Actions to create pull requests. The screenshot pull request follows the repository’s normal review and publication process.
+**Refresh README screenshots** runs daily and can be dispatched from the Actions tab on `main`. The daily check compares the published dashboard sources with the last successful scheduled check. It skips documentation, screenshots, release artifacts, and workflow maintenance. The first scheduled run looks back 24 hours. Manual runs bypass the source check. The workflow renders the published standalone demo offline. When it sees a meaningful visual change, it opens or updates the screenshot-only pull request from `automation/readme-screenshots` to `develop` for review. The workflow reads Actions run history and needs write access to contents and pull requests. In **Settings → Actions → General**, allow GitHub Actions to create pull requests. The screenshot pull request follows the repository’s normal review and publication process.
 
 For local regeneration, use Python 3.13 on Ubuntu 24.04 with the pinned Playwright and Pillow dependencies. Start from the published `main` checkout and run:
 
