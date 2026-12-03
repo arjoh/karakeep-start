@@ -509,7 +509,7 @@ function orderingControls(target, items, id, key, redraw) {
     order.splice(from, 1);
     order.splice(to, 0, fromId);
     writePref(key, order);
-    redraw();
+    return redraw();
   }
   const handle = element("span", "⠿");
   handle.className = "handle";
@@ -524,14 +524,9 @@ function orderingControls(target, items, id, key, redraw) {
     drag = null;
     sections.querySelectorAll(".drop-target").forEach(node => node.classList.remove("drop-target"));
   });
-  const isListOrder = key === sectionKey;
-  const arrows = isListOrder ? element("span", "") : controls;
-  if (isListOrder) {
-    arrows.className = "list-order-arrows";
-    controls.append(arrows, handle);
-  } else {
-    controls.append(handle);
-  }
+  const arrows = element("span", "");
+  arrows.className = "order-arrows";
+  controls.append(arrows, handle);
   for (const [step, icon, label] of [[-1, "↑", "moveEarlier"], [1, "↓", "moveLater"]]) {
     const button = element("button", icon);
     button.className = "ui-button";
@@ -539,13 +534,12 @@ function orderingControls(target, items, id, key, redraw) {
     setTranslation(button, label, "aria-label");
     button.disabled = !items[index + step];
     button.addEventListener("click", () => {
-      const restoreFocus = isListOrder && document.activeElement === button;
-      move(id, items[index + step].id);
+      const restoreFocus = document.activeElement === button;
+      const movedTarget = move(id, items[index + step].id);
       if (restoreFocus) {
-        const list = sections.querySelector(`section[data-list-id="${CSS.escape(id)}"]`);
-        const updatedArrows = list.querySelector(".list-order-arrows");
-        const sameArrow = updatedArrows.querySelector(`[data-i18n-aria-label="${label}"]:enabled`);
-        (sameArrow ?? updatedArrows.querySelector("button:enabled")).focus();
+        const updatedArrows = movedTarget?.querySelector(".order-arrows");
+        const sameArrow = updatedArrows?.querySelector(`[data-i18n-aria-label="${label}"]:enabled`);
+        (sameArrow ?? updatedArrows?.querySelector("button:enabled"))?.focus();
       }
     });
     arrows.append(button);
@@ -769,7 +763,6 @@ function filterLinks() {
 function render(lists, selected) {
   const version = ++renderVersion;
   const visible = ordered(lists, sectionKey).filter(list => selected.has(list.id));
-  const redraw = () => render(lists, selected);
   sections.replaceChildren();
   setTranslation(status, visible.length ? "" : "pickList");
   for (const list of visible) {
@@ -822,7 +815,10 @@ function render(lists, selected) {
       heading.append(link);
     }
     if (visible.length > 1) {
-      heading.append(orderingControls(section, visible, list.id, sectionKey, redraw));
+      heading.append(orderingControls(section, visible, list.id, sectionKey, () => {
+        render(lists, selected);
+        return sections.querySelector(`section[data-list-id="${CSS.escape(list.id)}"]`);
+      }));
     }
     const content = setTranslation(element("div", ""), "loadingBookmarks");
     content.className = "section-content";
@@ -851,13 +847,15 @@ function render(lists, selected) {
       });
     }
 
-    function renderLinks(links, tiles) {
+    function renderLinks(links, tiles, movedId) {
       const key = linkOrderPrefix + list.id;
       const items = ordered(links, key);
       const cards = element("div", "");
       cards.className = "cards";
+      let movedCard;
       for (const link of items) {
         const card = element("article", "");
+        if (link.id === movedId) movedCard = card;
         card.className = "card bookmark-card";
         card.dataset.search = (link.title + " " + link.url).toLowerCase();
         const anchor = element("a", "");
@@ -879,12 +877,17 @@ function render(lists, selected) {
         anchor.append(tiles ? tileIcon(link) : thumbnail(link), caption);
         const actions = element("div", "");
         actions.className = "card-actions";
-        actions.append(orderingControls(card, items, link.id, key, redraw));
+        actions.append(orderingControls(card, items, link.id, key, () => {
+          const updatedCard = renderLinks(links, tiles, link.id);
+          filterLinks();
+          return updatedCard;
+        }));
         card.append(anchor, actions);
         cards.append(card);
       }
       content.removeAttribute("data-i18n");
       content.replaceChildren(cards);
+      return movedCard;
     }
   }
   filterLinks();
