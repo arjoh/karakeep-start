@@ -177,21 +177,21 @@ THE SOFTWARE.
   .icon-button { display: inline-grid; place-items: center; min-width: 2.75rem; padding: 0; }
   .icon-button svg { width: 1.15rem; height: 1.15rem; }
   .ui-button:hover:not(:disabled), .setting-switch:hover { background: var(--control-hover); }
-  :is(.views, .link-options, .column-options, .list-order-arrows) {
+  :is(.views, .link-options, .column-options, .order-arrows) {
     display: inline-flex; gap: 0;
     background: var(--control-bg); border: 1px solid var(--control-border); border-radius: .55rem;
   }
-  :is(.views, .link-options, .column-options, .list-order-arrows) .ui-button { border-width: 0; border-radius: 0; }
-  :is(.views, .link-options, .column-options, .list-order-arrows) .ui-button:first-child {
+  :is(.views, .link-options, .column-options, .order-arrows) .ui-button { border-width: 0; border-radius: 0; }
+  :is(.views, .link-options, .column-options, .order-arrows) .ui-button:first-child {
     border-start-start-radius: calc(.55rem - 1px);
     border-end-start-radius: calc(.55rem - 1px);
   }
-  :is(.views, .link-options, .column-options, .list-order-arrows) .ui-button:last-child {
+  :is(.views, .link-options, .column-options, .order-arrows) .ui-button:last-child {
     border-start-end-radius: calc(.55rem - 1px);
     border-end-end-radius: calc(.55rem - 1px);
   }
-  :is(.views, .link-options, .column-options, .list-order-arrows) .ui-button + .ui-button { box-shadow: inset 1px 0 var(--control-border); }
-  :is(.views, .link-options, .column-options, .list-order-arrows) .ui-button:focus-visible { outline-offset: -3px; z-index: 1; }
+  :is(.views, .link-options, .column-options, .order-arrows) .ui-button + .ui-button { box-shadow: inset 1px 0 var(--control-border); }
+  :is(.views, .link-options, .column-options, .order-arrows) .ui-button:focus-visible { outline-offset: -3px; z-index: 1; }
   .ui-button[aria-pressed=true], .ui-button[aria-expanded=true], .setting-switch:checked {
     color: var(--accent); background: var(--accent-soft); border-color: var(--control-active-border);
   }
@@ -395,15 +395,14 @@ THE SOFTWARE.
   .order, .card-actions { display: none; }
   #sections[data-ordering=true] .order { display: inline-flex; align-items: center; gap: .3rem; }
   #sections[data-ordering=true] .card-actions { display: flex; justify-content: flex-end; padding: .25rem .4rem; }
-  .order > button { min-width: 2.1rem; min-height: 2rem; padding: 0; }
-  .list-order-arrows { background: transparent; }
-  .list-order-arrows .ui-button {
+  .order-arrows { background: transparent; }
+  .order-arrows .ui-button {
     min-width: 1.65rem; min-height: 1.6rem; padding: 0;
     background: transparent; color: var(--muted);
   }
-  .list-order-arrows .ui-button:hover:not(:disabled) { color: var(--ink); }
+  .order-arrows .ui-button:hover:not(:disabled) { color: var(--ink); }
   @media (pointer: coarse), (max-width: 540px) {
-    .list-order-arrows .ui-button { min-width: 2.25rem; min-height: 2.25rem; }
+    .order-arrows .ui-button { min-width: 2.25rem; min-height: 2.25rem; }
   }
   .handle { padding: .25rem; cursor: grab; }
   .drop-target { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -466,7 +465,6 @@ THE SOFTWARE.
     #sections[data-view=cards] section:not([data-view=tiles]) .cards { --tile-gap: .55rem; }
     .toolbar { gap: .5rem; }
     .page { padding-top: .75rem; }
-    .order > button { min-width: 2.75rem; min-height: 2.75rem; }
   }
   @media (max-width: 420px) {
     .search-box { flex-basis: 100%; }
@@ -754,7 +752,7 @@ const translations = {
     "loadError": "Could not load data from Karakeep."
   }
 };
-const version = "0.0.37";
+const version = "0.0.38";
 
 const example = (() => {
   const lists = [
@@ -1321,7 +1319,7 @@ function orderingControls(target, items, id, key, redraw) {
     order.splice(from, 1);
     order.splice(to, 0, fromId);
     writePref(key, order);
-    redraw();
+    return redraw();
   }
   const handle = element("span", "⠿");
   handle.className = "handle";
@@ -1336,14 +1334,9 @@ function orderingControls(target, items, id, key, redraw) {
     drag = null;
     sections.querySelectorAll(".drop-target").forEach(node => node.classList.remove("drop-target"));
   });
-  const isListOrder = key === sectionKey;
-  const arrows = isListOrder ? element("span", "") : controls;
-  if (isListOrder) {
-    arrows.className = "list-order-arrows";
-    controls.append(arrows, handle);
-  } else {
-    controls.append(handle);
-  }
+  const arrows = element("span", "");
+  arrows.className = "order-arrows";
+  controls.append(arrows, handle);
   for (const [step, icon, label] of [[-1, "↑", "moveEarlier"], [1, "↓", "moveLater"]]) {
     const button = element("button", icon);
     button.className = "ui-button";
@@ -1351,13 +1344,12 @@ function orderingControls(target, items, id, key, redraw) {
     setTranslation(button, label, "aria-label");
     button.disabled = !items[index + step];
     button.addEventListener("click", () => {
-      const restoreFocus = isListOrder && document.activeElement === button;
-      move(id, items[index + step].id);
+      const restoreFocus = document.activeElement === button;
+      const movedTarget = move(id, items[index + step].id);
       if (restoreFocus) {
-        const list = sections.querySelector(`section[data-list-id="${CSS.escape(id)}"]`);
-        const updatedArrows = list.querySelector(".list-order-arrows");
-        const sameArrow = updatedArrows.querySelector(`[data-i18n-aria-label="${label}"]:enabled`);
-        (sameArrow ?? updatedArrows.querySelector("button:enabled")).focus();
+        const updatedArrows = movedTarget?.querySelector(".order-arrows");
+        const sameArrow = updatedArrows?.querySelector(`[data-i18n-aria-label="${label}"]:enabled`);
+        (sameArrow ?? updatedArrows?.querySelector("button:enabled"))?.focus();
       }
     });
     arrows.append(button);
@@ -1581,7 +1573,6 @@ function filterLinks() {
 function render(lists, selected) {
   const version = ++renderVersion;
   const visible = ordered(lists, sectionKey).filter(list => selected.has(list.id));
-  const redraw = () => render(lists, selected);
   sections.replaceChildren();
   setTranslation(status, visible.length ? "" : "pickList");
   for (const list of visible) {
@@ -1634,7 +1625,10 @@ function render(lists, selected) {
       heading.append(link);
     }
     if (visible.length > 1) {
-      heading.append(orderingControls(section, visible, list.id, sectionKey, redraw));
+      heading.append(orderingControls(section, visible, list.id, sectionKey, () => {
+        render(lists, selected);
+        return sections.querySelector(`section[data-list-id="${CSS.escape(list.id)}"]`);
+      }));
     }
     const content = setTranslation(element("div", ""), "loadingBookmarks");
     content.className = "section-content";
@@ -1663,13 +1657,15 @@ function render(lists, selected) {
       });
     }
 
-    function renderLinks(links, tiles) {
+    function renderLinks(links, tiles, movedId) {
       const key = linkOrderPrefix + list.id;
       const items = ordered(links, key);
       const cards = element("div", "");
       cards.className = "cards";
+      let movedCard;
       for (const link of items) {
         const card = element("article", "");
+        if (link.id === movedId) movedCard = card;
         card.className = "card bookmark-card";
         card.dataset.search = (link.title + " " + link.url).toLowerCase();
         const anchor = element("a", "");
@@ -1691,12 +1687,17 @@ function render(lists, selected) {
         anchor.append(tiles ? tileIcon(link) : thumbnail(link), caption);
         const actions = element("div", "");
         actions.className = "card-actions";
-        actions.append(orderingControls(card, items, link.id, key, redraw));
+        actions.append(orderingControls(card, items, link.id, key, () => {
+          const updatedCard = renderLinks(links, tiles, link.id);
+          filterLinks();
+          return updatedCard;
+        }));
         card.append(anchor, actions);
         cards.append(card);
       }
       content.removeAttribute("data-i18n");
       content.replaceChildren(cards);
+      return movedCard;
     }
   }
   filterLinks();
