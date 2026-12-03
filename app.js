@@ -723,13 +723,19 @@ function filterLinks() {
   const term = search.value.trim().toLowerCase();
   const ordering = sections.dataset.ordering === "true";
   const editing = listOptionsToggle.getAttribute("aria-pressed") === "true";
-  for (const section of sections.querySelectorAll("section")) {
-    let visible = false;
+  const listSections = sections.querySelectorAll("section");
+  let hasMatch = false;
+  let allLoaded = true;
+  for (const section of listSections) {
+    let listHasMatch = false;
     for (const row of section.querySelectorAll(".card")) {
       row.hidden = !row.dataset.search.includes(term);
-      visible ||= !row.hidden;
+      listHasMatch ||= !row.hidden;
     }
-    section.hidden = Boolean(term) && !visible && !editing;
+    const loaded = section.dataset.bookmarkState === "loaded";
+    hasMatch ||= listHasMatch;
+    allLoaded &&= loaded;
+    section.hidden = Boolean(term) && loaded && !listHasMatch && !editing;
     const { showTitle, collapsible, thumbnailPosition } = listPreferences.get(section.dataset.listId);
     section.dataset.thumbnails = thumbnailPosition;
     const canCollapse = (showTitle || editing) && collapsible;
@@ -758,6 +764,10 @@ function filterLinks() {
       button.disabled = Boolean(term) || ordering;
     }
   }
+  if (listSections.length) {
+    const message = term && allLoaded && !hasMatch ? "noMatchingBookmarks" : "";
+    if (message !== (status.dataset.i18n ?? "")) setTranslation(status, message);
+  }
 }
 
 function render(lists, selected) {
@@ -768,6 +778,7 @@ function render(lists, selected) {
   for (const list of visible) {
     const section = element("section", "");
     section.dataset.listId = list.id;
+    section.dataset.bookmarkState = "loading";
     const heading = element("div", "");
     heading.className = "section-head";
     const collapseButton = element("button", "");
@@ -834,16 +845,21 @@ function render(lists, selected) {
     function showLinks() {
       const tiles = listPreferences.get(list.id).showTiles;
       section.dataset.view = tiles ? "tiles" : "";
+      if (section.dataset.bookmarkState === "error") {
+        section.dataset.bookmarkState = "loading";
+        setTranslation(content, "loadingBookmarks");
+      }
       getLinks(list.id).then(links => {
         if (version !== renderVersion || tiles !== listPreferences.get(list.id).showTiles) return;
-        if (!links.length) {
-          setTranslation(content, "emptyList");
-          return;
-        }
-        renderLinks(links, tiles);
+        if (links.length) renderLinks(links, tiles);
+        else setTranslation(content, "emptyList");
+        section.dataset.bookmarkState = "loaded";
         filterLinks();
       }).catch(error => {
-        if (version === renderVersion) showError(content, error);
+        if (version !== renderVersion || tiles !== listPreferences.get(list.id).showTiles) return;
+        showError(content, error);
+        section.dataset.bookmarkState = "error";
+        filterLinks();
       });
     }
 
