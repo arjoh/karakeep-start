@@ -166,7 +166,13 @@ THE SOFTWARE.
     color: var(--muted); border: 1px solid var(--control-border); border-radius: .25rem;
     font-size: .8rem;
   }
+  #search:disabled { padding-inline-start: .65rem; }
+  #search:disabled ~ .search-shortcut,
   #clear-search:not([hidden]) + .search-shortcut { display: none; }
+  #search-status {
+    position: absolute; width: 1px; height: 1px; padding: 0;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
   input[type=search], .ui-button, .ui-select {
     min-height: 2.75rem; padding: .4rem .65rem; color: var(--ink);
     background: var(--control-bg); border: 1px solid var(--control-border); border-radius: .55rem;
@@ -513,6 +519,7 @@ THE SOFTWARE.
       <input id="search" type="search" placeholder="Search bookmarks…" aria-label="Search bookmarks" aria-keyshortcuts="/" title="Press / to focus search" data-i18n-placeholder="searchPlaceholder" data-i18n-aria-label="search" data-i18n-title="searchShortcut">
       <button class="ui-button icon-button" id="clear-search" type="button" aria-label="Clear search" title="Clear search" hidden data-i18n-aria-label="clearSearch" data-i18n-title="clearSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       <kbd class="search-shortcut" aria-hidden="true">/</kbd>
+      <span id="search-status" role="status"></span>
     </div>
     <div class="tools">
       <div class="views" role="group" aria-label="View" data-i18n-aria-label="view">
@@ -606,6 +613,7 @@ const translations = {
     "search": "Zoek bladwijzers",
     "searchPlaceholder": "Zoek bladwijzers…",
     "searchShortcut": "Druk op / om naar het zoekveld te gaan",
+    "searchPaused": "Zoeken gepauzeerd tijdens ordenen",
     "clearSearch": "Zoektekst wissen",
     "view": "Weergave",
     "cards": "Kaarten",
@@ -684,6 +692,7 @@ const translations = {
     "search": "Search bookmarks",
     "searchPlaceholder": "Search bookmarks…",
     "searchShortcut": "Press / to focus search",
+    "searchPaused": "Search paused while reordering",
     "clearSearch": "Clear search",
     "view": "View",
     "cards": "Cards",
@@ -754,7 +763,7 @@ const translations = {
     "loadError": "Could not load data from Karakeep."
   }
 };
-const version = "0.0.40";
+const version = "0.0.41";
 
 const example = (() => {
   const lists = [
@@ -822,6 +831,7 @@ const preferencePrefix = example ? "example." : "";
 const search = document.querySelector("#search");
 const searchBox = search.parentElement;
 const clearSearch = document.querySelector("#clear-search");
+const searchStatus = document.querySelector("#search-status");
 const settings = document.querySelector("#settings");
 const choices = document.querySelector("#choices");
 const status = document.querySelector("#status");
@@ -1180,16 +1190,25 @@ const searchSwitch = document.querySelector("#show-search");
 const searchKey = "karakeep-start.search-visible.v1";
 const queryKey = "karakeep-start.search-query.v1";
 
+let pausedSearchQuery = "";
+
+function refreshSearchControls() {
+  clearSearch.hidden = search.disabled || search.value.length === 0;
+  const message = search.disabled && !searchBox.hidden ? "searchPaused" : "";
+  if (message !== (searchStatus.dataset.i18n ?? "")) setTranslation(searchStatus, message);
+}
+
 function showSearch(visible) {
   searchSwitch.checked = visible;
   searchBox.hidden = !visible;
   searchBox.parentElement.dataset.searchVisible = String(visible);
   if (!visible) {
     search.value = "";
+    pausedSearchQuery = "";
     writePref(queryKey, "");
     filterLinks();
   }
-  clearSearch.hidden = search.value.length === 0;
+  refreshSearchControls();
 }
 
 const savedQuery = readPref(queryKey, "");
@@ -1287,6 +1306,22 @@ function setOrdering(active) {
   sections.dataset.ordering = String(active);
   orderToggle.setAttribute("aria-pressed", String(active));
   setTranslation(orderToggle, active ? "finishReorder" : "reorder", "title");
+  if (search.disabled !== active) {
+    if (active) {
+      pausedSearchQuery = search.value;
+      search.value = "";
+      search.removeAttribute("aria-keyshortcuts");
+    } else {
+      search.value = pausedSearchQuery;
+      pausedSearchQuery = "";
+      search.setAttribute("aria-keyshortcuts", "/");
+    }
+    search.disabled = active;
+    setTranslation(search, active ? "searchPaused" : "searchPlaceholder", "placeholder");
+    setTranslation(search, active ? "searchPaused" : "search", "aria-label");
+    setTranslation(search, active ? "searchPaused" : "searchShortcut", "title");
+    refreshSearchControls();
+  }
   filterLinks();
 }
 
@@ -1532,8 +1567,8 @@ function getLinks(id) {
 }
 
 function filterLinks() {
-  const term = search.value.trim().toLowerCase();
   const ordering = sections.dataset.ordering === "true";
+  const term = ordering ? "" : search.value.trim().toLowerCase();
   const editing = listOptionsToggle.getAttribute("aria-pressed") === "true";
   const listSections = sections.querySelectorAll("section");
   let hasMatch = false;
@@ -1897,14 +1932,15 @@ settingsFile.addEventListener("change", async () => {
 });
 
 function updateSearch() {
-  clearSearch.hidden = search.value.length === 0;
+  if (search.disabled) return;
+  refreshSearchControls();
   writePref(queryKey, search.value);
   filterLinks();
 }
 
 document.addEventListener("keydown", event => {
   if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey ||
-      event.metaKey || event.shiftKey || !search.getClientRects().length) return;
+      event.metaKey || event.shiftKey || search.disabled || !search.getClientRects().length) return;
 
   const target = event.target;
   if (event.key === "/") {
@@ -1930,6 +1966,7 @@ document.addEventListener("keydown", event => {
 
 search.addEventListener("input", updateSearch);
 clearSearch.addEventListener("click", () => {
+  if (search.disabled) return;
   search.value = "";
   updateSearch();
   search.focus();
