@@ -10,6 +10,7 @@ const preferencePrefix = example ? "example." : "";
 const search = document.querySelector("#search");
 const searchBox = search.parentElement;
 const clearSearch = document.querySelector("#clear-search");
+const searchStatus = document.querySelector("#search-status");
 const settings = document.querySelector("#settings");
 const choices = document.querySelector("#choices");
 const status = document.querySelector("#status");
@@ -368,16 +369,25 @@ const searchSwitch = document.querySelector("#show-search");
 const searchKey = "karakeep-start.search-visible.v1";
 const queryKey = "karakeep-start.search-query.v1";
 
+let pausedSearchQuery = "";
+
+function refreshSearchControls() {
+  clearSearch.hidden = search.disabled || search.value.length === 0;
+  const message = search.disabled && !searchBox.hidden ? "searchPaused" : "";
+  if (message !== (searchStatus.dataset.i18n ?? "")) setTranslation(searchStatus, message);
+}
+
 function showSearch(visible) {
   searchSwitch.checked = visible;
   searchBox.hidden = !visible;
   searchBox.parentElement.dataset.searchVisible = String(visible);
   if (!visible) {
     search.value = "";
+    pausedSearchQuery = "";
     writePref(queryKey, "");
     filterLinks();
   }
-  clearSearch.hidden = search.value.length === 0;
+  refreshSearchControls();
 }
 
 const savedQuery = readPref(queryKey, "");
@@ -475,6 +485,22 @@ function setOrdering(active) {
   sections.dataset.ordering = String(active);
   orderToggle.setAttribute("aria-pressed", String(active));
   setTranslation(orderToggle, active ? "finishReorder" : "reorder", "title");
+  if (search.disabled !== active) {
+    if (active) {
+      pausedSearchQuery = search.value;
+      search.value = "";
+      search.removeAttribute("aria-keyshortcuts");
+    } else {
+      search.value = pausedSearchQuery;
+      pausedSearchQuery = "";
+      search.setAttribute("aria-keyshortcuts", "/");
+    }
+    search.disabled = active;
+    setTranslation(search, active ? "searchPaused" : "searchPlaceholder", "placeholder");
+    setTranslation(search, active ? "searchPaused" : "search", "aria-label");
+    setTranslation(search, active ? "searchPaused" : "searchShortcut", "title");
+    refreshSearchControls();
+  }
   filterLinks();
 }
 
@@ -720,8 +746,8 @@ function getLinks(id) {
 }
 
 function filterLinks() {
-  const term = search.value.trim().toLowerCase();
   const ordering = sections.dataset.ordering === "true";
+  const term = ordering ? "" : search.value.trim().toLowerCase();
   const editing = listOptionsToggle.getAttribute("aria-pressed") === "true";
   const listSections = sections.querySelectorAll("section");
   let hasMatch = false;
@@ -1085,14 +1111,15 @@ settingsFile.addEventListener("change", async () => {
 });
 
 function updateSearch() {
-  clearSearch.hidden = search.value.length === 0;
+  if (search.disabled) return;
+  refreshSearchControls();
   writePref(queryKey, search.value);
   filterLinks();
 }
 
 document.addEventListener("keydown", event => {
   if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey ||
-      event.metaKey || event.shiftKey || !search.getClientRects().length) return;
+      event.metaKey || event.shiftKey || search.disabled || !search.getClientRects().length) return;
 
   const target = event.target;
   if (event.key === "/") {
@@ -1118,6 +1145,7 @@ document.addEventListener("keydown", event => {
 
 search.addEventListener("input", updateSearch);
 clearSearch.addEventListener("click", () => {
+  if (search.disabled) return;
   search.value = "";
   updateSearch();
   search.focus();
