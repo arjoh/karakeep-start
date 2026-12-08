@@ -19,7 +19,8 @@ fi
 
 # Only published dashboard and sample-data sources qualify for the render.
 if [[ -n "$last_checked" ]] &&
-    git diff --quiet "$last_checked" HEAD -- app.js index.html styles.css translations.js example-data.js; then
+    git diff --quiet "$last_checked" HEAD -- index.html css/ js/ ':(exclude)js/version.js' \
+      app.js styles.css translations.js example-data.js; then
   echo "No published dashboard source changes since the previous check."
   echo 'render=false' >> "$GITHUB_OUTPUT"
 else
