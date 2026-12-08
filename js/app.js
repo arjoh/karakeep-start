@@ -927,6 +927,11 @@ function render(lists, selected) {
           caption.append(domain);
         }
         anchor.append(tiles ? tileIcon(link) : thumbnail(link), caption);
+        if (!tiles) {
+          const compactIcon = tileIcon(link);
+          compactIcon.classList.add("compact-bookmark-icon");
+          anchor.prepend(compactIcon);
+        }
         const actions = element("div", "");
         actions.className = "card-actions";
         actions.append(orderingControls(card, items, link.id, key, () => {

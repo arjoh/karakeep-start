@@ -417,12 +417,36 @@ THE SOFTWARE.
     position: absolute; width: 1.1rem; height: 1.1rem; object-fit: contain;
     inset: 50% auto auto 50%; transform: translate(-50%, -50%);
   }
-  @media (max-width: 540px) {
-    #sections[data-view=cards] section:not([data-view=tiles]) .cards { --tile-gap: .55rem; }
-    .toolbar { gap: .5rem; }
-    .page { padding-top: .75rem; }
+  .compact-bookmark-icon { display: none; }
+  @media (hover: none) and (pointer: coarse) {
+    #search { padding-inline-start: .65rem; }
+    .search-shortcut { display: none; }
   }
-  @media (max-width: 420px) {
+  @media (max-width: 540px) {
+    .navbar { --bs-navbar-padding-y: .35rem; }
+    .page { padding-top: .5rem; }
+    .toolbar { gap: .4rem; margin-bottom: .6rem; }
+    .search-box { flex-basis: 12rem; }
+    #sections { gap: .95rem; }
+    #sections[data-view=cards] section:not([data-view=tiles]) .cards { --tile-gap: .55rem; }
+    .bookmark-card {
+      --bs-card-border-radius: .6rem;
+      --bs-card-inner-border-radius: calc(.6rem - 1px);
+    }
+    .section-title, .order-arrows .ui-button { min-height: 2.75rem; }
+    .order-arrows .ui-button { min-width: 2.75rem; }
+    #sections[data-view=list] section:not([data-view=tiles], [data-thumbnails=top]) {
+      .card-link { min-height: 2.75rem; }
+      .card-body { --bs-card-spacer-y: .3rem; }
+      &[data-thumbnails=left] .thumb { display: none; }
+      &[data-thumbnails=left] .compact-bookmark-icon {
+        display: grid;
+        flex: none;
+        margin-inline-end: .4rem;
+      }
+    }
+  }
+  @media (max-width: 360px) {
     .search-box { flex-basis: 100%; }
     .tools { width: 100%; justify-content: space-between; }
   }
