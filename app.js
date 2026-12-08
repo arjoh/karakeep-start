@@ -866,25 +866,45 @@ function render(lists, selected) {
     }
     section.append(heading, options, content);
     sections.append(section);
+    let loadVersion = 0;
     showLinks();
 
-    function showLinks() {
+    function showLinks(restoreFocus = false) {
+      const request = ++loadVersion;
       const tiles = listPreferences.get(list.id).showTiles;
       section.dataset.view = tiles ? "tiles" : "";
       if (section.dataset.bookmarkState === "error") {
         section.dataset.bookmarkState = "loading";
         setTranslation(content, "loadingBookmarks");
       }
+      if (restoreFocus) {
+        content.tabIndex = -1;
+        content.focus({ preventScroll: true });
+      }
       getLinks(list.id).then(links => {
-        if (version !== renderVersion || tiles !== listPreferences.get(list.id).showTiles) return;
+        if (version !== renderVersion || request !== loadVersion) return;
         if (links.length) renderLinks(links, tiles);
         else setTranslation(content, "emptyList");
         section.dataset.bookmarkState = "loaded";
+        const focused = document.activeElement === content;
         filterLinks();
+        if (focused && section.hidden) search.focus();
       }).catch(error => {
-        if (version !== renderVersion || tiles !== listPreferences.get(list.id).showTiles) return;
+        if (version !== renderVersion || request !== loadVersion) return;
         showError(content, error);
         section.dataset.bookmarkState = "error";
+        if (!error.signIn) {
+          const retry = setTranslation(element("button", ""), "retry");
+          retry.className = "ui-button list-retry";
+          retry.type = "button";
+          retry.dataset.i18nName = list.name;
+          setTranslation(retry, "retryBookmarksFor", "aria-label");
+          retry.addEventListener("click", () => {
+            if (section.dataset.bookmarkState === "error") showLinks(document.activeElement === retry);
+          });
+          content.append(" ", retry);
+          if (document.activeElement === content) retry.focus({ preventScroll: true });
+        }
         filterLinks();
       });
     }
