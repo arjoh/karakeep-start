@@ -33,9 +33,9 @@ if git diff --cached --quiet; then
   exit 0
 fi
 
-version=$(sed -nE 's/^export const version = "([0-9]+\.[0-9]+\.[0-9]+)";$/\1/p' version.js)
+version=$(sed -nE 's/^export const version = "([0-9]+\.[0-9]+\.[0-9]+)";$/\1/p' js/version.js)
 if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "Cannot read the published version from version.js." >&2
+  echo "Cannot read the published version from js/version.js." >&2
   exit 1
 fi
 

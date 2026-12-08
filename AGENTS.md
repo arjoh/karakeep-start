@@ -1,6 +1,6 @@
 # Repository instructions
 
-Push changes to `develop`. The Publish dashboard workflow prepares `version.js` and `example.html` on `develop` and publishes that exact tree on `main`. The workflow owns the generated release files. Commit source changes to `develop` and regenerate the demo locally when you need to preview them.
+Push changes to `develop`. The Publish dashboard workflow prepares `js/version.js` and `example.html` on `develop` and publishes that exact tree on `main`. The workflow owns the generated release files. Commit source changes to `develop` and regenerate the demo locally when you need to preview them.
 
 Open a pull request only when Arjo explicitly asks for one for that change. Apply this rule to agent work, issue specifications, and automated workflows. If an existing issue calls for a pull request and the exception is unclear, resolve it with Arjo and update the issue before implementation.
 

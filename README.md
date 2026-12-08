@@ -90,7 +90,7 @@ git -C /srv/www/karakeep.example.com/start pull --ff-only
 
 Work on `develop`. To preview source changes, run `python3 build.py example` and open `example.html` directly. The script runs offline with the Python 3 standard library.
 
-The **Publish dashboard** workflow serializes releases. It generates `version.js` and `example.html` on `develop` and commits them as `Prepare vX.Y.Z`. It publishes that exact tree on `main` with a `Publish vX.Y.Z` merge commit. A release containing only README screenshot changes keeps the current version. If publication stops after preparation, rerun **Publish dashboard**. The workflow reuses the already prepared version.
+The **Publish dashboard** workflow serializes releases. It generates `js/version.js` and `example.html` on `develop` and commits them as `Prepare vX.Y.Z`. It publishes that exact tree on `main` with a `Publish vX.Y.Z` merge commit. A release containing only README screenshot changes keeps the current version. If publication stops after preparation, rerun **Publish dashboard**. The workflow reuses the already prepared version.
 
 ### Refreshing README screenshots
 

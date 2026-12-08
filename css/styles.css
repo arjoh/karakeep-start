@@ -29,55 +29,6 @@ THE SOFTWARE.
   .card-img,.card-img-bottom,.card-img-top{width:100%}
   .card-img,.card-img-top{border-top-left-radius:var(--bs-card-inner-border-radius);border-top-right-radius:var(--bs-card-inner-border-radius)}
   *, *::before, *::after { box-sizing: border-box; }
-  :root {
-    color-scheme: light dark;
-    font: 16px/1.45 system-ui, sans-serif;
-    --canvas: light-dark(#f5f7fb, #0f141e);
-    --surface: light-dark(#fff, #171f2d);
-    --inset: light-dark(#edf2f8, #202b3c);
-    --ink: light-dark(#162437, #edf2fb);
-    --muted: light-dark(#51627a, #a4b2c8);
-    --line: light-dark(#dde5ef, #2c394d);
-    --accent: light-dark(#174fc0, #9bb9ff);
-    --link-hover: var(--accent);
-    --accent-soft: light-dark(#e8efff, #253855);
-    --control-bg: light-dark(#fff, #202a39);
-    --control-border: light-dark(#cdd7e4, #39485e);
-    --control-hover: light-dark(#eef3fa, #29374c);
-    --control-active-border: light-dark(#9ab5eb, #536f9f);
-  }
-  :root[data-theme=light] { color-scheme: light; }
-  :root[data-theme=dark] { color-scheme: dark; }
-  :root[data-palette=solarized] {
-    /* Solarized by Ethan Schoonover, https://ethanschoonover.com/solarized/ */
-    --canvas: light-dark(#fdf6e3, #002b36);
-    --surface: var(--canvas);
-    --inset: light-dark(#eee8d5, #073642);
-    --ink: light-dark(#657b83, #839496);
-    --muted: light-dark(#93a1a1, #586e75);
-    --line: var(--inset);
-    --accent: #2aa198;
-    --link-hover: #268bd2;
-    --accent-soft: var(--inset);
-    --control-bg: var(--surface);
-    --control-border: var(--muted);
-    --control-hover: var(--inset);
-    --control-active-border: var(--accent);
-  }
-  :root[data-palette=solarized-contrast] {
-    --canvas: light-dark(#fdf6e3, #002b36);
-    --surface: light-dark(#fdf6e3, #073642);
-    --inset: light-dark(#eee8d5, #002b36);
-    --ink: light-dark(#073642, #eee8d5);
-    --muted: light-dark(#586e75, #93a1a1);
-    --line: light-dark(#d5d0bf, #24505a);
-    --accent: light-dark(#17618f, #75c4ed);
-    --accent-soft: light-dark(#e2ece4, #184654);
-    --control-bg: light-dark(#fdf6e3, #073642);
-    --control-border: light-dark(#b4b1a3, #43636b);
-    --control-hover: light-dark(#eee8d5, #184654);
-    --control-active-border: light-dark(#6d939d, #52899e);
-  }
   body {
     min-height: 100vh; min-height: 100dvh;
     display: flex; flex-direction: column;

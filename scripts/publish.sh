@@ -14,7 +14,9 @@ if git merge-base --is-ancestor "$develop" "$main"; then
 fi
 
 common=$(git merge-base "$main" "$develop")
-if ! git diff --quiet "$common" "$main" -- . ':(exclude)version.js' ':(exclude)example.html'; then
+version_path=js/version.js
+release_files=(version.js "$version_path" example.html)
+if ! git diff --quiet "$common" "$main" -- . ':(exclude)version.js' ':(exclude)js/version.js' ':(exclude)example.html'; then
   echo "Main contains source changes outside develop. Reconcile them before publishing." >&2
   exit 1
 fi
@@ -24,24 +26,25 @@ git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 git switch --detach "$develop"
 
 # Import the generated files and preserve the history of the previous release process.
-if ! git diff --quiet "$common" "$main" -- version.js example.html; then
+if ! git diff --quiet "$common" "$main" -- "${release_files[@]}"; then
   git merge --no-ff --no-commit "$main"
 fi
 
-git show "$main:version.js" > version.js
 if ! git diff --quiet "$main" "$develop" -- . \
-    ':(exclude)version.js' ':(exclude)example.html' \
+    ':(exclude)version.js' ':(exclude)js/version.js' ':(exclude)example.html' \
     ':(exclude)screenshots/dashboard.jpg' ':(exclude)screenshots/settings.jpg'; then
   python3 build.py version --base "$main"
+else
+  git show "$main:$version_path" > "$version_path"
 fi
 python3 build.py example
-version=$(sed -nE 's/^export const version = "([0-9]+\.[0-9]+\.[0-9]+)";$/\1/p' version.js)
+version=$(sed -nE 's/^export const version = "([0-9]+\.[0-9]+\.[0-9]+)";$/\1/p' "$version_path")
 if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "Cannot read the prepared version from version.js." >&2
+  echo "Cannot read the prepared version from $version_path." >&2
   exit 1
 fi
 
-git add version.js example.html
+git add "$version_path" example.html
 if ! git diff --cached --quiet || git rev-parse --verify -q MERGE_HEAD >/dev/null; then
   git commit -m "Prepare v$version"
   git push origin HEAD:refs/heads/develop
