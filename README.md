@@ -14,6 +14,14 @@ The settings panel in the dark Solarized+ color scheme, with search visible and 
 
 ![General settings and visible lists above the accent color, display, title, and collapse controls for each list](screenshots/settings.jpg)
 
+## Tabler prototype
+
+Open `/start/index-tabler.html` on your Karakeep host to try the optional Tabler entry. The default `/start/` page and standalone example keep their existing appearance. Both live pages use the same Karakeep requests, browser preferences, settings, and keyboard controls.
+
+The prototype uses a local, approximately 14 KiB CSS subset of [Tabler Core 1.8.2](https://www.npmjs.com/package/@tabler/core/v/1.8.2) under the [MIT license](vendor/tabler/LICENSE). `vendor/tabler/components.css` contains the root tokens and base card, navbar, button and form rules selected from `dist/css/tabler.min.css`. It includes no Tabler JavaScript or fonts. The shared dashboard styles still drive layout, light and dark behavior, and Solarized palettes. Tabler adds component styling and subtly changes the default light accent.
+
+When changing shared controls, keep the markup in both entry pages synchronized. Upgrading Tabler requires reviewing and re-extracting the CSS subset. The existing README screenshot workflow continues to render the default standalone example.
+
 ## What can you do with it?
 
 - Choose which Karakeep lists to display, reorder them, and arrange them in up to four columns.
