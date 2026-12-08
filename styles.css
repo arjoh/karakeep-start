@@ -285,6 +285,7 @@ THE SOFTWARE.
     }
   }
   @media (min-width: 74rem) { #sections { --columns-that-fit: 4; } }
+  .list-retry { min-height: 2rem; margin-block: .2rem; }
   .section-head { min-height: 2rem; margin-bottom: .55rem; }
   .section-head h2[data-concealed=true] { visibility: hidden; }
   .section-head h2 { flex: 1; min-width: 0; }
