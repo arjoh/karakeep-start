@@ -22,6 +22,22 @@ The prototype uses a local, approximately 14 KiB CSS subset of [Tabler Core 1.8.
 
 When changing shared controls, keep the markup in both entry pages synchronized. Upgrading Tabler requires reviewing and re-extracting the CSS subset. The existing README screenshot workflow continues to render the default standalone example.
 
+## Solarized palettes
+
+Solarized uses Ethan Schoonover's original colors for a restrained look. Solarized+ uses derived shades for clearer separation between the canvas, cards, and controls. Both palettes work with light, dark, and system appearance on either dashboard entry point.
+
+Representative contrast ratios use the [WCAG AA text threshold](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) of 4.5:1 for normal text and the [non-text threshold](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) of 3:1 for essential control boundaries and states.
+
+| Pair | Solarized light | Solarized dark | Solarized+ light | Solarized+ dark |
+| --- | ---: | ---: | ---: | ---: |
+| Main text on cards | 12.05 | 4.86 | 10.86 | 10.18 |
+| Secondary text on cards | 4.99 | 4.11 | 5.97 | 5.94 |
+| Secondary text on canvas | 4.39 | 4.75 | 5.37 | 7.15 |
+| Control border against its surface | 4.13 | 4.11 | 4.20 | 3.65 |
+| Selected marker against its fill | 10.61 | 5.61 | 3.89 | 3.53 |
+
+Vanilla Solarized retains its original shades for secondary labels, including the light canvas and dark cards where those pairs fall below 4.5:1. Card separators are decorative. These checks cover representative foreground and background pairs.
+
 ## What can you do with it?
 
 - Choose which Karakeep lists to display, reorder them, and arrange them in up to four columns.
