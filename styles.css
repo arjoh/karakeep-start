@@ -90,7 +90,7 @@ THE SOFTWARE.
   button { cursor: pointer; }
   button:disabled { opacity: .4; cursor: default; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  .wrap { width: min(100% - 2rem, 76rem); margin-inline: auto; }
+  .wrap { width: calc(100% - 2rem); margin-inline: auto; }
   .navbar {
     --bs-navbar-padding-y: .7rem;
     --bs-navbar-padding-x: 0;
@@ -198,6 +198,7 @@ THE SOFTWARE.
     background: var(--accent-soft); border-color: var(--accent);
   }
   #settings {
+    max-inline-size: 44rem;
     padding: .75rem; margin-bottom: 1rem; background: var(--surface);
     border: 1px solid var(--line); border-radius: .65rem;
   }
@@ -408,8 +409,7 @@ THE SOFTWARE.
   .drop-target { outline: 2px solid var(--accent); outline-offset: 2px; }
   #sections[data-view=cards] section:not([data-view=tiles]) .cards {
     --tile-gap: .7rem;
-    --half-row: (100% - var(--tile-gap)) / 2;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(12rem, var(--half-row))), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
     grid-auto-rows: 1fr;
     gap: var(--tile-gap);
   }
