@@ -612,16 +612,6 @@ function tileIcon(link) {
   const icon = element("span", initial.toUpperCase());
   icon.className = "tile-icon";
   icon.setAttribute("aria-hidden", "true");
-  if (!example) {
-    const image = document.createElement("img");
-    image.alt = "";
-    image.loading = "lazy";
-    image.referrerPolicy = "no-referrer";
-    image.addEventListener("load", () => icon.replaceChildren(image), { once: true });
-    image.addEventListener("error", () => image.remove(), { once: true });
-    image.src = new URL("/favicon.ico", new URL(link.url).origin).href;
-    icon.append(image);
-  }
   return icon;
 }
 
