@@ -292,6 +292,7 @@ THE SOFTWARE.
     }
   }
   @media (min-width: 74rem) { #sections { --columns-that-fit: 4; } }
+  .list-retry { min-height: 2rem; margin-block: .2rem; }
   .section-head { min-height: 2rem; margin-bottom: .55rem; }
   .section-head h2[data-concealed=true] { visibility: hidden; }
   .section-head h2 { flex: 1; min-width: 0; }
@@ -670,6 +671,8 @@ const translations = {
     "thumbnailOff": "Geen afbeelding",
     "iconTiles": "Icoontegels",
     "loadingBookmarks": "Bladwijzers ophalen…",
+    "retry": "Opnieuw proberen",
+    "retryBookmarksFor": "Opnieuw proberen om bladwijzers voor {name} op te halen",
     "noMatchingBookmarks": "Geen bladwijzers gevonden.",
     "emptyList": "Geen links in deze lijst.",
     "createList": "Maak in Karakeep een lijst aan en laad deze pagina opnieuw.",
@@ -749,6 +752,8 @@ const translations = {
     "thumbnailOff": "No thumbnail",
     "iconTiles": "Icon tiles",
     "loadingBookmarks": "Loading bookmarks…",
+    "retry": "Retry",
+    "retryBookmarksFor": "Retry loading bookmarks for {name}",
     "noMatchingBookmarks": "No matching bookmarks.",
     "emptyList": "No links in this list.",
     "createList": "Create a list in Karakeep and reload this page.",
@@ -763,7 +768,7 @@ const translations = {
     "loadError": "Could not load data from Karakeep."
   }
 };
-const version = "0.0.41";
+const version = "0.0.42";
 
 const example = (() => {
   const lists = [
@@ -1687,25 +1692,45 @@ function render(lists, selected) {
     }
     section.append(heading, options, content);
     sections.append(section);
+    let loadVersion = 0;
     showLinks();
 
-    function showLinks() {
+    function showLinks(restoreFocus = false) {
+      const request = ++loadVersion;
       const tiles = listPreferences.get(list.id).showTiles;
       section.dataset.view = tiles ? "tiles" : "";
       if (section.dataset.bookmarkState === "error") {
         section.dataset.bookmarkState = "loading";
         setTranslation(content, "loadingBookmarks");
       }
+      if (restoreFocus) {
+        content.tabIndex = -1;
+        content.focus({ preventScroll: true });
+      }
       getLinks(list.id).then(links => {
-        if (version !== renderVersion || tiles !== listPreferences.get(list.id).showTiles) return;
+        if (version !== renderVersion || request !== loadVersion) return;
         if (links.length) renderLinks(links, tiles);
         else setTranslation(content, "emptyList");
         section.dataset.bookmarkState = "loaded";
+        const focused = document.activeElement === content;
         filterLinks();
+        if (focused && section.hidden) search.focus();
       }).catch(error => {
-        if (version !== renderVersion || tiles !== listPreferences.get(list.id).showTiles) return;
+        if (version !== renderVersion || request !== loadVersion) return;
         showError(content, error);
         section.dataset.bookmarkState = "error";
+        if (!error.signIn) {
+          const retry = setTranslation(element("button", ""), "retry");
+          retry.className = "ui-button list-retry";
+          retry.type = "button";
+          retry.dataset.i18nName = list.name;
+          setTranslation(retry, "retryBookmarksFor", "aria-label");
+          retry.addEventListener("click", () => {
+            if (section.dataset.bookmarkState === "error") showLinks(document.activeElement === retry);
+          });
+          content.append(" ", retry);
+          if (document.activeElement === content) retry.focus({ preventScroll: true });
+        }
         filterLinks();
       });
     }
