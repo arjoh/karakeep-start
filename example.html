@@ -25,34 +25,35 @@
   :root[data-theme=light] { color-scheme: light; }
   :root[data-theme=dark] { color-scheme: dark; }
   :root[data-palette=solarized] {
-    /* Solarized by Ethan Schoonover, https://ethanschoonover.com/solarized/ */
-    --canvas: light-dark(#fdf6e3, #002b36);
-    --surface: var(--canvas);
-    --inset: light-dark(#eee8d5, #073642);
-    --ink: light-dark(#657b83, #839496);
-    --muted: light-dark(#93a1a1, #586e75);
-    --line: var(--inset);
-    --accent: #2aa198;
-    --link-hover: #268bd2;
+    /* Original Solarized colors by Ethan Schoonover, https://ethanschoonover.com/solarized/ */
+    --canvas: light-dark(#eee8d5, #002b36);
+    --surface: light-dark(#fdf6e3, #073642);
+    --inset: var(--canvas);
+    --tile-icon-bg: var(--inset);
+    --ink: light-dark(#073642, #93a1a1);
+    --muted: light-dark(#586e75, #839496);
+    --line: light-dark(#93a1a1, #586e75);
+    --accent: var(--ink);
     --accent-soft: var(--inset);
     --control-bg: var(--surface);
-    --control-border: var(--muted);
+    --control-border: light-dark(#657b83, #839496);
     --control-hover: var(--inset);
     --control-active-border: var(--accent);
   }
   :root[data-palette=solarized-contrast] {
-    --canvas: light-dark(#fdf6e3, #002b36);
-    --surface: light-dark(#fdf6e3, #073642);
-    --inset: light-dark(#eee8d5, #002b36);
-    --ink: light-dark(#073642, #eee8d5);
-    --muted: light-dark(#586e75, #93a1a1);
-    --line: light-dark(#d5d0bf, #24505a);
-    --accent: light-dark(#17618f, #75c4ed);
-    --accent-soft: light-dark(#e2ece4, #184654);
-    --control-bg: light-dark(#fdf6e3, #073642);
-    --control-border: light-dark(#b4b1a3, #43636b);
-    --control-hover: light-dark(#eee8d5, #184654);
-    --control-active-border: light-dark(#6d939d, #52899e);
+    --canvas: light-dark(#f2ead5, #002b36);
+    --surface: light-dark(#fdf6e3, #0b3944);
+    --inset: light-dark(#eee8d5, #073642);
+    --tile-icon-bg: light-dark(#e9dfc5, #164854);
+    --ink: light-dark(#173d46, #eee8d5);
+    --muted: light-dark(#4d6268, #a7b6b5);
+    --line: light-dark(#c8bd9f, #38606a);
+    --accent: light-dark(#17618f, #87caea);
+    --accent-soft: light-dark(#e5eadc, #1a4c55);
+    --control-bg: var(--surface);
+    --control-border: light-dark(#6e7971, #749091);
+    --control-hover: var(--inset);
+    --control-active-border: light-dark(#5b796f, #79a798);
   }
 /* Bootstrap 5.3.8 navbar and card components. Bootstrap license follows.
 The MIT License (MIT)
@@ -203,6 +204,12 @@ THE SOFTWARE.
   }
   .ui-button[aria-pressed=true]:hover, .ui-button[aria-expanded=true]:hover, .setting-switch:checked:hover {
     background: var(--accent-soft); border-color: var(--accent);
+  }
+  :root[data-palette^=solarized] :is(button[aria-pressed=true], button[aria-checked=true]) {
+    background-image: linear-gradient(var(--control-active-border), var(--control-active-border));
+    background-position: bottom;
+    background-repeat: no-repeat;
+    background-size: 100% 2px;
   }
   #settings {
     max-inline-size: 44rem;
@@ -461,7 +468,7 @@ THE SOFTWARE.
   .tile-icon {
     position: relative; display: grid; place-items: center;
     width: 1.8rem; height: 1.8rem; border-radius: .4rem;
-    background: var(--inset); color: var(--ink); font-size: .9rem; font-weight: 660;
+    background: var(--tile-icon-bg, var(--inset)); color: var(--ink); font-size: .9rem; font-weight: 660;
   }
   .tile-icon img {
     position: absolute; width: 1.1rem; height: 1.1rem; object-fit: contain;
@@ -767,7 +774,7 @@ const translations = {
     "loadError": "Could not load data from Karakeep."
   }
 };
-const version = "0.0.47";
+const version = "0.0.48";
 
 const example = (() => {
   const lists = [
