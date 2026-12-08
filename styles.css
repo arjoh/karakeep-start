@@ -408,11 +408,10 @@ THE SOFTWARE.
   .drop-target { outline: 2px solid var(--accent); outline-offset: 2px; }
   #sections[data-view=cards] section:not([data-view=tiles]) .cards {
     --tile-gap: .7rem;
-    display: flex; flex-wrap: wrap; gap: var(--tile-gap);
-    > .bookmark-card {
-      flex: 1 1 max(12rem, (100% - var(--tile-gap)) / 2);
-      min-width: 0;
-    }
+    --half-row: (100% - var(--tile-gap)) / 2;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(12rem, var(--half-row))), 1fr));
+    grid-auto-rows: 1fr;
+    gap: var(--tile-gap);
   }
   #sections[data-view=cards] section[data-thumbnails=left]:not([data-view=tiles]) {
     .card-link {
