@@ -41,7 +41,7 @@ Vanilla Solarized retains its original shades for secondary labels, including th
 ## What can you do with it?
 
 - Choose which Karakeep lists to display, reorder them, and arrange them in up to four columns.
-- Search your displayed bookmarks and switch between cards and a compact list view. With search visible, press `/` to focus it, use the up and down arrows to move through results, and press Enter to open a bookmark.
+- Search your displayed bookmarks and switch between cards and a compact list view. A bookmark matches when every search term appears in its title or URL, in any order. With search visible, press `/` to focus it, use the up and down arrows to move through results, and press Enter to open a bookmark.
 - Under **Settings → List settings**, use the icon to the left of the **Title** switch to choose **Thumbnail left**, **Thumbnail top**, **No thumbnail**, or **Icon tiles**. Icon tiles use site initials, keeping bookmark destinations from receiving requests as the dashboard loads. Use the switches below the header to control the title and whether the list can collapse. The accent color button sits to the left of the display button. Choose a color or select **None** to clear it.
 - Use the dashboard in English or Dutch, or follow your browser language. Combine light, dark, or system appearance with a color scheme such as Solarized.
 - Use the download and upload buttons next to **Settings file** to export your preferences or import them in another browser. Importing replaces the preferences after confirmation.

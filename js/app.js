@@ -739,6 +739,7 @@ function getLinks(id) {
 function filterLinks() {
   const ordering = sections.dataset.ordering === "true";
   const term = ordering ? "" : search.value.trim().toLowerCase();
+  const terms = term ? term.split(/\s+/) : [];
   const editing = listOptionsToggle.getAttribute("aria-pressed") === "true";
   const listSections = sections.querySelectorAll("section");
   let hasMatch = false;
@@ -746,7 +747,7 @@ function filterLinks() {
   for (const section of listSections) {
     let listHasMatch = false;
     for (const row of section.querySelectorAll(".card")) {
-      row.hidden = !row.dataset.search.includes(term);
+      row.hidden = !terms.every(word => row.dataset.search.includes(word));
       listHasMatch ||= !row.hidden;
     }
     const loaded = section.dataset.bookmarkState === "loaded";
