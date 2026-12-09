@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Karakeep Start · Tabler</title>
+  <script src="appearance.js"></script>
+  <link rel="stylesheet" href="vendor/tabler.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <script type="module" src="dashboard.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-bookmark" viewBox="0 0 24 24"><path d="M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4-6 4z"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--tblr-bg-surface)"/><circle cx="15" cy="17" r="2" fill="var(--tblr-bg-surface)"/></symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-8 8m6 0v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="icon-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="icon-up" viewBox="0 0 24 24"><path d="M12 19V5m-5 5 5-5 5 5"/></symbol>
+    <symbol id="icon-down" viewBox="0 0 24 24"><path d="M12 5v14m-5-5 5 5 5-5"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./">
+        <span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#icon-bookmark"/></svg></span>
+        Karakeep <span class="brand-tail">Start</span>
+      </a>
+      <div class="topbar-actions">
+        <a class="btn btn-icon btn-ghost-secondary" href="/" aria-label="Open Karakeep" title="Open Karakeep">
+          <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg>
+        </a>
+        <button class="btn btn-icon btn-ghost-secondary" type="button" id="open-settings" aria-label="Settings" title="Settings">
+          <svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar" id="sidebar" hidden>
+      <h2 class="sidebar-title" id="lists-heading">Lists</h2>
+      <nav class="list-navigation" aria-labelledby="lists-heading" id="list-navigation"></nav>
+    </aside>
+    <main id="dashboard">
+      <header class="dashboard-header">
+        <div>
+          <h1 id="dashboard-title">All bookmarks</h1>
+          <p class="dashboard-meta" id="result-count" role="status"></p>
+        </div>
+        <div class="btn-group view-options" role="group" aria-label="Bookmark layout">
+          <button type="button" class="btn btn-icon btn-outline-secondary" data-layout="grid" aria-label="Grid view" title="Grid view"><svg class="icon" aria-hidden="true"><use href="#icon-grid"/></svg></button>
+          <button type="button" class="btn btn-icon btn-outline-secondary" data-layout="list" aria-label="List view" title="List view"><svg class="icon" aria-hidden="true"><use href="#icon-list"/></svg></button>
+        </div>
+      </header>
+      <div class="search-wrap">
+        <svg class="icon search-icon" aria-hidden="true"><use href="#icon-search"/></svg>
+        <input class="form-control" id="search" type="search" placeholder="Search bookmarks…" aria-label="Search bookmarks" aria-keyshortcuts="/" disabled>
+        <kbd aria-hidden="true">/</kbd>
+      </div>
+      <div id="status" role="status">Loading lists…</div>
+      <div id="groups"></div>
+    </main>
+  </div>
+
+  <dialog id="settings" aria-labelledby="settings-heading">
+    <div class="settings-content">
+      <header class="settings-header">
+        <h2 id="settings-heading">Settings</h2>
+        <form method="dialog">
+          <button class="btn btn-icon btn-ghost-secondary" aria-label="Close settings" title="Close settings"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+        </form>
+      </header>
+      <div class="settings-body">
+        <label class="setting-row">Appearance
+          <select class="form-select" id="appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+        </label>
+        <label class="setting-row">Open links
+          <select class="form-select" id="link-target"><option value="current">Current tab</option><option value="new">New tab</option></select>
+        </label>
+        <label class="setting-row form-check form-switch">
+          <span>Show bookmark previews</span><input class="form-check-input" id="previews" type="checkbox">
+        </label>
+        <h3>Visible lists</h3>
+        <ul class="settings-lists" id="settings-lists"></ul>
+        <a href="/start/">Return to the original dashboard</a>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
