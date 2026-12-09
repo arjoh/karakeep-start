@@ -15,6 +15,7 @@ const settings = document.querySelector("#settings");
 const choices = document.querySelector("#choices");
 const status = document.querySelector("#status");
 const sections = document.querySelector("#sections");
+const page = sections.closest(".page");
 const storageKey = "karakeep-start.visible-lists.v1";
 const sectionKey = "karakeep-start.section-order.v1";
 const pending = new Map();
@@ -402,7 +403,7 @@ const columnButtons = [...document.querySelectorAll("[data-columns]")];
 const columnsKey = "karakeep-start.list-columns.v1";
 
 function setColumns(count) {
-  sections.style.setProperty("--list-columns", count);
+  page.style.setProperty("--max-list-columns", count);
   for (const button of columnButtons) {
     button.setAttribute("aria-pressed", String(button.dataset.columns === count));
   }
@@ -1052,7 +1053,7 @@ exportSettings.addEventListener("click", () => {
       [languageKey]: languagePreference,
       [linkTargetKey]: linkTarget,
       [searchKey]: searchSwitch.checked,
-      [columnsKey]: sections.style.getPropertyValue("--list-columns"),
+      [columnsKey]: page.style.getPropertyValue("--max-list-columns"),
       [viewKey]: sections.dataset.view,
       [storageKey]: [...choices.querySelectorAll("input:checked")].map(box => box.value),
     };
