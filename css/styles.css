@@ -84,7 +84,13 @@ THE SOFTWARE.
   h1, h2 { margin: 0; font-weight: 680; letter-spacing: -.025em; }
   h1 { font-size: 1.05rem; } h2 { font-size: 1.05rem; overflow-wrap: anywhere; }
   .karakeep-link svg { display: block; width: 1.4rem; height: 1.4rem; }
-  .page { flex: 1; display: flex; flex-direction: column; padding-block: 1rem .5rem; }
+  .page {
+    --list-column-gap: 1.4rem;
+    --max-list-columns: 1;
+    /* Two columns and one gap match the original 76rem content width. */
+    max-inline-size: calc(37.3rem * var(--max-list-columns) + var(--list-column-gap) * (var(--max-list-columns) - 1));
+    flex: 1; display: flex; flex-direction: column; padding-block: 1rem .5rem;
+  }
   .project-footer { margin-block-start: auto; padding-block-start: 1.5rem; display: flex; justify-content: flex-end; align-items: center; gap: .6rem; font-size: .8rem; }
   .project-footer a:hover span { text-decoration: underline; text-underline-offset: .15em; }
   .project-footer a { display: inline-flex; align-items: center; gap: .35rem; padding: .4rem 0;
@@ -223,9 +229,9 @@ THE SOFTWARE.
   #sections {
     --columns-that-fit: 1;
     display: grid;
-    grid-template-columns: repeat(min(var(--list-columns, 1), var(--columns-that-fit)), minmax(0, 1fr));
+    grid-template-columns: repeat(min(var(--max-list-columns), var(--columns-that-fit)), minmax(0, 1fr));
     align-items: start;
-    gap: 1.4rem;
+    gap: var(--list-column-gap);
   }
   #sections > section { position: relative; min-width: 0; }
   #sections > section[data-list-accent]::before {
