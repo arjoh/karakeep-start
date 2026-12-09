@@ -14,17 +14,17 @@ The settings panel in the dark Solarized+ color scheme, with search visible and 
 
 ![General settings and visible lists above the accent color, display, title, and collapse controls for each list](screenshots/settings.jpg)
 
-## Tabler prototype
+## Tabler experiment
 
-Open `/start/index-tabler.html` on your Karakeep host to try the optional Tabler entry. The default `/start/` page and standalone example keep their existing appearance. Both live pages use the same Karakeep requests, browser preferences, settings, and keyboard controls.
+Open `/start/tabler/` on your Karakeep host alongside the default `/start/` page. The experiment uses the same Karakeep session and lists, with its own browser preferences.
 
-The prototype uses a local, approximately 14 KiB CSS subset of [Tabler Core 1.8.2](https://www.npmjs.com/package/@tabler/core/v/1.8.2) under the [MIT license](vendor/tabler/LICENSE). `vendor/tabler/components.css` contains the root tokens and base card, navbar, button and form rules selected from `dist/css/tabler.min.css`. It includes no Tabler JavaScript or fonts. The shared dashboard styles still drive layout, light and dark behavior, and Solarized palettes. Tabler adds component styling and subtly changes the default light accent.
+Browse all visible lists or focus on a single list, and press `/` to search. Settings let you choose and reorder the visible lists, set light, dark or system appearance, add bookmark previews in grid view, and choose how links open. The experiment currently has an English interface. Per-bookmark sorting, per-list appearance controls, and settings import and export are available on the original dashboard.
 
-When changing shared controls, keep the markup in both entry pages synchronized. Upgrading Tabler requires reviewing and re-extracting the CSS subset. The existing README screenshot workflow continues to render the default standalone example.
+The experiment uses a local [Tabler Core 1.8.2](https://www.npmjs.com/package/@tabler/core/v/1.8.2) CSS subset under the [MIT license](tabler/vendor/LICENSE). The subset includes base styles, theme tokens, buttons, forms, cards, and avatars. The experiment's own stylesheet handles layout and spacing.
 
 ## Solarized palettes
 
-Solarized uses Ethan Schoonover's original colors for a restrained look. Solarized+ uses derived shades for clearer separation between the canvas, cards, and controls. Both palettes work with light, dark, and system appearance on either dashboard entry point.
+Solarized uses Ethan Schoonover's original colors for a restrained look. Solarized+ uses derived shades for clearer separation between the canvas, cards, and controls. Both palettes work with light, dark, and system appearance on the default dashboard.
 
 Representative contrast ratios use the [WCAG AA text threshold](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) of 4.5:1 for normal text and the [non-text threshold](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) of 3:1 for essential control boundaries and states.
 
