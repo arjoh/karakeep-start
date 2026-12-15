@@ -524,7 +524,7 @@ function ordered(items, key) {
     (position.get(a.id) ?? Infinity) - (position.get(b.id) ?? Infinity));
 }
 
-function orderingControls(target, items, id, key, redraw) {
+function orderingControls(target, items, id, key, redraw, fullOrder = items) {
   const controls = element("span", "");
   controls.className = "order";
   const index = items.findIndex(item => item.id === id);
@@ -535,7 +535,10 @@ function orderingControls(target, items, id, key, redraw) {
     if (from < 0 || to < 0 || from === to) return;
     order.splice(from, 1);
     order.splice(to, 0, fromId);
-    writePref(key, order);
+    const visibleIds = new Set(order);
+    let nextVisible = 0;
+    writePref(key, fullOrder.map(item =>
+      visibleIds.has(item.id) ? order[nextVisible++] : item.id));
     return redraw();
   }
   const handle = element("span", "⠿");
@@ -790,7 +793,8 @@ function filterLinks() {
 
 function render(lists, selected) {
   const version = ++renderVersion;
-  const visible = ordered(lists, sectionKey).filter(list => selected.has(list.id));
+  const fullOrder = ordered(lists, sectionKey);
+  const visible = fullOrder.filter(list => selected.has(list.id));
   sections.replaceChildren();
   setTranslation(status, visible.length ? "" : "pickList");
   for (const list of visible) {
@@ -847,7 +851,7 @@ function render(lists, selected) {
       heading.append(orderingControls(section, visible, list.id, sectionKey, () => {
         render(lists, selected);
         return sections.querySelector(`section[data-list-id="${CSS.escape(list.id)}"]`);
-      }));
+      }, fullOrder));
     }
     const content = setTranslation(element("div", ""), "loadingBookmarks");
     content.className = "section-content";
