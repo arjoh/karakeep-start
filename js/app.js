@@ -769,7 +769,8 @@ function filterLinks() {
     collapseButton.hidden = !editing || !collapsible;
     section.querySelector(".section-label").hidden = !titleButton.hidden;
     const heading = titleButton.closest("h2");
-    heading.dataset.concealed = String(concealTitle);
+    heading.toggleAttribute("data-concealed", concealTitle);
+    heading.querySelector(".section-accessible-title").hidden = !concealTitle;
     heading.toggleAttribute("data-title-off", editing && !showTitle);
     section.querySelector(".section-karakeep-link")?.toggleAttribute("hidden", !editing);
     const options = section.querySelector(".section-options");
@@ -820,7 +821,10 @@ function render(lists, selected) {
     const headingTitle = element("h2", "");
     const plainTitle = element("span", list.name);
     plainTitle.className = "section-label";
-    headingTitle.append(titleButton, plainTitle);
+    const accessibleTitle = element("span", list.name);
+    accessibleTitle.className = "section-accessible-title";
+    accessibleTitle.hidden = true;
+    headingTitle.append(titleButton, plainTitle, accessibleTitle);
     heading.append(collapseButton, headingTitle);
     const options = element("div", "");
     options.className = "section-options";
