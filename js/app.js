@@ -960,9 +960,7 @@ function render(lists, selected) {
   filterLinks();
 }
 
-async function init() {
-  const { lists } = await query("lists.list");
-  if (!Array.isArray(lists)) throw localizedError("invalidLists");
+function init(lists) {
   const url = new URL(window.location.href);
   if (url.searchParams.has(signInReturnFlag)) {
     url.searchParams.delete(signInReturnFlag);
@@ -1175,11 +1173,41 @@ clearSearch.addEventListener("click", () => {
   updateSearch();
   search.focus();
 });
-init().catch(error => {
-  const returningFromSignIn = new URLSearchParams(window.location.search).has(signInReturnFlag);
-  if (error.signIn && !returningFromSignIn) {
-    window.location.replace(signInUrl());
-    return;
+async function loadDashboard(restoreFocus = false) {
+  setTranslation(status, "loadingLists");
+  if (restoreFocus) {
+    status.tabIndex = -1;
+    status.focus({ preventScroll: true });
   }
-  showError(status, error);
-});
+
+  let lists;
+  try {
+    ({ lists } = await query("lists.list"));
+    if (!Array.isArray(lists)) throw localizedError("invalidLists");
+    const statusHadFocus = document.activeElement === status;
+    init(lists);
+    if (statusHadFocus && lists.length) settingsToggle.focus({ preventScroll: true });
+  } catch (error) {
+    const returningFromSignIn = new URLSearchParams(window.location.search).has(signInReturnFlag);
+    if (error.signIn && !returningFromSignIn) {
+      window.location.replace(signInUrl());
+      return;
+    }
+
+    showError(status, error);
+    let action = status.querySelector("a");
+    if (!error.signIn && !Array.isArray(lists)) {
+      const retry = setTranslation(element("button", ""), "retry");
+      retry.className = "ui-button list-retry";
+      retry.type = "button";
+      retry.addEventListener("click", () => {
+        loadDashboard(document.activeElement === retry);
+      }, { once: true });
+      status.append(" ", retry);
+      action = retry;
+    }
+    if (document.activeElement === status) action?.focus({ preventScroll: true });
+  }
+}
+
+loadDashboard();
